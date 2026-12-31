@@ -1,0 +1,50 @@
+{
+  "total": 29154306579,
+  "count": 100000,
+  "byStatus": {
+    "CREATED": {
+      "count": 1056,
+      "amount": 240291514
+    },
+    "REQUIRES_ACTION": {
+      "count": 3009,
+      "amount": 1000185204
+    },
+    "PROCESSING": {
+      "count": 2014,
+      "amount": 629632109
+    },
+    "PENDING_VERIFICATION": {
+      "count": 4994,
+      "amount": 1450069054
+    },
+    "SUCCEEDED": {
+      "count": 77844,
+      "amount": 22577690715
+    },
+    "FAILED": {
+      "count": 9098,
+      "amount": 2612738259
+    },
+    "REVERSED": {
+      "count": 1985,
+      "amount": 643699724
+    }
+  },
+  "byMethod": {
+    "upi_collect": {
+      "count": 52082,
+      "amount": 15170899491
+    },
+    "upi_intent": {
+      "count": 33086,
+      "amount": 9581530856
+    },
+    "card": {
+      "count": 14832,
+      "amount": 4401876232
+    }
+  },
+  "successRate": 0.8753696852474502,
+  "refundedAmount": 595280037
+}

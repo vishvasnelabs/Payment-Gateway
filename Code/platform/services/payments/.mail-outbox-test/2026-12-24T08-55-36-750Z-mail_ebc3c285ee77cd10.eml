@@ -1,0 +1,13 @@
+From: Nelabs <no-reply@nelabs.local>
+To: meera@example.com
+Subject: You already have a Nelabs account
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Someone tried to sign up with this email address, but a Nelabs account already exists for it.
+
+Sign in instead: http://localhost:8787/login
+
+Forgotten your password? Ask your workspace owner or admin to reset it. If this wasn't you, ignore this message.
+
+— Nelabs

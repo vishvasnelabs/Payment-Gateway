@@ -1,0 +1,204 @@
+{
+  "draft": {
+    "schemaVersion": 1,
+    "template": "minimal",
+    "branding": {
+      "logoAssetId": null,
+      "brandName": "Demo Store",
+      "primaryColor": "#2563eb",
+      "secondaryColor": "#0f172a",
+      "backgroundColor": "#f4f7fb",
+      "surfaceColor": "#ffffff",
+      "textColor": "#0f172a",
+      "headerMessage": "",
+      "footerMessage": ""
+    },
+    "appearance": {
+      "mode": "light",
+      "fontFamily": "system",
+      "fontScale": "standard",
+      "buttonStyle": "solid",
+      "buttonRadius": 10,
+      "inputStyle": "outline",
+      "inputRadius": 9,
+      "borderStyle": "solid",
+      "borderRadius": 16,
+      "spacing": "comfortable"
+    },
+    "layout": {
+      "layout": "summary-right",
+      "maxWidth": 960,
+      "contentPosition": "center",
+      "responsive": true
+    },
+    "payment": {
+      "methodKeys": [
+        "method:upi"
+      ],
+      "optionLayout": "list",
+      "showDescriptions": true,
+      "showLogos": true
+    },
+    "orderSummary": {
+      "showItems": true,
+      "showDescriptions": true,
+      "showImages": true,
+      "showSubtotal": true,
+      "showShipping": true,
+      "showTax": true,
+      "showTotal": true
+    },
+    "footer": {
+      "supportEmail": "",
+      "supportPhone": "",
+      "supportHours": "",
+      "termsUrl": "",
+      "privacyUrl": "",
+      "customMessage": "",
+      "trustNote": "Payments are confirmed by the merchant from their bank statement."
+    }
+  },
+  "draftVersion": 2,
+  "updatedBy": "demo-owner",
+  "updatedAt": "2026-12-24T06:40:44.613Z",
+  "published": {
+    "id": "ctv_demo_my1708y0",
+    "versionNumber": 1,
+    "config": {
+      "schemaVersion": 1,
+      "template": "minimal",
+      "branding": {
+        "logoAssetId": null,
+        "brandName": "Demo Store",
+        "primaryColor": "#2563eb",
+        "secondaryColor": "#0f172a",
+        "backgroundColor": "#f4f7fb",
+        "surfaceColor": "#ffffff",
+        "textColor": "#0f172a",
+        "headerMessage": "",
+        "footerMessage": ""
+      },
+      "appearance": {
+        "mode": "light",
+        "fontFamily": "system",
+        "fontScale": "standard",
+        "buttonStyle": "solid",
+        "buttonRadius": 10,
+        "inputStyle": "outline",
+        "inputRadius": 9,
+        "borderStyle": "solid",
+        "borderRadius": 16,
+        "spacing": "comfortable"
+      },
+      "layout": {
+        "layout": "summary-right",
+        "maxWidth": 960,
+        "contentPosition": "center",
+        "responsive": true
+      },
+      "payment": {
+        "methodKeys": [
+          "method:upi"
+        ],
+        "optionLayout": "list",
+        "showDescriptions": true,
+        "showLogos": true
+      },
+      "orderSummary": {
+        "showItems": true,
+        "showDescriptions": true,
+        "showImages": true,
+        "showSubtotal": true,
+        "showShipping": true,
+        "showTax": true,
+        "showTotal": true
+      },
+      "footer": {
+        "supportEmail": "",
+        "supportPhone": "",
+        "supportHours": "",
+        "termsUrl": "",
+        "privacyUrl": "",
+        "customMessage": "",
+        "trustNote": "Payments are confirmed by the merchant from their bank statement."
+      }
+    },
+    "template": "minimal",
+    "schemaVersion": 1,
+    "createdBy": "demo-owner",
+    "createdAt": "2026-12-24T06:40:44.616Z",
+    "publishedBy": "demo-owner",
+    "publishedAt": "2026-12-24T06:40:44.616Z"
+  },
+  "versions": [
+    {
+      "id": "ctv_demo_my1708y0",
+      "versionNumber": 1,
+      "config": {
+        "schemaVersion": 1,
+        "template": "minimal",
+        "branding": {
+          "logoAssetId": null,
+          "brandName": "Demo Store",
+          "primaryColor": "#2563eb",
+          "secondaryColor": "#0f172a",
+          "backgroundColor": "#f4f7fb",
+          "surfaceColor": "#ffffff",
+          "textColor": "#0f172a",
+          "headerMessage": "",
+          "footerMessage": ""
+        },
+        "appearance": {
+          "mode": "light",
+          "fontFamily": "system",
+          "fontScale": "standard",
+          "buttonStyle": "solid",
+          "buttonRadius": 10,
+          "inputStyle": "outline",
+          "inputRadius": 9,
+          "borderStyle": "solid",
+          "borderRadius": 16,
+          "spacing": "comfortable"
+        },
+        "layout": {
+          "layout": "summary-right",
+          "maxWidth": 960,
+          "contentPosition": "center",
+          "responsive": true
+        },
+        "payment": {
+          "methodKeys": [
+            "method:upi"
+          ],
+          "optionLayout": "list",
+          "showDescriptions": true,
+          "showLogos": true
+        },
+        "orderSummary": {
+          "showItems": true,
+          "showDescriptions": true,
+          "showImages": true,
+          "showSubtotal": true,
+          "showShipping": true,
+          "showTax": true,
+          "showTotal": true
+        },
+        "footer": {
+          "supportEmail": "",
+          "supportPhone": "",
+          "supportHours": "",
+          "termsUrl": "",
+          "privacyUrl": "",
+          "customMessage": "",
+          "trustNote": "Payments are confirmed by the merchant from their bank statement."
+        }
+      },
+      "template": "minimal",
+      "schemaVersion": 1,
+      "createdBy": "demo-owner",
+      "createdAt": "2026-12-24T06:40:44.616Z",
+      "publishedBy": "demo-owner",
+      "publishedAt": "2026-12-24T06:40:44.616Z"
+    }
+  ]
+}

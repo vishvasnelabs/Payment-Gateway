@@ -1,0 +1,490 @@
+{
+  "activeSetupKey": "setup_demo_ecommerce",
+  "setups": [
+    {
+      "id": "setup_demo_ecommerce",
+      "name": "E-commerce setup",
+      "kind": "ecommerce",
+      "description": "Online checkout providers and payment methods for your website and payment links.",
+      "version": 3,
+      "selectedOptionKeys": [
+        "method:upi",
+        "provider_hosted:iatapay",
+        "provider_hosted:razorpay",
+        "method:card",
+        "method:netbanking"
+      ],
+      "selectedOptions": [
+        {
+          "optionKey": "method:upi",
+          "label": "UPI",
+          "displayOrder": 10,
+          "rank": 1,
+          "rankScore": 92.566,
+          "kind": "method",
+          "logo": "/logos/upi.png",
+          "iconKey": "upi",
+          "description": "Pay with any UPI app through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 94.2,
+            "transactionCount": 18420,
+            "feeRateBps": 150,
+            "feeFixedPaise": 200,
+            "estimatedFeeMinor": 2449,
+            "effectiveFeePct": 1.634,
+            "fees": "1.5% + ₹2 via preferred UPI route (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "upi_collect",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:upi_collect"
+        },
+        {
+          "optionKey": "provider_hosted:iatapay",
+          "label": "IATA Pay",
+          "displayOrder": 35,
+          "rank": 6,
+          "rankScore": 88.266,
+          "kind": "provider_hosted",
+          "logo": "/logos/iata.png",
+          "iconKey": "provider",
+          "description": "Complete payment on a simulated IATA Pay-hosted checkout page.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated IATA Pay hosted-checkout adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 89.9,
+            "transactionCount": 8695,
+            "feeRateBps": 150,
+            "feeFixedPaise": 200,
+            "estimatedFeeMinor": 2449,
+            "effectiveFeePct": 1.634,
+            "fees": "1.5% + ₹2 fixed per transaction (simulated schedule)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated IATA Pay hosted-checkout adapter",
+            "liveStatus": "Live IATA Pay connector supports UPI collect through existing method routing; a standalone IATA Pay-hosted checkout flow is DEMO simulation only in this build.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "provider_hosted",
+            "provider": "iatapay",
+            "providerFlow": "hosted_checkout",
+            "capabilityKey": "provider_hosted_checkout"
+          },
+          "flowKey": "provider_hosted:iatapay:hosted_checkout"
+        },
+        {
+          "optionKey": "provider_hosted:razorpay",
+          "label": "Razorpay",
+          "displayOrder": 30,
+          "rank": 7,
+          "rankScore": 88.2,
+          "kind": "provider_hosted",
+          "logo": "/logos/razorpay.png",
+          "iconKey": "provider",
+          "description": "Complete payment on a simulated Razorpay-hosted checkout page.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated Razorpay hosted-checkout adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 90.2,
+            "transactionCount": 8676,
+            "feeRateBps": 200,
+            "feeFixedPaise": 0,
+            "estimatedFeeMinor": 2998,
+            "effectiveFeePct": 2,
+            "fees": "2.0% per transaction (simulated schedule)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated Razorpay hosted-checkout adapter",
+            "liveStatus": "Pinned Hyperswitch connector has no provider-hosted checkout flow for Razorpay; DEMO simulation only.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "provider_hosted",
+            "provider": "razorpay",
+            "providerFlow": "hosted_checkout",
+            "capabilityKey": "provider_hosted_checkout"
+          },
+          "flowKey": "provider_hosted:razorpay:hosted_checkout"
+        },
+        {
+          "optionKey": "method:card",
+          "label": "Card",
+          "displayOrder": 20,
+          "rank": 8,
+          "rankScore": 87.6,
+          "kind": "method",
+          "logo": null,
+          "iconKey": "card",
+          "description": "Pay with debit or credit cards through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 89.6,
+            "transactionCount": 12860,
+            "feeRateBps": 200,
+            "feeFixedPaise": 0,
+            "estimatedFeeMinor": 2998,
+            "effectiveFeePct": 2,
+            "fees": "2.0% via preferred card route (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "card",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:card"
+        },
+        {
+          "optionKey": "method:netbanking",
+          "label": "Netbanking",
+          "displayOrder": 70,
+          "rank": 9,
+          "rankScore": 85.266,
+          "kind": "method",
+          "logo": null,
+          "iconKey": "bank",
+          "description": "Pay using internet banking through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 87.6,
+            "transactionCount": 3240,
+            "feeRateBps": 180,
+            "feeFixedPaise": 800,
+            "estimatedFeeMinor": 3498,
+            "effectiveFeePct": 2.334,
+            "fees": "1.8% + ₹8 fixed (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "netbanking",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:netbanking"
+        }
+      ],
+      "createdAt": "2026-11-04T08:10:00.000Z",
+      "updatedAt": "2026-12-14T09:30:00.000Z",
+      "updatedBy": "owner@nelabs.example",
+      "history": [
+        {
+          "version": 1,
+          "appliedAt": "2026-11-04T08:10:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi"
+          ],
+          "change": "Initial checkout setup — UPI enabled."
+        },
+        {
+          "version": 2,
+          "appliedAt": "2026-11-21T11:45:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi",
+            "method:card"
+          ],
+          "change": "Card added as an independent checkout option."
+        },
+        {
+          "version": 3,
+          "appliedAt": "2026-12-14T09:30:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi",
+            "provider_hosted:iatapay",
+            "provider_hosted:razorpay",
+            "method:card",
+            "method:netbanking"
+          ],
+          "change": "Connected provider options enabled for demo checkout."
+        }
+      ]
+    },
+    {
+      "id": "setup_demo_offline",
+      "name": "Offline setup",
+      "kind": "offline",
+      "description": "In-store payments and supported providers for counters, QR displays and point-of-sale.",
+      "version": 2,
+      "selectedOptionKeys": [
+        "method:upi",
+        "provider_hosted:razorpay",
+        "method:card"
+      ],
+      "selectedOptions": [
+        {
+          "optionKey": "method:upi",
+          "label": "UPI",
+          "displayOrder": 10,
+          "rank": 1,
+          "rankScore": 92.566,
+          "kind": "method",
+          "logo": "/logos/upi.png",
+          "iconKey": "upi",
+          "description": "Pay with any UPI app through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 94.2,
+            "transactionCount": 18420,
+            "feeRateBps": 150,
+            "feeFixedPaise": 200,
+            "estimatedFeeMinor": 2449,
+            "effectiveFeePct": 1.634,
+            "fees": "1.5% + ₹2 via preferred UPI route (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "upi_collect",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:upi_collect"
+        },
+        {
+          "optionKey": "provider_hosted:razorpay",
+          "label": "Razorpay",
+          "displayOrder": 30,
+          "rank": 7,
+          "rankScore": 88.2,
+          "kind": "provider_hosted",
+          "logo": "/logos/razorpay.png",
+          "iconKey": "provider",
+          "description": "Complete payment on a simulated Razorpay-hosted checkout page.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated Razorpay hosted-checkout adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 90.2,
+            "transactionCount": 8676,
+            "feeRateBps": 200,
+            "feeFixedPaise": 0,
+            "estimatedFeeMinor": 2998,
+            "effectiveFeePct": 2,
+            "fees": "2.0% per transaction (simulated schedule)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated Razorpay hosted-checkout adapter",
+            "liveStatus": "Pinned Hyperswitch connector has no provider-hosted checkout flow for Razorpay; DEMO simulation only.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "provider_hosted",
+            "provider": "razorpay",
+            "providerFlow": "hosted_checkout",
+            "capabilityKey": "provider_hosted_checkout"
+          },
+          "flowKey": "provider_hosted:razorpay:hosted_checkout"
+        },
+        {
+          "optionKey": "method:card",
+          "label": "Card",
+          "displayOrder": 20,
+          "rank": 8,
+          "rankScore": 87.6,
+          "kind": "method",
+          "logo": null,
+          "iconKey": "card",
+          "description": "Pay with debit or credit cards through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 89.6,
+            "transactionCount": 12860,
+            "feeRateBps": 200,
+            "feeFixedPaise": 0,
+            "estimatedFeeMinor": 2998,
+            "effectiveFeePct": 2,
+            "fees": "2.0% via preferred card route (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "card",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:card"
+        }
+      ],
+      "createdAt": "2026-11-10T10:05:00.000Z",
+      "updatedAt": "2026-12-02T11:15:00.000Z",
+      "updatedBy": "owner@nelabs.example",
+      "history": [
+        {
+          "version": 1,
+          "appliedAt": "2026-11-10T10:05:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi",
+            "method:card"
+          ],
+          "change": "In-store counter checkout created with UPI and Card."
+        },
+        {
+          "version": 2,
+          "appliedAt": "2026-12-02T11:15:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi",
+            "provider_hosted:razorpay",
+            "method:card"
+          ],
+          "change": "Razorpay hosted checkout added for in-store counter payments."
+        }
+      ]
+    },
+    {
+      "id": "setup_demo_custom",
+      "name": "Festival UPI-first",
+      "kind": "custom",
+      "description": "Merchant-defined UPI-first combination for seasonal campaigns and quick checkouts.",
+      "version": 1,
+      "selectedOptionKeys": [
+        "method:upi",
+        "provider_hosted:iatapay"
+      ],
+      "selectedOptions": [
+        {
+          "optionKey": "method:upi",
+          "label": "UPI",
+          "displayOrder": 10,
+          "rank": 1,
+          "rankScore": 92.566,
+          "kind": "method",
+          "logo": "/logos/upi.png",
+          "iconKey": "upi",
+          "description": "Pay with any UPI app through authorised provider routing.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated method routing adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 94.2,
+            "transactionCount": 18420,
+            "feeRateBps": 150,
+            "feeFixedPaise": 200,
+            "estimatedFeeMinor": 2449,
+            "effectiveFeePct": 1.634,
+            "fees": "1.5% + ₹2 via preferred UPI route (simulated estimate)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated method routing adapter",
+            "liveStatus": "Method-based options continue using existing provider routing in live execution; demo figures are simulated.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "method_routing",
+            "method": "upi_collect",
+            "providerSelection": "existing_routing"
+          },
+          "flowKey": "method_routing:upi_collect"
+        },
+        {
+          "optionKey": "provider_hosted:iatapay",
+          "label": "IATA Pay",
+          "displayOrder": 35,
+          "rank": 6,
+          "rankScore": 88.266,
+          "kind": "provider_hosted",
+          "logo": "/logos/iata.png",
+          "iconKey": "provider",
+          "description": "Complete payment on a simulated IATA Pay-hosted checkout page.",
+          "demoOnly": true,
+          "simulationLabel": "DEMO simulated IATA Pay hosted-checkout adapter",
+          "demoProfile": {
+            "simulated": true,
+            "connected": true,
+            "connectionStatus": "Connected (simulated)",
+            "environment": "Demo — simulated",
+            "successRatePct": 89.9,
+            "transactionCount": 8695,
+            "feeRateBps": 150,
+            "feeFixedPaise": 200,
+            "estimatedFeeMinor": 2449,
+            "effectiveFeePct": 1.634,
+            "fees": "1.5% + ₹2 fixed per transaction (simulated schedule)",
+            "settlement": "T+1 to registered bank account (simulated)",
+            "adapterLabel": "DEMO simulated IATA Pay hosted-checkout adapter",
+            "liveStatus": "Live IATA Pay connector supports UPI collect through existing method routing; a standalone IATA Pay-hosted checkout flow is DEMO simulation only in this build.",
+            "note": "Simulated demo profile — not real provider data."
+          },
+          "binding": {
+            "adapter": "provider_hosted",
+            "provider": "iatapay",
+            "providerFlow": "hosted_checkout",
+            "capabilityKey": "provider_hosted_checkout"
+          },
+          "flowKey": "provider_hosted:iatapay:hosted_checkout"
+        }
+      ],
+      "createdAt": "2026-12-08T14:20:00.000Z",
+      "updatedAt": "2026-12-08T14:20:00.000Z",
+      "updatedBy": "owner@nelabs.example",
+      "history": [
+        {
+          "version": 1,
+          "appliedAt": "2026-12-08T14:20:00.000Z",
+          "appliedBy": "owner@nelabs.example",
+          "optionKeys": [
+            "method:upi",
+            "provider_hosted:iatapay"
+          ],
+          "change": "Custom setup created with UPI and IATA Pay."
+        }
+      ]
+    }
+  ]
+}

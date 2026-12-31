@@ -1,0 +1,14 @@
+From: Nelabs <no-reply@nelabs.local>
+To: meera@example.com
+Subject: Verify your email for Nelabs
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Hello Meera Shah,
+
+Confirm this email address to finish creating your Nelabs workspace:
+http://localhost:8787/verify?token=ugp2jEP8OCiDklk2UaU0iUkjF5Za58hqJD6shvn0fAc
+
+The link works once and expires in 24 hours. If you did not sign up, ignore this message.
+
+— Nelabs

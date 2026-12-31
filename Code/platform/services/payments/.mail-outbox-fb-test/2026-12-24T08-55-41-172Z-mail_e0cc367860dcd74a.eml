@@ -1,0 +1,10 @@
+From: Nelabs <no-reply@nelabs.local>
+To: owner@firebase.example
+Subject: Verify your email for Nelabs
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+Open this link to verify your email for Nelabs:
+https://example.firebaseapp.com/__/auth/action?mode=verifyEmail&oobCode=fake
+
+If you did not sign up, ignore this message.
