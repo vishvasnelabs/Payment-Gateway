@@ -1,0 +1,188 @@
+type config = {
+  orgId: option<string>,
+  merchantId: option<string>,
+  profileId: option<string>,
+}
+type merchantSpecificConfig = {newAnalytics: config, devReconEngineV1: config}
+
+type featureFlag = {
+  default: bool,
+  email: bool,
+  signupDisabled: bool,
+  forgotPasswordDisabled: bool,
+  signinMagicLinkFallback: bool,
+  isLiveMode: bool,
+  auditTrail: bool,
+  sampleData: bool,
+  frm: bool,
+  testProcessors: bool,
+  feedback: bool,
+  generateReport: bool,
+  mixpanel: bool,
+  surcharge: bool,
+  disputeEvidenceUpload: bool,
+  paypalAutomaticFlow: bool,
+  globalSearch: bool,
+  disputeAnalytics: bool,
+  transactionView: bool,
+  branding: bool,
+  complianceCertificate: bool,
+  hierarchicalConfigurations: bool,
+  pmAuthenticationProcessor: bool,
+  newAnalytics: bool,
+  downTime: bool,
+  taxProcessor: bool,
+  xFeatureRoute: bool,
+  tenantUser: bool,
+  debitRouting: bool,
+  devReconv2Product: bool,
+  devRecoveryV2Product: bool,
+  devRecoveryExternalTrigger: bool,
+  devVaultV2Product: bool,
+  devAltPaymentMethods: bool,
+  devHypersenseV2Product: bool,
+  devModularityV2: bool,
+  embedDecisionEngine: bool,
+  maintenanceAlert: string,
+  forceCookies: bool,
+  authenticationAnalytics: bool,
+  devIntelligentRoutingV2: bool,
+  googlePayDirectFlow: bool,
+  devBlocklist: bool,
+  devPayoutBlocklist: bool,
+  sampleDataAnalytics: bool,
+  threedsExemptionRules: bool,
+  exploreRecipes: bool,
+  devOrchestrationV2Product: bool,
+  devReconEngineV1: bool,
+  devReconEngineApiKeys: bool,
+  devAlerts: bool,
+  devAnalyticsExplorer: bool,
+  devLaunchSage: bool,
+  routingAnalytics: bool,
+  billingProcessor: bool,
+  paymentLinkThemeConfigurator: bool,
+  vaultProcessor: bool,
+  surchargeProcessor: bool,
+  devTheme: bool,
+  allowConnectedMerchants: bool,
+  devOpensearch: bool,
+  devAdvancedPaymentsView: bool,
+  devVault: bool,
+  networkTokenization: bool,
+  vaultPspTokenization: bool,
+  devSortEnabled: bool,
+  devClickhouseAggregate: bool,
+  connectorClone: bool,
+  sendV1DummyApiKeyHeader: bool,
+  cugUser: bool,
+  devSuperposition: bool,
+  paymentLinkOperations: bool,
+}
+
+let featureFlagType = (featureFlags: JSON.t) => {
+  open LogicUtils
+  let dict = featureFlags->getDictFromJsonObject->getDictfromDict("features")
+  let sendV1DummyApiKeyHeader = dict->getBool("send_v1_dummy_api_key_header", false)
+
+  {
+    default: dict->getBool("default", true),
+    email: dict->getBool("email", false),
+    signupDisabled: dict->getBool("signup_disabled", false),
+    forgotPasswordDisabled: dict->getBool("forgot_password_disabled", false),
+    signinMagicLinkFallback: dict->getBool("signin_magic_link_fallback", false),
+    isLiveMode: dict->getBool("is_live_mode", false),
+    auditTrail: dict->getBool("audit_trail", false),
+    sampleData: dict->getBool("sample_data", false),
+    frm: dict->getBool("frm", false),
+    testProcessors: dict->getBool("test_processors", false),
+    debitRouting: dict->getBool("dev_debit_routing", false),
+    feedback: dict->getBool("feedback", false),
+    generateReport: dict->getBool("generate_report", false),
+    mixpanel: dict->getBool("mixpanel", false),
+    surcharge: dict->getBool("surcharge", false),
+    disputeEvidenceUpload: dict->getBool("dispute_evidence_upload", false),
+    paypalAutomaticFlow: dict->getBool("paypal_automatic_flow", false),
+    globalSearch: dict->getBool("global_search", false),
+    disputeAnalytics: dict->getBool("dispute_analytics", false),
+    transactionView: dict->getBool("transaction_view", false),
+    branding: dict->getBool("branding", false),
+    complianceCertificate: dict->getBool("compliance_certificate", false),
+    hierarchicalConfigurations: dict->getBool("hierarchical_configurations", false),
+    pmAuthenticationProcessor: dict->getBool("pm_authentication_processor", false),
+    newAnalytics: dict->getBool("new_analytics", false),
+    downTime: dict->getBool("down_time", false),
+    taxProcessor: dict->getBool("tax_processor", false),
+    xFeatureRoute: dict->getBool("x_feature_route", false),
+    tenantUser: dict->getBool("tenant_user", false),
+    devReconv2Product: dict->getBool("dev_recon_v2_product", false),
+    devRecoveryV2Product: dict->getBool("dev_recovery_v2_product", false),
+    devRecoveryExternalTrigger: dict->getBool("dev_recovery_external_trigger", false),
+    devVaultV2Product: dict->getBool("dev_vault_v2_product", false),
+    devHypersenseV2Product: dict->getBool("dev_hypersense_v2_product", false),
+    maintenanceAlert: dict->getString("maintenance_alert", ""),
+    forceCookies: dict->getBool("force_cookies", false),
+    authenticationAnalytics: dict->getBool("authentication_analytics", false),
+    devModularityV2: dict->getBool("dev_modularity_v2", false),
+    embedDecisionEngine: dict->getBool("dev_embed_decision_engine", false),
+    devAltPaymentMethods: dict->getBool("dev_alt_payment_methods", false),
+    devIntelligentRoutingV2: dict->getBool("dev_intelligent_routing_v2", false),
+    googlePayDirectFlow: dict->getBool("google_pay_direct_flow", false),
+    devBlocklist: dict->getBool("dev_blocklist", false),
+    devPayoutBlocklist: dict->getBool("dev_payout_blocklist", false),
+    sampleDataAnalytics: dict->getBool("sample_data_analytics", false),
+    exploreRecipes: dict->getBool("explore_recipes", false),
+    threedsExemptionRules: dict->getBool("threeds_exemption", false),
+    devOrchestrationV2Product: dict->getBool("dev_orchestration_v2_product", false),
+    devReconEngineV1: dict->getBool("dev_recon_engine_v1", false),
+    devReconEngineApiKeys: dict->getBool("dev_recon_engine_api_keys", false),
+    devAlerts: dict->getBool("dev_alerts", false),
+    devAnalyticsExplorer: dict->getBool("dev_analytics_explorer", false),
+    devLaunchSage: dict->getBool("dev_launch_sage", false),
+    routingAnalytics: dict->getBool("routing_analytics", false),
+    billingProcessor: dict->getBool("billing_processor", false),
+    paymentLinkThemeConfigurator: dict->getBool("payment_link_theme_configurator", false),
+    vaultProcessor: dict->getBool("vault_processor", false),
+    surchargeProcessor: dict->getBool("surcharge_processor", false),
+    devTheme: dict->getBool("dev_theme", false),
+    allowConnectedMerchants: dict->getBool("allow_connected_merchants", false),
+    devOpensearch: dict->getBool("dev_opensearch", false),
+    devAdvancedPaymentsView: dict->getBool("dev_advanced_payments_view", false),
+    devVault: dict->getBool("dev_vault", false),
+    networkTokenization: dict->getBool("network_tokenization", false),
+    vaultPspTokenization: dict->getBool("vault_psp_tokenization", false),
+    devSortEnabled: dict->getBool("dev_sort_enabled", false),
+    devClickhouseAggregate: dict->getBool("dev_clickhouse_aggregate", false),
+    connectorClone: dict->getBool("connector_clone", false),
+    sendV1DummyApiKeyHeader,
+    cugUser: dict->getBool("cug_user", false),
+    devSuperposition: dict->getBool("dev_superposition", false),
+    paymentLinkOperations: dict->getBool("payment_link_operations", false),
+  }
+}
+
+let configMapper = dict => {
+  open LogicUtils
+  {
+    orgId: dict->getOptionString("org_id"),
+    merchantId: dict->getOptionString("merchant_id"),
+    profileId: dict->getOptionString("profile_id"),
+  }
+}
+
+let merchantSpecificConfig = (config: JSON.t) => {
+  open LogicUtils
+  let dict = config->getDictFromJsonObject
+
+  let denylistDict = dict->getDictfromDict("denylist")
+  let newAnalyticsDenylist = denylistDict->getDictfromDict("new_analytics")->configMapper
+
+  let allowlistDict = dict->getDictfromDict("allowlist")
+  let devReconEngineV1Allowlist =
+    allowlistDict->getDictfromDict("dev_recon_engine_v1")->configMapper
+
+  {
+    newAnalytics: newAnalyticsDenylist,
+    devReconEngineV1: devReconEngineV1Allowlist,
+  }
+}

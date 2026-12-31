@@ -1,0 +1,5 @@
+connector,collect_matrix,collect_config,collect_impl,intent_matrix,intent_config,intent_impl,qr_matrix,qr_config,qr_impl
+iatapay,yes,yes,handled,yes,no,handled,no,no,handled-unexposed
+paytm,yes,yes,ucs,yes,yes,ucs,no,no,ucs-unexposed
+phonepe,yes,yes,ucs,yes,yes,ucs,no,no,ucs-unexposed
+razorpay,yes,yes,handled,no,no,refused,no,no,refused

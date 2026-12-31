@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "GET",
+    "urlPathPattern": "/v1/payments/.*"
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "provider_payment_id": "wm_pay_001",
+      "status": "succeeded",
+      "amount_minor": 10000,
+      "currency": "INR",
+      "reference": "ORDER-1001"
+    }
+  }
+}

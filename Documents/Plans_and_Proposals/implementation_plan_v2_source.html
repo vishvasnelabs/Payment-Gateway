@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Payment Platform — Implementation Plan v2.0</title>
+<style>
+:root{--blue:#0066FF;--navy:#0B1F3A;--ink:#111827;--body:#374151;--muted:#6B7280;--line:#D8DEE8;--pale:#E8F2FB;--pale2:#F4F8FD}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--body);font-size:9.3pt;line-height:1.44;-webkit-font-smoothing:antialiased}
+p{margin:0 0 6pt}strong{color:var(--ink)}
+.page{page-break-after:always}.page:last-child{page-break-after:auto}
+.cover{text-align:center;padding-top:60pt}
+.logo{font-size:27pt;font-weight:800;letter-spacing:-.5pt;color:var(--blue);line-height:1}
+.logo-sub{font-size:12.5pt;font-weight:700;color:var(--navy);margin-top:2pt}
+.logo-tag{font-size:9.5pt;font-style:italic;color:var(--muted);margin-top:3pt}
+.cover h1{font-size:17pt;font-weight:800;color:var(--ink);letter-spacing:.3pt;margin:50pt 0 0;text-transform:uppercase}
+.cover h2{font-size:15pt;font-weight:800;color:var(--blue);margin:4pt 0 0}
+.cover .kicker{font-size:9.8pt;font-style:italic;color:var(--muted);margin-top:8pt}
+.ct{width:100%;margin-top:40pt;border-collapse:collapse;font-size:8.2pt}
+.ct th{background:var(--navy);color:#fff;text-align:left;padding:5pt 7pt;font-size:7.4pt;letter-spacing:.6pt;text-transform:uppercase}
+.ct td{border:1px solid var(--line);padding:6pt 7pt;vertical-align:top;text-align:left}
+.cnote{font-size:7.8pt;color:var(--muted);text-align:center;margin-top:9pt}
+.part-label{font-size:9pt;font-weight:800;letter-spacing:1.4pt;color:var(--blue);text-transform:uppercase;margin:0 0 3pt}
+h1.part{font-size:15pt;font-weight:800;color:var(--navy);margin:0 0 3pt}
+.rule{height:2px;background:var(--blue);margin:0 0 4pt}
+.part-sub{font-size:8.8pt;color:var(--muted);margin:0 0 12pt;font-style:italic}
+h2.sec{font-size:10.2pt;font-weight:700;color:var(--blue);margin:11pt 0 4pt;page-break-after:avoid}
+h3.sub{font-size:9.6pt;font-weight:700;color:var(--navy);margin:10pt 0 3pt;page-break-after:avoid}
+ul{margin:2pt 0 6pt;padding-left:13pt}li{margin:0 0 1.6pt}
+table{width:100%;border-collapse:collapse;margin:4pt 0 8pt;font-size:8.1pt}
+tr{page-break-inside:avoid}
+th{background:var(--navy);color:#fff;text-align:left;padding:3.8pt 5.5pt;font-size:7.4pt;letter-spacing:.3pt}
+td{border:1px solid var(--line);padding:3.8pt 5.5pt;vertical-align:top}
+tr:nth-child(even) td{background:#FBFCFE}
+.note{background:var(--pale2);border-left:2.5pt solid var(--blue);padding:6pt 8pt;font-size:8.4pt;margin:6pt 0 10pt}
+.note b{color:var(--blue);letter-spacing:.4pt;font-size:7.6pt;text-transform:uppercase}
+.stats{display:flex;gap:10pt;margin:8pt 0 12pt}
+.stat{flex:1;border-top:2.5pt solid var(--blue);padding-top:5pt}
+.stat .n{font-size:20pt;font-weight:800;color:var(--navy);line-height:1}
+.stat .l{font-size:7.6pt;color:var(--muted);margin-top:2pt}
+.milestone{background:var(--pale);border:1.5pt solid var(--blue);padding:7pt 9pt;margin:8pt 0;font-size:8.6pt}
+.milestone .label{font-size:7.4pt;font-weight:800;color:var(--blue);letter-spacing:.9pt;text-transform:uppercase;display:block;margin-bottom:3pt}
+code{font-family:Menlo,monospace;font-size:7.8pt;background:#F3F5F9;padding:0 2pt}
+pre{font-family:Menlo,monospace;font-size:7.4pt;background:#F7F9FC;border:1px solid var(--line);padding:7pt;line-height:1.35;white-space:pre}
+</style></head><body>
+
+<section class="page cover">
+  <div class="logo">NELABS</div>
+  <div class="logo-sub">Payments Platform</div>
+  <div class="logo-tag">Orchestration, reconciliation and payment intelligence</div>
+  <h1>India-First Payment Platform</h1>
+  <h2>Implementation Plan v2.0</h2>
+  <div class="kicker">Rebuilt after inspecting both repositories: thirteen phases, 114 tasks, eight decisions, and a timeline with three scenarios instead of one number.</div>
+  <table class="ct" style="margin-top:38pt">
+    <tr><th style="width:50%">Prepared for</th><th>Prepared by</th></tr>
+    <tr><td>Nelabs — Board and Leadership<br>Ahmedabad, India</td>
+        <td>Nelabs — Payments Platform Team<br>Product &amp; Engineering<br>Ahmedabad, India</td></tr>
+  </table>
+  <table class="ct" style="margin-top:10pt">
+    <tr><th>Plan reference</th></tr>
+    <tr><td>NLBS/PAY/ORCH-IMP-PLAN-02 &nbsp;·&nbsp; supersedes v1.0</td></tr>
+  </table>
+  <div class="cnote">Confidential&nbsp; | &nbsp;Prepared by Nelabs&nbsp; | &nbsp;December 2026</div>
+</section>
+
+<section class="page">
+  <div class="part-label">Part A</div>
+  <h1 class="part">Executive Summary</h1>
+  <div class="rule"></div>
+  <p class="part-sub">What v2.0 changes, what it commits to, and what needs your signature.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="n">13</div><div class="l">phases, each with a gate</div></div>
+    <div class="stat"><div class="n">114</div><div class="l">engineering tasks</div></div>
+    <div class="stat"><div class="n">40 wks</div><div class="l">expected elapsed</div></div>
+    <div class="stat"><div class="n">8</div><div class="l">decisions to approve</div></div>
+    <div class="stat"><div class="n">0</div><div class="l">duplicate charges allowed</div></div>
+  </div>
+
+  <p>v1.0 was a good client document with a weak engineering spine. It began at "Discovery &amp; Foundation", which merged product definition with technical discovery, and it asserted repository facts without showing the audit behind them. v2.0 separates those two phases, adds a two-week repository assessment with evidence, fixes the integration architecture, and replaces the single 39-week number with three scenarios and a separate track for approvals we do not control.</p>
+
+  <h2 class="sec">The product, unchanged</h2>
+  <p>A merchant-side payment platform for Indian businesses: one API and one dashboard across providers, UPI handled honestly, and cost and settlement intelligence derived from the merchant's own data. It never holds, pools or settles funds. It routes only to providers that have given written permission. An unclear payment is shown as unclear and verified before anything else happens.</p>
+
+  <h2 class="sec">The architecture, decided</h2>
+  <p>Three options were scored on nine criteria. <strong>Option B — hybrid</strong> wins: Hyperswitch runs unmodified as the payment engine (332 connectors, 38 crates, Apache 2.0, actively maintained); our platform owns merchant identity, permissions, decisions, UPI operations, reconciliation, cost and every screen. UPI Gateway is <strong>not deployed</strong> — four of its behaviours are re-implemented because they are right, and its single-tenant Laravel application and unofficial Paytm verifier are rejected.</p>
+
+  <h2 class="sec">The timeline, honestly</h2>
+  <table>
+    <tr><th style="width:24%">Scenario</th><th style="width:14%">Weeks</th><th>Assumption</th></tr>
+    <tr><td>Optimistic</td><td>34</td><td>Connectors behave, permission written by W8, no staffing change</td></tr>
+    <tr><td><strong>Expected</strong></td><td><strong>40</strong></td><td>One connector needs light extension; permission by W12; merchants by W26</td></tr>
+    <tr><td>Conservative</td><td>50</td><td>Custom UPI adapter, one engineer lost for a month, extended pilot</td></tr>
+  </table>
+  <p>Provider permission (4–8 weeks), the legal opinion (6–10 weeks) and production credentials (2–4 weeks) start in week one, so they overlap the build rather than extend it — unless they fail, in which case a priced fallback applies.</p>
+
+  <h2 class="sec">What needs your signature</h2>
+  <p>Eight decisions, listed in Part E. The three that change the shape of the company: build on Hyperswitch rather than beside it (D1), do not deploy UPI Gateway (D2), and run the pilot in our cloud with encrypted credentials rather than merchant-side (D3). Each carries a rejected alternative and a reopening condition.</p>
+
+  <div class="milestone"><span class="label">Recommended first milestone</span>
+  <strong>M1, end of week three.</strong> Not a working payment — a defensible answer to "what are we building on": six-verdict capability matrix, the chosen integration option, and the gap list costed in weeks. If that milestone is wrong, every week after it is spent on the wrong foundation.</div>
+</section>
+
+<section class="page">
+  <div class="part-label">Part B</div>
+  <h1 class="part">What Changed From v1.0</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Ten corrections, each traceable to a defect in the previous document.</p>
+
+  <table>
+    <tr><th style="width:34%">v1.0 weakness</th><th>v2.0 correction</th></tr>
+    <tr><td>No separate Phase 0</td><td>P0 is initiation only — charter, scope, exclusions, governance. No technical work is permitted before it closes.</td></tr>
+    <tr><td>Phase 1 assessment incomplete</td><td>P1 is a two-week audit producing eight artefacts, each with the observation behind it.</td></tr>
+    <tr><td>Hyperswitch integration thin</td><td>P6 adds contract testing, status mapping, connector validation, credential lifecycle and a rehearsed upgrade procedure.</td></tr>
+    <tr><td>UPI Gateway integration thin</td><td>P7 separates what is ported (four behaviours), what is rebuilt (scheduler, UTR queue) and what is rejected (the scraper, QR issuance).</td></tr>
+    <tr><td>No integration architecture</td><td>Three options scored on nine criteria; service boundaries, ID mapping and ownership fixed in ADR-001 to ADR-003.</td></tr>
+    <tr><td>No service contracts or data ownership</td><td>Typed contracts, identifier strategy (ADR-008), database boundaries, credential ownership and failure recovery documented.</td></tr>
+    <tr><td>Security and operations light</td><td>mTLS service identity (ADR-007), credential rotation, tenancy enforcement, tracing, backup/DR and incident management as designed artifacts.</td></tr>
+    <tr><td>Timeline asserted</td><td>Optimistic, expected and conservative scenarios, with external approval waits separated from engineering.</td></tr>
+    <tr><td>No ADRs</td><td>Eight decisions with rejected alternatives and reopening conditions.</td></tr>
+    <tr><td>Tasks at stage level</td><td>114 tasks with ID, module, priority, dependencies, role, effort, output and acceptance criterion.</td></tr>
+  </table>
+
+  <h2 class="sec">What v1.0 got right, and was kept</h2>
+  <p>The payment lifecycle with an explicit unknown state; idempotency at the API edge; duplicate-payment drills; the permission register; mock-provider testing before real providers; reconciliation and cost attribution from settlement data; the merchant / customer / admin separation; milestone gates; and the pilot discipline of baseline-first, measure-second. None of that changed — it was simply given an engineering spine.</p>
+
+  <h2 class="sec">Conflicts resolved, not hidden</h2>
+  <table>
+    <tr><th style="width:44%">Conflict</th><th>Resolution</th></tr>
+    <tr><td>v1.0 merged discovery with repository assessment</td><td>Separated into P0 and P1; the merge is named as a defect</td></tr>
+    <tr><td>39 weeks asserted as a plan</td><td>Recomputed from phase durations: 34 / 40 / 50</td></tr>
+    <tr><td>Earlier plans made routing the product</td><td>Routing retained but gated; reconciliation is a first-class phase (P10)</td></tr>
+    <tr><td>Merchant-side deployment called a differentiator</td><td>Deferred to post-pilot with a reopening condition (ADR-003)</td></tr>
+    <tr><td>UPI Gateway called a foundation in one plan</td><td>Reversed with reasons in ADR-002 and the assessment</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <div class="part-label">Part C</div>
+  <h1 class="part">Architecture</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Three deployable parts, one direction of travel, one owner per fact.</p>
+
+  <h2 class="sec">Components</h2>
+  <table>
+    <tr><th style="width:22%">Component</th><th>Owns</th><th style="width:30%">May never</th></tr>
+    <tr><td>Platform API + workers</td><td>Merchant identity, permissions, decisions, settlements, cost, audit, UPI operations</td><td>Hold funds, initiate payouts, call a provider to create a payment</td></tr>
+    <tr><td>Hyperswitch (unmodified, pinned)</td><td>Payment and refund lifecycle, connector calls, provider webhook verification</td><td>Know about our permission model</td></tr>
+    <tr><td>Providers</td><td>Processing and settlement to the merchant</td><td>Be called by a browser or a merchant client</td></tr>
+    <tr><td>Frontends</td><td>Merchant console, checkout, internal admin</td><td>Hold an engine or provider credential</td></tr>
+  </table>
+
+  <h2 class="sec">Ownership of every fact</h2>
+  <table>
+    <tr><th style="width:34%">Concern</th><th style="width:22%">Owner</th><th>Failure if ambiguous</th></tr>
+    <tr><td>Payment lifecycle</td><td>Engine</td><td>Two sources of truth drift; status becomes a guess</td></tr>
+    <tr><td>Public payment id</td><td>Platform</td><td>Merchants depend on a vendor we may replace</td></tr>
+    <tr><td>Merchant identity</td><td>Platform</td><td>The engine's tenant model becomes our product model</td></tr>
+    <tr><td>Provider credentials</td><td>Platform</td><td>Secrets duplicated in two systems</td></tr>
+    <tr><td>Permission to route</td><td>Platform</td><td>A policy becomes a hope</td></tr>
+    <tr><td>Provider webhooks</td><td>Engine</td><td>Signature verification duplicated and divergent</td></tr>
+    <tr><td>Merchant webhooks</td><td>Platform</td><td>Delivery semantics become the engine's problem</td></tr>
+    <tr><td>Settlement and cost</td><td>Platform</td><td>Financial truth depends on a processor's report format</td></tr>
+    <tr><td>Audit</td><td>Platform</td><td>Compliance evidence scattered</td></tr>
+  </table>
+
+  <h2 class="sec">One payment, end to end</h2>
+  <pre>merchant → POST /v1/payments (idempotency key)
+        → permission check (fail-closed) → eligibility → routing decision (recorded)
+        → engine → provider → customer pays (UPI intent / QR)
+        → provider webhook → engine verifies → platform dedupes, maps, applies
+        → merchant webhook (signed, retried, replayable)
+        → settlement file → matched line → fee + tax attributed → cost view</pre>
+  <p>If no confirmation arrives within the threshold, the payment becomes <em>pending verification</em> and is checked on a widening schedule. No retry is issued while the outcome is unknown, and no screen ever calls it a failure.</p>
+
+  <h2 class="sec">Identifiers</h2>
+  <table>
+    <tr><th style="width:26%">Identifier</th><th style="width:24%">Authority</th><th>Visibility</th></tr>
+    <tr><td><code>pay_…</code></td><td>Platform</td><td>Every API, screen and webhook</td></tr>
+    <tr><td>Engine payment id</td><td>Engine</td><td>Internal only; stored, never exposed</td></tr>
+    <tr><td>Provider reference / RRN / UTR</td><td>Provider or bank</td><td>Displayed as evidence, never used as a key</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <div class="part-label">Part D</div>
+  <h1 class="part">Roadmap</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Thirteen phases, each ending in a gate that must be evidenced before the next begins.</p>
+
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:22%">Phase</th><th>Delivers</th><th style="width:12%">Weeks</th><th style="width:6%">Gate</th></tr>
+    <tr><td>0</td><td>Initiation</td><td>Charter, scope, exclusions, success measures, governance</td><td>W01</td><td>M0</td></tr>
+    <tr><td>1</td><td>Repository assessment</td><td>Six-verdict matrix with evidence; integration option chosen</td><td>W02–W03</td><td>M1</td></tr>
+    <tr><td>2</td><td>Requirements &amp; architecture</td><td>Requirements, lifecycle, API, ownership, threat model</td><td>W03–W06</td><td>M2</td></tr>
+    <tr><td>3</td><td>Compliance &amp; permission</td><td>Legal opinion, written permission, enforceable scopes</td><td>W01–W09</td><td>M3</td></tr>
+    <tr><td>4</td><td>Infrastructure</td><td>Environments, CI gates, secrets, service identity, restore</td><td>W06–W08</td><td>M4</td></tr>
+    <tr><td>5</td><td>Core platform</td><td>Identity, tenancy, payment API, idempotency, mock provider</td><td>W08–W12</td><td>M5</td></tr>
+    <tr><td>6</td><td>Engine integration</td><td>Real provider, permission gate, routing, decision ledger</td><td>W12–W16</td><td>M6</td></tr>
+    <tr><td>7</td><td>UPI capabilities</td><td>Intent, QR, pending verification, UTR, error taxonomy</td><td>W16–W19</td><td>M7</td></tr>
+    <tr><td>8</td><td>Merchant &amp; customer</td><td>Eleven screens, checkout with seven states</td><td>W19–W23</td><td>M8</td></tr>
+    <tr><td>9</td><td>Internal admin</td><td>Permissions, health, replay, exceptions, audit, support</td><td>W22–W24</td><td>M9</td></tr>
+    <tr><td>10</td><td>Reconciliation &amp; cost</td><td>Settlement ingest, matching, attribution, value statement</td><td>W24–W27</td><td>M10</td></tr>
+    <tr><td>11</td><td>Testing &amp; security</td><td>200-scenario drill, pen test, load, restore</td><td>W28–W30</td><td>M11</td></tr>
+    <tr><td>12</td><td>Pilot &amp; launch</td><td>Baseline, measurement, production, gradual onboarding</td><td>W31–W40</td><td>M12</td></tr>
+  </table>
+
+  <h2 class="sec">Critical path</h2>
+  <pre>P0 → P1 → P2 → P4 → P5 → P6 → P7 → P8 → P10 → P11 → P12
+                                   (P9 overlaps P8/P10)
+                      P3 approvals, parallel from W01</pre>
+  <p>Slack exists only on P3, which is calendar-bound rather than effort-bound, and on P9, which runs alongside the reconciliation build.</p>
+
+  <h2 class="sec">Gates</h2>
+  <table>
+    <tr><th style="width:7%">Gate</th><th>Passes when</th><th style="width:20%">Approved by</th></tr>
+    <tr><td>M0</td><td>Charter and exclusions signed; T0 fixed</td><td>Sponsor</td></tr>
+    <tr><td>M1</td><td>Six-verdict matrix and integration option signed</td><td>Head of Engineering</td></tr>
+    <tr><td>M2</td><td>Contracts, lifecycle and ownership frozen</td><td>Head of Engineering</td></tr>
+    <tr><td>M3</td><td>Written permission and legal opinion, or selected fallback</td><td>Compliance</td></tr>
+    <tr><td>M4</td><td>Clean machine to running stack; pipeline gates proven</td><td>Head of Engineering</td></tr>
+    <tr><td>M5</td><td>Mock lifecycle proven, duplicates and unknown states included</td><td>Head of Engineering</td></tr>
+    <tr><td>M6</td><td>Real payment and refund; unpermitted provider blocked</td><td>Head of Engineering</td></tr>
+    <tr><td>M7</td><td>UPI pending resolves or escalates; UTR cannot fake success</td><td>Product</td></tr>
+    <tr><td>M8</td><td>Merchant self-service; export equals screen</td><td>Product</td></tr>
+    <tr><td>M9</td><td>Operations without database access; no impersonation</td><td>Compliance</td></tr>
+    <tr><td>M10</td><td>Reconciliation at threshold; cost within tolerance</td><td>Sponsor + Finance</td></tr>
+    <tr><td>M11</td><td>Zero duplicates; no open criticals; restore proven</td><td>Sponsor + Compliance</td></tr>
+    <tr><td>M12</td><td>Three merchants live for thirty days; handover complete</td><td>Sponsor</td></tr>
+  </table>
+</section>
+
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 00</span>&nbsp;Project Initiation and Product Definition</h3>
+<div class="rule"></div>
+<p class="part-sub">1 week · W01 &nbsp;·&nbsp; M0 — charter and exclusions signed</p>
+<h2 class="sec">Objective</h2><p>Agree what the product is, who it serves, what it will never do and who decides — before any technical work. Two expensive mistakes are affordable only here: an unwritten scope and an unowned decision.</p>
+<h2 class="sec">What it delivers</h2><p>Charter · scope and exclusions · business requirements · stakeholder matrix · initial risk register · governance · high-level roadmap.</p>
+<h2 class="sec">Acceptance</h2><p>Every capability classified; exclusions signed; each measure has a number and a date; every risk has an owner and a signal; charter signed by sponsor, engineering and compliance.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P0-T01</td><td>Capability inventory workshop</td><td>1</td><td>Unfiltered list, recorded verbatim</td></tr><tr><td>P0-T02</td><td>Classify v1 / pilot / post / never</td><td>0.5</td><td>Every row has a class and a reason</td></tr><tr><td>P0-T03</td><td>Write exclusions</td><td>0.5</td><td>Payouts, IMPS/NEFT, custody, vault, partial refunds named</td></tr><tr><td>P0-T04</td><td>Define success measures</td><td>0.5</td><td>Three measures with thresholds and dates</td></tr><tr><td>P0-T05</td><td>Decision rights and escalation</td><td>0.5</td><td>Matrix naming who decides scope, schedule, launch</td></tr><tr><td>P0-T06</td><td>Charter draft and review</td><td>1</td><td>Comments closed; three approvers signed</td></tr><tr><td>P0-T07</td><td>Initial risk register</td><td>0.5</td><td>Eight risks with owner, signal, mitigation</td></tr><tr><td>P0-T08</td><td>Sign-off, fix T0</td><td>0.5</td><td>Signed charter with date</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 01</span>&nbsp;Repository Assessment and Technical Discovery</h3>
+<div class="rule"></div>
+<p class="part-sub">2 weeks · W02–W03 &nbsp;·&nbsp; M1 — six-verdict matrix and integration option signed</p>
+<h2 class="sec">Objective</h2><p>Establish the technical truth about both foundations and about our own code before a single requirement is fixed. Separate what the repositories do from what their documentation claims, and record the observation behind every verdict.</p>
+<h2 class="sec">What it delivers</h2><p>Hyperswitch assessment · UPI Gateway assessment · our platform assessment · feature reusability matrix · integration feasibility report · technical gap analysis · repository risk register · recommended integration architecture.</p>
+<h2 class="sec">Acceptance</h2><p>Every matrix row has a verdict, an evidence line and a phase; no capability is marked reusable without an observation; the unofficial verifier is explicitly rejected with reasoning; the chosen option names its rejected alternatives.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P1-T01</td><td>Record versions, licences, cadence</td><td>0.5</td><td>Tag, commit, licence, last-commit table</td></tr><tr><td>P1-T02</td><td>Map crates and API surface</td><td>1</td><td>Component map: what each crate does for us</td></tr><tr><td>P1-T03</td><td>Connector inventory + depth sample</td><td>1</td><td>332 confirmed; three connectors assessed for UPI</td></tr><tr><td>P1-T04</td><td>Boot engine, capture startup gates</td><td>1</td><td>Config gate and cache behaviour reproducible</td></tr><tr><td>P1-T05</td><td>Boot UPI Gateway, run one flow</td><td>1</td><td>Order created and verified; behaviour recorded</td></tr><tr><td>P1-T06</td><td>Schema and tenancy inspection</td><td>0.5</td><td>Table counts; tenancy columns present or absent</td></tr><tr><td>P1-T07</td><td>Six-verdict capability matrix</td><td>2</td><td>Every capability has verdict, evidence, phase</td></tr><tr><td>P1-T08</td><td>Integration option comparison</td><td>1</td><td>A/B/C scored on nine criteria; one recommended</td></tr><tr><td>P1-T09</td><td>Gap list and effort shape</td><td>1</td><td>Gaps mapped to phases with week estimates</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 02</span>&nbsp;Product Requirements and System Architecture</h3>
+<div class="rule"></div>
+<p class="part-sub">3 weeks · W03–W06 &nbsp;·&nbsp; M2 — contracts, lifecycle and architecture frozen</p>
+<h2 class="sec">Objective</h2><p>Convert assessed capability into precise requirements and a fixed contract: state machine, API surface, data ownership, event vocabulary, service boundaries and security model. The last phase in which a change costs hours rather than weeks.</p>
+<h2 class="sec">What it delivers</h2><p>PRD · SRS · system architecture document · API specification · data model and diagrams · lifecycle specification · ADRs · technical design documents.</p>
+<h2 class="sec">Acceptance</h2><p>Every requirement has an ID, a priority and an acceptance test; no undefined transition exists; the spec lints and covers every v1 endpoint; every entity names its owner; every cross-service call names its authentication method.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P2-T01</td><td>Functional requirements</td><td>3</td><td>FRs with ID, priority, acceptance test</td></tr><tr><td>P2-T02</td><td>Non-functional requirements</td><td>1</td><td>Numeric latency, availability, RTO/RPO, residency</td></tr><tr><td>P2-T03</td><td>Lifecycle and state machine</td><td>2</td><td>Seven statuses; illegal transitions defined</td></tr><tr><td>P2-T04</td><td>OpenAPI specification</td><td>4</td><td>Spec lints; all v1 endpoints and errors</td></tr><tr><td>P2-T05</td><td>Event vocabulary</td><td>1</td><td>Names, payloads, ordering, retry semantics</td></tr><tr><td>P2-T06</td><td>Data ownership and tenancy</td><td>2</td><td>Entity→owner table; one tenancy rule</td></tr><tr><td>P2-T07</td><td>ER and sequence diagrams</td><td>1.5</td><td>Diagrams match the entity table</td></tr><tr><td>P2-T08</td><td>Threat model and service auth</td><td>1.5</td><td>Threats, mitigations, residual risks</td></tr><tr><td>P2-T09</td><td>Contract review and freeze</td><td>1</td><td>Signed v1.0 contracts; change log opened</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 03</span>&nbsp;Legal, Compliance and Provider Feasibility</h3>
+<div class="rule"></div>
+<p class="part-sub">8 weeks, parallel · W01–W09 &nbsp;·&nbsp; M3 — written position or scoped fallback</p>
+<h2 class="sec">Objective</h2><p>Establish in writing whether the model may operate and whether providers permit it. This is the one phase that can change the product's shape, and the only honest way to learn that is early.</p>
+<h2 class="sec">What it delivers</h2><p>Regulatory assessment · provider capability and permission matrix · legal review and open questions · compliance risk register · production approval gates · fallback definition.</p>
+<h2 class="sec">Acceptance</h2><p>Each provider has a written position or a dated non-response; each permission is a scope the code checks; the fallback has a timeline; no routing requirement depends on an assumption.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P3-T01</td><td>Issue legal brief</td><td>1</td><td>Counsel accepts scope with a delivery date</td></tr><tr><td>P3-T02</td><td>Provider permission requests</td><td>1</td><td>Two written requests with fund-flow annex</td></tr><tr><td>P3-T03</td><td>Response register</td><td>0.5</td><td>Every response and silence dated</td></tr><tr><td>P3-T04</td><td>Permission scope model</td><td>1.5</td><td>Scope per provider and method the gate can check</td></tr><tr><td>P3-T05</td><td>Fee and tax treatment</td><td>1</td><td>Written position on what may be called a fee</td></tr><tr><td>P3-T06</td><td>Production approval path</td><td>1</td><td>Steps, owners and documents per provider</td></tr><tr><td>P3-T07</td><td>Fallback models</td><td>1</td><td>Single-provider and advisory variants with weeks</td></tr><tr><td>P3-T08</td><td>Evidence pack template</td><td>0.5</td><td>Registry can emit a reviewer-acceptable pack</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 04</span>&nbsp;Development Environment and Infrastructure</h3>
+<div class="rule"></div>
+<p class="part-sub">2 weeks · W06–W08 &nbsp;·&nbsp; M4 — clean machine to running stack; gates enforced</p>
+<h2 class="sec">Objective</h2><p>Make the environment boring: reproducible stacks, a pipeline that catches mistakes, secrets that never touch a repository, and an engine bring-up procedure that does not fail on a fresh machine.</p>
+<h2 class="sec">What it delivers</h2><p>Environment architecture · docker and setup documentation · CI/CD plan · deployment plan · monitoring plan · backup and recovery plan · runbook.</p>
+<h2 class="sec">Acceptance</h2><p>One command brings the stack up from a clean checkout; every gate has a proving fixture; no secret in any repository or image; restore verified by checksum; a second person completes the runbook unaided.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P4-T01</td><td>Repositories, protection, templates</td><td>1</td><td>Direct pushes rejected; PR template present</td></tr><tr><td>P4-T02</td><td>Compose topology</td><td>1.5</td><td>Two projects start independently, isolated networks</td></tr><tr><td>P4-T03</td><td>Engine bring-up automation</td><td>1.5</td><td>Fresh environment reaches healthy engine, no manual steps</td></tr><tr><td>P4-T04</td><td>CI pipeline and gates</td><td>2</td><td>Six checks + fund-neutrality gate, <10 min warm</td></tr><tr><td>P4-T05</td><td>Gate proving fixtures</td><td>1</td><td>Each gate demonstrably blocks a merge</td></tr><tr><td>P4-T06</td><td>Secrets and service certificates</td><td>1</td><td>KMS only; mTLS verified both directions</td></tr><tr><td>P4-T07</td><td>Observability baseline</td><td>1</td><td>Trace id propagated; metrics and dashboard live</td></tr><tr><td>P4-T08</td><td>Backup and restore drill</td><td>1</td><td>Restore verified by row count and checksum</td></tr><tr><td>P4-T09</td><td>Runbook and second-person test</td><td>1</td><td>Second engineer reaches a running stack unaided</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 05</span>&nbsp;Core Platform Foundation</h3>
+<div class="rule"></div>
+<p class="part-sub">4 weeks · W08–W12 &nbsp;·&nbsp; M5 — mock-provider lifecycle proven, duplicates included</p>
+<h2 class="sec">Objective</h2><p>Build the platform's own spine — identity, tenancy, payment API, state machine, idempotency, webhooks, audit — against a hostile mock provider, so our own defects are found by us rather than blamed on a bank.</p>
+<h2 class="sec">What it delivers</h2><p>Working payment API · mock provider · state machine · idempotency · webhook pipeline · audit · suites · internal test console.</p>
+<h2 class="sec">Acceptance</h2><p>Fifty concurrent identical creates produce one payment; conflicting key returns 409; timeout yields pending verification with zero retries; duplicate webhooks apply once; cross-tenant suite green; audit rejects updates.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P5-T01</td><td>Config, logging, error taxonomy</td><td>2</td><td>Fails fast naming the key; every error coded</td></tr><tr><td>P5-T02</td><td>Schema and tenant repositories</td><td>4</td><td>Query without tenant context throws; tested</td></tr><tr><td>P5-T03</td><td>Auth, MFA, roles, API keys</td><td>5</td><td>Role matrix enforced server-side; key shown once</td></tr><tr><td>P5-T04</td><td>Payment state machine</td><td>3</td><td>Illegal transitions rejected; exhaustive test</td></tr><tr><td>P5-T05</td><td>Payment API with idempotency</td><td>5</td><td>Replay returns original; conflict → 409</td></tr><tr><td>P5-T06</td><td>Webhook outbox</td><td>4</td><td>Signed, retried, replayable; dedupe proven</td></tr><tr><td>P5-T07</td><td>Hostile mock provider</td><td>3</td><td>Six scenarios reproducible on demand</td></tr><tr><td>P5-T08</td><td>Hostile-behaviour suites</td><td>3</td><td>Concurrency, duplicate, unknown, ordering green</td></tr><tr><td>P5-T09</td><td>Audit and isolation suite</td><td>2</td><td>Append-only proven; cross-tenant suite green</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 06</span>&nbsp;Hyperswitch Integration</h3>
+<div class="rule"></div>
+<p class="part-sub">4 weeks · W12–W16 &nbsp;·&nbsp; M6 — real payment, permission-gated, decision recorded</p>
+<h2 class="sec">Objective</h2><p>Replace the mock with the engine and the first real provider, and prove the platform survives contact with a system we do not control. This is where the product stops being a specification and where permission becomes a technical control.</p>
+<h2 class="sec">What it delivers</h2><p>Real payment journey · capability matrix · status map · permission gate · decision ledger · refunds · integration runbook · upgrade procedure.</p>
+<h2 class="sec">Acceptance</h2><p>A sandbox payment completes and both systems agree on state; a revoked permission blocks the next payment; an unknown outcome triggers verification and zero retries; refund idempotency proven; engine upgrade rehearsed on staging.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P6-T01</td><td>Engine and connector provisioning</td><td>3</td><td>Reproducible by script; credentials sealed and versioned</td></tr><tr><td>P6-T02</td><td>Engine client and contract tests</td><td>4</td><td>Typed, timed out, circuit-broken; contracts green in CI</td></tr><tr><td>P6-T03</td><td>Status and error mapping</td><td>3</td><td>Every observed status mapped; unknowns explicit and alerted</td></tr><tr><td>P6-T04</td><td>Permission gate</td><td>3</td><td>Unpermitted provider unselectable; revocation immediate</td></tr><tr><td>P6-T05</td><td>Eligibility and routing v1</td><td>3</td><td>Deterministic; every exclusion carries a reason</td></tr><tr><td>P6-T06</td><td>Decision ledger and replay</td><td>2</td><td>Any decision replayable from stored inputs</td></tr><tr><td>P6-T07</td><td>Refunds</td><td>2</td><td>Full refund idempotent; status visible</td></tr><tr><td>P6-T08</td><td>Webhook verification and dedupe</td><td>2</td><td>Duplicate and out-of-order handled; tamper rejected</td></tr><tr><td>P6-T09</td><td>Failover, revocation drills, upgrade runbook</td><td>2</td><td>Failover only on confirmed failure; upgrade rehearsed</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 07</span>&nbsp;UPI Capability Integration</h3>
+<div class="rule"></div>
+<p class="part-sub">3 weeks · W16–W19 &nbsp;·&nbsp; M7 — intent, QR, pending verification and UTR to spec</p>
+<h2 class="sec">Objective</h2><p>Make UPI behave properly rather than merely work: intent and QR as the provider issues them, pending states that resolve themselves, and uncertainty handled without guessing.</p>
+<h2 class="sec">What it delivers</h2><p>UPI journey · pending queue · scheduler · UTR workflow · error taxonomy · daily report · regression suites.</p>
+<h2 class="sec">Acceptance</h2><p>A pending payment resolves without human action; exhaustion escalates; a UTR never produces a success; no verification creates a second authorisation; the queue is empty or explained each day.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P7-T01</td><td>UPI capability confirmation</td><td>2</td><td>Per-flow capability matrix with evidence</td></tr><tr><td>P7-T02</td><td>Intent and QR rendering</td><td>3</td><td>Provider-issued data only; fallback when no app</td></tr><tr><td>P7-T03</td><td>Verification scheduler</td><td>4</td><td>Backoff, cap, lease; no double checks</td></tr><tr><td>P7-T04</td><td>Pending queue and ageing</td><td>2</td><td>Every pending payment visible once, with age</td></tr><tr><td>P7-T05</td><td>UTR submission and review</td><td>3</td><td>Evidence-not-proof enforced by test</td></tr><tr><td>P7-T06</td><td>Error taxonomy and copy</td><td>2</td><td>Every code has customer text and operator action</td></tr><tr><td>P7-T07</td><td>Daily unresolved report</td><td>1</td><td>Correct totals; delivered each morning</td></tr><tr><td>P7-T08</td><td>Adversarial and lease tests</td><td>2</td><td>UTR cannot succeed; lease prevents duplication</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 08</span>&nbsp;Merchant and Customer Experience</h3>
+<div class="rule"></div>
+<p class="part-sub">5 weeks · W19–W23 &nbsp;·&nbsp; M8 — merchant self-service and checkout live in staging</p>
+<h2 class="sec">Objective</h2><p>Build the two surfaces the product is judged by — the merchant's console and the customer's checkout — as separate applications with separate audiences.</p>
+<h2 class="sec">What it delivers</h2><p>Merchant dashboard · hosted checkout · design system · exports · accessibility and performance reports.</p>
+<h2 class="sec">Acceptance</h2><p>Every screen has five states; numbers drill to transactions; viewer cannot mutate anything, enforced server-side; export equals the aggregate; checkout never shows success without server confirmation; JS budget met.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P8-T01</td><td>Design system and fixtures</td><td>4</td><td>Components documented; 100k-row fixture set</td></tr><tr><td>P8-T02</td><td>Overview, list, detail</td><td>7</td><td>Every metric drills to a filtered list</td></tr><tr><td>P8-T03</td><td>Refunds and verify action</td><td>3</td><td>Refund succeeds; verify rate-limited and audited</td></tr><tr><td>P8-T04</td><td>Providers, keys, webhooks, team</td><td>6</td><td>Rotation and replay possible without support</td></tr><tr><td>P8-T05</td><td>Checkout states and UPI handoff</td><td>6</td><td>Seven states implemented; QR and intent work</td></tr><tr><td>P8-T06</td><td>Return guard and unknown state</td><td>3</td><td>Forged URL cannot fake success</td></tr><tr><td>P8-T07</td><td>Role matrix and exports</td><td>3</td><td>Viewer blocked server-side; export equals screen</td></tr><tr><td>P8-T08</td><td>Accessibility, budget, devices</td><td>2</td><td>Audit clean; ≤200 KB; four devices pass</td></tr><tr><td>P8-T09</td><td>Merchant walkthrough</td><td>1</td><td>Recorded session with no engineer present</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 09</span>&nbsp;Internal Admin and Operations</h3>
+<div class="rule"></div>
+<p class="part-sub">3 weeks · W22–W24 (overlaps P8/P10) &nbsp;·&nbsp; M9 — operations without database access</p>
+<h2 class="sec">Objective</h2><p>Give the internal team the controls to run the product: onboarding, permissions, health, investigation, support actions and audit — with no impersonation and no SQL.</p>
+<h2 class="sec">What it delivers</h2><p>Admin console · permission management · health · replay · exception queue · support actions · audit search · access review.</p>
+<h2 class="sec">Acceptance</h2><p>No internal task needs a database client; every action audited; admin sessions MFA-only and short; zero impersonation routes; support actions idempotent and rate-limited.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P9-T01</td><td>Merchant administration</td><td>3</td><td>Create/suspend/reinstate with reason and audit</td></tr><tr><td>P9-T02</td><td>Permission management</td><td>3</td><td>Evidence required; expiry countdown; revoke immediate</td></tr><tr><td>P9-T03</td><td>Connector health</td><td>2</td><td>Success rate, latency, error mix, last failure</td></tr><tr><td>P9-T04</td><td>Decision replay and export</td><td>2</td><td>Replay reproduces outcome; pack exportable</td></tr><tr><td>P9-T05</td><td>Exception queue</td><td>2</td><td>Assignment, notes, ageing buckets</td></tr><tr><td>P9-T06</td><td>Support actions</td><td>2</td><td>Resend/re-verify/refresh, idempotent, audited</td></tr><tr><td>P9-T07</td><td>Audit search</td><td>2</td><td>Filter by actor, action, target, date; export</td></tr><tr><td>P9-T08</td><td>Access policy and review</td><td>1</td><td>MFA, short sessions, no impersonation, signed review</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 10</span>&nbsp;Reconciliation, Analytics and Intelligence</h3>
+<div class="rule"></div>
+<p class="part-sub">4 weeks · W24–W27 &nbsp;·&nbsp; M10 — money truth within tolerance</p>
+<h2 class="sec">Objective</h2><p>Turn payment records into money truth: what settled, what it cost, and what does not match — without ever presenting an estimate as a fact.</p>
+<h2 class="sec">What it delivers</h2><p>Settlement ingest · matching engine · exception taxonomy · cost engine · settlement and cost screens · value statement · exports.</p>
+<h2 class="sec">Acceptance</h2><p>≥ 90 % of value matched on first pass for a real month; recomputed cost within ₹1 per batch; no rate-derived figure where settlement data exists; three sections never summed.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P10-T01</td><td>Report collection</td><td>2</td><td>Three months per provider, stored immutably</td></tr><tr><td>P10-T02</td><td>Versioned parsers</td><td>5</td><td>Golden-file tests; unknown columns flagged</td></tr><tr><td>P10-T03</td><td>Normalisation and storage</td><td>3</td><td>Canonical line model; originals hashed</td></tr><tr><td>P10-T04</td><td>Matching engine</td><td>6</td><td>Tiers in order; confidence rule enforced</td></tr><tr><td>P10-T05</td><td>Exception taxonomy</td><td>3</td><td>Every exception has a reason and an action</td></tr><tr><td>P10-T06</td><td>Cost attribution</td><td>4</td><td>Fee, tax, net; rounding documented</td></tr><tr><td>P10-T07</td><td>Variance and tolerance</td><td>2</td><td>Variance report; alert outside tolerance</td></tr><tr><td>P10-T08</td><td>Settlement and cost screens</td><td>4</td><td>Drill-down to line; three-part statement</td></tr><tr><td>P10-T09</td><td>Match-rate measurement</td><td>1</td><td>Published rate with causes for shortfall</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 11</span>&nbsp;End-to-End Testing, Security and Performance</h3>
+<div class="rule"></div>
+<p class="part-sub">3 weeks · W28–W30 &nbsp;·&nbsp; M11 — zero duplicates, no open criticals, restore proven</p>
+<h2 class="sec">Objective</h2><p>Prove the system is safe to put in front of real money, and that its failure modes produce neither duplicate charges nor false statements about status.</p>
+<h2 class="sec">What it delivers</h2><p>Test report · defect list and fixes · residual-risk register · penetration test report · performance report · restore evidence · release sign-off.</p>
+<h2 class="sec">Acceptance</h2><p>Zero duplicate charges across all scenarios; zero unknown outcomes reported as failed; no severity-1 or 2 findings open; restore inside RTO; p95 within target.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P11-T01</td><td>Freeze and baseline</td><td>1</td><td>Freeze notice; suite baseline recorded</td></tr><tr><td>P11-T02</td><td>End-to-end journeys</td><td>4</td><td>All journeys green twice consecutively</td></tr><tr><td>P11-T03</td><td>Fault injection at scale</td><td>3</td><td>200 scenarios; duplicates counted and zero</td></tr><tr><td>P11-T04</td><td>Duplicate-charge drill</td><td>2</td><td>Evidence pack: zero duplicates across all cases</td></tr><tr><td>P11-T05</td><td>Webhook chaos</td><td>2</td><td>Drops, duplicates, reorder, tamper handled</td></tr><tr><td>P11-T06</td><td>Security assessment and pen test</td><td>4</td><td>Findings triaged; criticals closed</td></tr><tr><td>P11-T07</td><td>Load and soak</td><td>2</td><td>p95 recorded; headroom demonstrated</td></tr><tr><td>P11-T08</td><td>Restore drill</td><td>1</td><td>Restore verified; RTO measured</td></tr><tr><td>P11-T09</td><td>Release sign-off</td><td>1</td><td>Signed release with residual risks listed</td></tr></table>
+</section>
+<section class="page">
+<h3 class="sub" style="margin-top:0"><span style="color:var(--blue)">PHASE 12</span>&nbsp;Pilot, Production Readiness and Launch</h3>
+<div class="rule"></div>
+<p class="part-sub">9 weeks · W31–W40 &nbsp;·&nbsp; M12 — three merchants live, thirty days, all approvals on file</p>
+<h2 class="sec">Objective</h2><p>Prove the product on real merchants against a frozen baseline, then put it into production with controls that have been exercised rather than described.</p>
+<h2 class="sec">What it delivers</h2><p>Production environment · monitoring and alerts · DR evidence · pilot dataset · pilot report · go/no-go memo · launch report · runbooks · handover pack.</p>
+<h2 class="sec">Acceptance</h2><p>1. Three merchants live thirty consecutive days. 2. Zero duplicate charges. 3. Zero unknown outcomes reported as failures. 4. Written permission for every live provider, with evidence. 5. Legal opinion matching the live model. 6. Reconciliation at threshold. 7. Cost within tolerance. 8. Monitoring, alerting and restore exercised in production. 9. Rollback timed. 10. Runbooks used by someone other than the author. 11. Every gate closed with a date. 12. No open severity-1 or 2 defect.</p>
+<h2 class="sec">Tasks</h2>
+<table><tr><th style="width:10%">ID</th><th style="width:30%">Task</th><th style="width:10%">Days</th><th>Acceptance</th></tr><tr><td>P12-T01</td><td>Production provisioning</td><td>3</td><td>IaC only; inventory with owners</td></tr><tr><td>P12-T02</td><td>Monitoring and alert proofs</td><td>3</td><td>Every alert fires and reaches on-call</td></tr><tr><td>P12-T03</td><td>Migration and rollback rehearsal</td><td>2</td><td>Timed; rollback verified</td></tr><tr><td>P12-T04</td><td>Merchant onboarding</td><td>3</td><td>Three signed merchants with working integrations</td></tr><tr><td>P12-T05</td><td>Baseline period</td><td>20</td><td>28 days of data, no gaps</td></tr><tr><td>P12-T06</td><td>Baseline freeze and signature</td><td>1</td><td>Signed baseline per merchant</td></tr><tr><td>P12-T07</td><td>Routing enablement</td><td>2</td><td>Per-merchant switch; gate verified live</td></tr><tr><td>P12-T08</td><td>Measurement period</td><td>15</td><td>30 days captured; incidents closed or explained</td></tr><tr><td>P12-T09</td><td>Pilot report and go/no-go</td><td>4</td><td>Report accepted; decision recorded</td></tr><tr><td>P12-T10</td><td>Gradual onboarding and handover</td><td>5</td><td>One merchant per week, each gated; runbooks handed over</td></tr></table>
+</section>
+<section class="page">
+  <div class="part-label">Part E</div>
+  <h1 class="part">Decisions, Risks and Next Steps</h1>
+  <div class="rule"></div>
+  <p class="part-sub">What needs signature, what could go wrong, and what happens on approval.</p>
+
+  <h2 class="sec">Decisions requiring approval</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:30%">Decision</th><th>Recommendation and why</th></tr>
+    <tr><td>D1</td><td>Engine ownership</td><td>Hyperswitch as the engine, unmodified — it removes four to six months of connector work</td></tr>
+    <tr><td>D2</td><td>UPI Gateway role</td><td>Patterns only — its value is four behaviours, not a second stack</td></tr>
+    <tr><td>D3</td><td>Pilot deployment</td><td>Our cloud with encrypted credentials — Mode B adds six weeks before the first payment</td></tr>
+    <tr><td>D4</td><td>Permission gate</td><td>Enforced in selection, fail-closed — a policy is not a control</td></tr>
+    <tr><td>D5</td><td>Fund neutrality</td><td>Enforced by absence plus a CI gate — a flag gets flipped under pressure</td></tr>
+    <tr><td>D6</td><td>Upstream pinning</td><td>Pinned digest with contract tests — a fork buys control and permanent merge debt</td></tr>
+    <tr><td>D7</td><td>Service authentication</td><td>mTLS plus short-lived tokens — shared keys are unscoped and log-prone</td></tr>
+    <tr><td>D8</td><td>Identifier strategy</td><td>Our id authoritative — otherwise the engine becomes a public API dependency</td></tr>
+  </table>
+
+  <h2 class="sec">Top risks</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:30%">Risk</th><th style="width:24%">Signal</th><th>Response</th></tr>
+    <tr><td>R1</td><td>No provider written permission</td><td>No intent by W10</td><td>Advisory-only product; ~30 weeks to first revenue</td></tr>
+    <tr><td>R2</td><td>Legal opinion treats us as a PA</td><td>Opinion narrows the model</td><td>Reconciliation and cost only; defer merchant launch</td></tr>
+    <tr><td>R3</td><td>UPI connector gaps</td><td>&gt;3 unmapped statuses</td><td>Custom adapter, +3–4 weeks</td></tr>
+    <tr><td>R4</td><td>Settlement access limited</td><td>No report by W14</td><td>File-first ingest with manual upload</td></tr>
+    <tr><td>R5</td><td>Fewer than three pilot merchants</td><td>&lt;3 signed by W24</td><td>Two-merchant pilot, wider confidence intervals</td></tr>
+    <tr><td>R6</td><td>Duplicate charge in production</td><td>Any duplicate in staging</td><td>Stop, fix, post-mortem; gate reopens</td></tr>
+  </table>
+
+  <h2 class="sec">What we need from you</h2>
+  <table>
+    <tr><th style="width:46%">Item</th><th style="width:20%">Owner</th><th>Needed by</th></tr>
+    <tr><td>Approval of this plan and D1–D8</td><td>Sponsor</td><td>Before P0</td></tr>
+    <tr><td>Introductions to two providers</td><td>Sponsor</td><td>Week 1</td></tr>
+    <tr><td>Legal engagement briefed</td><td>Sponsor + Compliance</td><td>Week 1</td></tr>
+    <tr><td>Sandbox accounts</td><td>Sponsor</td><td>Phase 6</td></tr>
+    <tr><td>Settlement report samples</td><td>Sponsor / merchant</td><td>Phase 10</td></tr>
+    <tr><td>Three signed pilot merchants</td><td>Sponsor</td><td>Phase 12</td></tr>
+  </table>
+
+  <h2 class="sec">On approval</h2>
+  <p>Phase 0 begins: charter, exclusions and success measures, with the legal brief and provider requests lodged in the same week. Phase 1 follows immediately and returns the first milestone at week three — the evidence on which every later decision rests.</p>
+
+  <div class="note"><b>Scope of this document</b><br>Planning and documentation only. No repository, configuration, database or infrastructure has been modified. The complete engineering register — 37 documents, 114 tasks, 25,600 words — sits alongside this summary.</div>
+</section>
+
+</body></html>

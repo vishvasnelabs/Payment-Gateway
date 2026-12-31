@@ -1,0 +1,25 @@
+{
+  "payment_id": "pay_fixture_1",
+  "merchant_id": "tnt_fixture",
+  "status": "processing",
+  "nelabs_status": "PENDING_VERIFICATION",
+  "amount": 149900,
+  "currency": "INR",
+  "payment_method": "upi_intent",
+  "connector": "razorpay",
+  "connector_label": "razorpay",
+  "description": null,
+  "created": "2026-12-08T10:00:00.000Z",
+  "modified_at": "2026-12-08T10:02:00.000Z",
+  "client_reference_id": "ORD-9",
+  "source": "nelabs_platform",
+  "attempts": [],
+  "attempt_count": 0,
+  "lifecycle": [
+    { "at": "2026-12-08T10:00:00.000Z", "state": "PENDING_VERIFICATION", "source": "nelabs" },
+    { "at": "2026-12-08T10:02:00.000Z", "state": "PENDING_VERIFICATION", "source": "nelabs" }
+  ],
+  "routing_decision": { "provider": "razorpay", "because": "single eligible provider" },
+  "nelabs_state_version": 3,
+  "engine_status": "requires_payment_method"
+}

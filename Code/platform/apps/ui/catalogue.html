@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nelabs UI — component catalogue</title>
+<link rel="stylesheet" href="./src/tokens.css">
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0; padding: var(--space-8);
+    background: var(--colour-canvas); color: var(--colour-ink);
+    font: 400 var(--type-size-md)/var(--type-leading-normal) system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  h1 { font-size: var(--type-size-xxl); line-height: var(--type-leading-tight); margin: 0 0 var(--space-2); }
+  h2 { font-size: var(--type-size-xl); margin: var(--space-12) 0 var(--space-3); padding-top: var(--space-6); border-top: 1px solid var(--colour-border); }
+  h3 { font-size: var(--type-size-lg); margin: var(--space-8) 0 var(--space-2); }
+  p.lede { color: var(--colour-muted); max-width: 60ch; margin: 0 0 var(--space-4); }
+  .note { color: var(--colour-muted); font-size: var(--type-size-sm); max-width: 70ch; }
+  .grid { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .card { background: var(--colour-surface); border: 1px solid var(--colour-border); border-radius: var(--radius-md); padding: var(--space-4); }
+  .swatch { height: 56px; border-radius: var(--radius-sm); border: 1px solid var(--colour-border); }
+  .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; background: var(--colour-canvas); border: 1px solid var(--colour-border); border-radius: var(--radius-md); }
+  th, td { text-align: left; padding: var(--space-3); border-bottom: 1px solid var(--colour-border); font-size: var(--type-size-sm); }
+  th { background: var(--colour-surface); color: var(--colour-muted); font-weight: var(--type-weight-medium); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .pill { display: inline-flex; align-items: center; gap: var(--space-1); padding: 2px var(--space-2); border-radius: var(--radius-pill); font-size: var(--type-size-xs); font-weight: var(--type-weight-medium); }
+  button { min-height: var(--layout-hit-target); padding: 0 var(--space-4); border-radius: var(--radius-md); border: 1px solid transparent; font: inherit; font-weight: var(--type-weight-medium); cursor: pointer; }
+  .btn-primary { background: var(--colour-primary); color: var(--colour-on-primary); }
+  .btn-primary:hover { background: var(--colour-primary-hover); }
+  .btn-secondary { background: var(--colour-canvas); color: var(--colour-ink); border-color: var(--colour-border); }
+  .btn-danger { background: var(--colour-danger); color: var(--colour-on-danger); }
+  :focus-visible { outline: 2px solid var(--colour-focus); outline-offset: 2px; }
+  input, select { min-height: var(--layout-hit-target); padding: 0 var(--space-3); border: 1px solid var(--colour-border); border-radius: var(--radius-md); font: inherit; background: var(--colour-canvas); color: var(--colour-ink); }
+  .state { border: 1px dashed var(--colour-border); border-radius: var(--radius-md); padding: var(--space-4); background: var(--colour-canvas); }
+  .state > h4 { margin: 0 0 var(--space-2); font-size: var(--type-size-sm); color: var(--colour-muted); font-weight: var(--type-weight-medium); }
+  .skeleton { height: 14px; border-radius: var(--radius-sm); background: linear-gradient(90deg, var(--colour-surface-raised), var(--colour-surface), var(--colour-surface-raised)); }
+  .banner { padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); font-size: var(--type-size-sm); }
+  .banner-error { background: var(--colour-surface); border: 1px solid var(--colour-danger); color: var(--colour-ink); }
+  .banner-warn { background: var(--colour-warning-tint); border: 1px solid var(--colour-warning); color: var(--colour-warning); }
+  .empty { text-align: center; padding: var(--space-10) var(--space-4); color: var(--colour-muted); }
+  code { background: var(--colour-surface-raised); padding: 1px var(--space-1); border-radius: var(--radius-sm); font-size: var(--type-size-sm); }
+</style>
+</head>
+<body>
+
+<h1>Nelabs UI — component catalogue</h1>
+<p class="lede">
+  Stage 8.1. Every component, in every state it is allowed to be in. The palette is
+  generated from <code>src/tokens.ts</code>; the contrast pairs below are asserted
+  in <code>test/tokens.test.ts</code>, so this page cannot drift from the code.
+</p>
+
+<h2 id="colour">Colour</h2>
+<p class="note">Semantic names only. A component that uses a raw hex cannot be re-themed and cannot be audited.</p>
+<div class="grid">
+  <div class="card"><div class="swatch" style="background:var(--colour-ink)"></div><p class="note">ink — primary text (15.5:1 on canvas)</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-muted)"></div><p class="note">muted — labels, timestamps (7.6:1)</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-faint)"></div><p class="note">faint — placeholders, disabled (4.9:1)</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-primary)"></div><p class="note">primary — the one action that moves money or data</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-success)"></div><p class="note">success — SUCCEEDED only</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-warning)"></div><p class="note">warning — needs a person</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-danger)"></div><p class="note">danger — FAILED, destructive actions</p></div>
+  <div class="card"><div class="swatch" style="background:var(--colour-border)"></div><p class="note">border — rules, never text</p></div>
+</div>
+
+<h2 id="status">Status pills</h2>
+<p class="note">One pill per contract state. A state with no pill is a state a screen will invent its own colour for.</p>
+<table>
+  <thead><tr><th>State</th><th>Pill</th><th>Means</th></tr></thead>
+  <tbody>
+    <tr><td><code>CREATED</code></td><td><span class="pill" style="background:var(--colour-info-tint);color:var(--colour-info)">Created</span></td><td>Recorded, not yet sent to a provider</td></tr>
+    <tr><td><code>REQUIRES_ACTION</code></td><td><span class="pill" style="background:var(--colour-warning-tint);color:var(--colour-warning)">Action needed</span></td><td>The payer still has a step to take</td></tr>
+    <tr><td><code>PROCESSING</code></td><td><span class="pill" style="background:var(--colour-info-tint);color:var(--colour-info)">Processing</span></td><td>Sent to a provider, answer pending</td></tr>
+    <tr><td><code>PENDING_VERIFICATION</code></td><td><span class="pill" style="background:var(--colour-warning-tint);color:var(--colour-warning)">Checking</span></td><td>We do not know yet; the queue will resolve it</td></tr>
+    <tr><td><code>SUCCEEDED</code></td><td><span class="pill" style="background:var(--colour-success-tint);color:var(--colour-success)">Succeeded</span></td><td>Provider confirmed the money moved</td></tr>
+    <tr><td><code>FAILED</code></td><td><span class="pill" style="background:var(--colour-surface);color:var(--colour-danger)">Failed</span></td><td>Provider refused, or it failed after authorisation</td></tr>
+    <tr><td><code>REVERSED</code></td><td><span class="pill" style="background:var(--colour-surface-raised);color:var(--colour-muted)">Reversed</span></td><td>Refunded or reversed after success</td></tr>
+  </tbody>
+</table>
+
+<h2 id="states">The five states</h2>
+<p class="note">Every screen owes all five. These are the shapes other screens copy — the point is that none of them lies by omission.</p>
+
+<h3>Empty — nothing exists yet</h3>
+<div class="state">
+  <h4>empty</h4>
+  <div class="empty">
+    <p><strong>No payments yet.</strong></p>
+    <p class="note">Payments appear here as soon as your first one is created.</p>
+    <button class="btn-primary">Create a test payment</button>
+  </div>
+</div>
+
+<h3>Loading — nothing has arrived</h3>
+<div class="state">
+  <h4>loading</h4>
+  <p class="note" role="status" aria-busy="true">Loading payments…</p>
+  <table aria-hidden="true">
+    <tbody>
+      <tr><td style="width:30%"><div class="skeleton"></div></td><td style="width:20%"><div class="skeleton"></div></td><td class="num" style="width:15%"><div class="skeleton"></div></td><td style="width:20%"><div class="skeleton"></div></td></tr>
+      <tr><td><div class="skeleton"></div></td><td><div class="skeleton"></div></td><td class="num"><div class="skeleton"></div></td><td><div class="skeleton"></div></td></tr>
+      <tr><td><div class="skeleton"></div></td><td><div class="skeleton"></div></td><td class="num"><div class="skeleton"></div></td><td><div class="skeleton"></div></td></tr>
+    </tbody>
+  </table>
+  <p class="note">No zeroes, no totals: an unknown number shown as ₹0 is read as fact.</p>
+</div>
+
+<h3>Error — the request failed</h3>
+<div class="state">
+  <h4>error</h4>
+  <div class="banner banner-error" role="alert">
+    <strong>We could not load your payments.</strong> Nothing was charged or changed.
+    <div class="row" style="margin-top:var(--space-2)">
+      <button class="btn-secondary">Try again</button>
+      <span class="note">Trace <code>req_01J8ZK4M2Q</code></span>
+    </div>
+  </div>
+  <p class="note">Never a stack trace, never an empty table that reads as “no payments”.</p>
+</div>
+
+<h3>Partial — some of it arrived</h3>
+<div class="state">
+  <h4>partial</h4>
+  <div class="banner banner-warn" style="margin-bottom:var(--space-3)">
+    <strong>Refunds could not be loaded.</strong> The payment figures below are complete; refund totals are missing.
+  </div>
+  <table>
+    <thead><tr><th>Payment</th><th>Status</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+      <tr><td><code>pay_c29nc000001</code></td><td><span class="pill" style="background:var(--colour-success-tint);color:var(--colour-success)">Succeeded</span></td><td class="num">₹1,240.00</td></tr>
+      <tr><td><code>pay_c29nc000002</code></td><td><span class="pill" style="background:var(--colour-warning-tint);color:var(--colour-warning)">Checking</span></td><td class="num">₹499.00</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Totals that silently exclude missing rows are worse than a missing total.</p>
+</div>
+
+<h3>Full — everything loaded</h3>
+<div class="state">
+  <h4>full</h4>
+  <table>
+    <thead>
+      <tr><th>Payment</th><th>Status</th><th>Method</th><th class="num">Amount</th><th>Created</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>pay_c29nc000001</code></td><td><span class="pill" style="background:var(--colour-success-tint);color:var(--colour-success)">Succeeded</span></td><td>UPI collect</td><td class="num">₹1,240.00</td><td>08 Dec 2026, 15:30</td></tr>
+      <tr><td><code>pay_c29nc000002</code></td><td><span class="pill" style="background:var(--colour-warning-tint);color:var(--colour-warning)">Checking</span></td><td>UPI intent</td><td class="num">₹499.00</td><td>08 Dec 2026, 15:28</td></tr>
+      <tr><td><code>pay_c29nc000003</code></td><td><span class="pill" style="background:var(--colour-surface);color:var(--colour-danger)">Failed</span></td><td>Card</td><td class="num">₹8,750.00</td><td>08 Dec 2026, 15:12</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Fetched 08 Dec 2026, 15:31 IST.</p>
+</div>
+
+<h2 id="controls">Controls</h2>
+<div class="row" style="margin-bottom:var(--space-4)">
+  <button class="btn-primary">Refund</button>
+  <button class="btn-secondary">Verify now</button>
+  <button class="btn-danger">Revoke key</button>
+  <button class="btn-secondary" disabled>Unavailable</button>
+</div>
+<div class="row">
+  <label for="utr" class="note">UPI reference (12 digits)</label>
+  <input id="utr" inputmode="numeric" placeholder="412345678901" aria-describedby="utr-help">
+  <span id="utr-help" class="note">Found on your bank statement.</span>
+</div>
+
+<h2 id="rules">Rules this system holds</h2>
+<ul class="note">
+  <li><strong>Money is an integer.</strong> Amounts are paise everywhere; formatting happens at the edge.</li>
+  <li><strong>Success is a server fact.</strong> Checkout never shows success from a return URL, a timer or a client flag.</li>
+  <li><strong>No number without a source.</strong> Every tile links to the filtered list behind it.</li>
+  <li><strong>No colour without a token.</strong> Contrast is tested, not chosen.</li>
+  <li><strong>No state without a shape.</strong> Five states per screen, or the screen is not done.</li>
+</ul>
+
+</body>
+</html>

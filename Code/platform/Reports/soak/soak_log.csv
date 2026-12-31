@@ -1,0 +1,21 @@
+2026-12-09,1,green,0,0,holds,yes, health=200/1ms meta=200/5ms overview=200/2ms payments=200/2ms refunds=200/1ms verification=200/1ms checkout=200/1ms onboarding=200/1ms providers=200/1ms keys=200/1ms webhooks=200/1ms
+2026-12-09,1,green,0,0,holds,yes, health=200/1ms meta=200/4ms overview=200/3ms payments=200/2ms refunds=200/1ms verification=200/1ms checkout=200/1ms onboarding=200/2ms providers=200/2ms keys=200/1ms webhooks=200/1ms
+2026-12-09,1,green,0,0,holds,yes, health=200/1ms meta=200/22ms overview=200/6ms payments=200/2ms refunds=200/1ms verification=200/1ms checkout=200/1ms onboarding=200/2ms providers=200/2ms keys=200/0ms webhooks=200/1ms
+2026-12-09,1,green,0,0,holds,yes, health=200/1ms meta=200/5ms overview=200/2ms payments=200/2ms refunds=200/0ms verification=200/0ms checkout=200/1ms onboarding=200/2ms providers=200/2ms keys=200/0ms webhooks=200/0ms
+2026-12-09,1,green,0,0,holds,yes, health=200/0ms meta=200/4ms overview=200/2ms payments=200/2ms refunds=200/0ms verification=200/0ms checkout=200/0ms onboarding=200/2ms providers=200/2ms keys=200/0ms webhooks=200/0ms
+2026-12-09,1,green,0,0,holds,yes, health=200/0ms meta=200/5ms overview=200/2ms payments=200/2ms refunds=200/0ms verification=200/0ms checkout=200/0ms onboarding=200/12ms providers=200/2ms keys=200/0ms webhooks=200/0ms
+2026-12-10,2,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-10,2,not-green,1,0,holds,no, health=200/0ms meta=200/7ms overview=200/3ms payments=200/2ms refunds=200/1ms verification=200/1ms checkout=200/1ms onboarding=200/16ms providers=200/2ms keys=200/1ms webhooks=200/1ms
+2026-12-10,2,not-green,1,0,holds,no, health=200/0ms meta=200/3ms overview=200/2ms payments=200/1ms refunds=200/0ms verification=200/0ms checkout=200/0ms onboarding=200/2ms providers=200/1ms keys=200/0ms webhooks=200/0ms
+2026-12-11,3,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-12,4,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-12,4,not-green,1,0,GAPS,yes, health=200/0ms meta=200/5ms overview=200/2ms payments=200/1ms refunds=200/0ms verification=200/8ms checkout=200/0ms onboarding=200/2ms providers=200/2ms keys=200/1ms webhooks=200/3ms
+2026-12-12,4,not-green,2,0,GAPS,no, health=200/1ms meta=200/1ms overview=200/6ms payments=200/5ms refunds=200/1ms verification=200/3ms checkout=200/0ms onboarding=200/0ms providers=200/1ms keys=200/0ms webhooks=200/0ms
+2026-12-12,4,suspended,0,0,n/a,n/a,mode=ui
+2026-12-14,6,suspended,0,0,n/a,n/a,mode=ui
+2026-12-15,7,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-16,8,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-17,9,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-18,10,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-19,11,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms
+2026-12-22,14,not-green,13,0,GAPS,no, health=000/0ms meta=000/0ms overview=000/0ms payments=000/0ms refunds=000/0ms verification=000/0ms checkout=000/0ms onboarding=000/0ms providers=000/0ms keys=000/0ms webhooks=000/0ms

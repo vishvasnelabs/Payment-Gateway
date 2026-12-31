@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 380" width="100%" role="img" aria-label="D26 · Frontend architecture">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B1F3A"/>
+  </marker>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/>
+  </marker>
+  <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/>
+  </marker>
+</defs>
+<rect width="1000" height="380" fill="#ffffff"/>
+<rect x="40" y="60" width="200" height="60" rx="6" fill="#E8F2FB" stroke="#0066FF" stroke-width="1.2"/>
+<text x="140.0" y="85.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Merchant console</text>
+<text x="140.0" y="103.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">Next.js</text>
+<rect x="40" y="150" width="200" height="60" rx="6" fill="#E8F2FB" stroke="#0066FF" stroke-width="1.2"/>
+<text x="140.0" y="175.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Hosted checkout</text>
+<text x="140.0" y="193.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">7 states, ≤200 KB</text>
+<rect x="40" y="240" width="200" height="60" rx="6" fill="#E8F2FB" stroke="#0066FF" stroke-width="1.2"/>
+<text x="140.0" y="265.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Internal admin</text>
+<text x="140.0" y="283.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">MFA, short session</text>
+<rect x="300" y="150" width="180" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="390.0" y="175.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Design system</text>
+<text x="390.0" y="193.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">tokens, components</text>
+<rect x="300" y="240" width="180" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="390.0" y="265.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">API client</text>
+<text x="390.0" y="283.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">generated from OpenAPI</text>
+<rect x="540" y="150" width="180" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="630.0" y="184.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Public API /v1</text>
+<rect x="540" y="240" width="180" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="630.0" y="265.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Session + CSRF</text>
+<text x="630.0" y="283.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">no secrets in browser</text>
+<line x1="240" y1="90" x2="300" y2="170" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="240" y1="180" x2="300" y2="180" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="240" y1="270" x2="300" y2="250" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="480" y1="180" x2="540" y2="180" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="480" y1="270" x2="540" y2="270" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="500" y="340" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#6B7280" >No provider or engine credential ever reaches a browser. Checkout talks only to our API.</text>
+</svg>

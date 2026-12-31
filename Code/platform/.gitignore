@@ -1,0 +1,57 @@
+# secrets and local state — never committed
+.env
+.env.*
+!.env.example
+!.env.ci
+infra/certs/*.pem
+infra/certs/*.key
+infra/certs/*.crt
+infra/certs/*.p12
+infra/backups/
+*.dump
+*.sql.gz
+
+# build output
+node_modules/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# editor and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# runtime artefacts
+backups/
+
+# generated fixtures — the generator is the artefact, a 20 MB file is not
+apps/ui/fixtures/*.ndjson
+apps/ui/fixtures/aggregates.json
+apps/ui/.vitest/
+apps/ui/coverage/
+
+# console build output
+apps/console/dist/
+apps/console/.vite/
+apps/console/coverage/
+apps/console/.demo-state/
+
+# vendored control centre: build artefacts and dependencies, never committed
+apps/console-hs/node_modules/
+apps/console-hs/dist/
+apps/console-hs/lib/
+apps/console-hs/test-results/
+apps/console-hs/playwright-report/
+apps/console-hs/.env
+
+# local stack state (infra/ci/stack.sh)
+.stack-mode
+.run/
+
+# test mail outboxes
+.mail-outbox*/

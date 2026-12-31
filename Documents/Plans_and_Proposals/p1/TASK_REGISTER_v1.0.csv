@@ -1,0 +1,115 @@
+task_id,phase,phase_name,stage,stage_title,task_no,task_name,acceptance_or_exit,role,priority,effort_days,depends_on,phase_gate,weeks
+P00-T01,0,Project Initiation and Product Definition,0.1,Agree the scope,1,Capability inventory workshop,"Unfiltered list, recorded verbatim",Founder,P0,1.0,T0 (charter signed),M0,W01
+P00-T02,0,Project Initiation and Product Definition,0.1,Agree the scope,2,Classify v1 / pilot / post / never,Every row has a class and a reason,Head of Engineering,P0,0.5,P00-T01,M0,W01
+P00-T03,0,Project Initiation and Product Definition,0.1,Agree the scope,3,Write exclusions,"Payouts, IMPS/NEFT, custody, vault, partial refunds named",Founder,P0,0.5,P00-T02,M0,W01
+P00-T04,0,Project Initiation and Product Definition,0.2,Fix success and decision rights,1,Define success measures,Three measures with thresholds and dates,Founder,P0,0.5,P00-T03,M0,W01
+P00-T05,0,Project Initiation and Product Definition,0.2,Fix success and decision rights,2,Decision rights and escalation,"Matrix naming who decides scope, schedule, launch",Founder,P0,0.5,P00-T04,M0,W01
+P00-T06,0,Project Initiation and Product Definition,0.3,Charter and sign-off,1,Charter draft and review,Comments closed; three approvers signed,Founder,P1,1.0,P00-T05,M0,W01
+P00-T07,0,Project Initiation and Product Definition,0.3,Charter and sign-off,2,Initial risk register,"Eight risks with owner, signal, mitigation",Founder,P0,0.5,P00-T06,M0,W01
+P00-T08,0,Project Initiation and Product Definition,0.3,Charter and sign-off,3,"Sign-off, fix T0",Signed charter with date,Founder,P0,0.5,P00-T07,M0,W01
+P01-T01,1,Repository Assessment and Technical Discovery,1.1,Establish the facts,1,"Record versions, licences, cadence","Tag, commit, licence, last-commit table",Backend engineer,P0,1.0,Gate M0,M1,W02–W03
+P01-T02,1,Repository Assessment and Technical Discovery,1.1,Establish the facts,2,Map crates and API surface,Component map: what each crate does for us,Backend engineer,P0,1.0,P01-T01,M1,W02–W03
+P01-T03,1,Repository Assessment and Technical Discovery,1.1,Establish the facts,3,Connector inventory + depth sample,332 confirmed; three connectors assessed for UPI,Backend engineer,P0,0.5,P01-T02,M1,W02–W03
+P01-T04,1,Repository Assessment and Technical Discovery,1.2,Run both systems,1,"Boot engine, capture startup gates",Config gate and cache behaviour reproducible,Backend engineer,P0,1.0,P01-T03,M1,W02–W03
+P01-T05,1,Repository Assessment and Technical Discovery,1.2,Run both systems,2,"Boot UPI Gateway, run one flow",Order created and verified; behaviour recorded,Backend engineer,P0,1.0,P01-T04,M1,W02–W03
+P01-T06,1,Repository Assessment and Technical Discovery,1.3,Tenancy and data,1,Schema and tenancy inspection,Table counts; tenancy columns present or absent,Backend engineer,P0,0.5,P01-T05,M1,W02–W03
+P01-T07,1,Repository Assessment and Technical Discovery,1.4,Decide the architecture,1,Six-verdict capability matrix,"Every capability has verdict, evidence, phase",Head of Engineering,P0,1.5,P01-T06,M1,W02–W03
+P01-T08,1,Repository Assessment and Technical Discovery,1.4,Decide the architecture,2,Integration option comparison,A/B/C scored on nine criteria; one recommended,Head of Engineering,P0,1.5,P01-T07,M1,W02–W03
+P01-T09,1,Repository Assessment and Technical Discovery,1.4,Decide the architecture,3,Gap list and effort shape,Gaps mapped to phases with week estimates,Head of Engineering,P0,1.0,P01-T08,M1,W02–W03
+P02-T01,2,Product Requirements and System Architecture,2.1,Requirements,1,Functional requirements,"FRs with ID, priority, acceptance test",Product,P0,2.0,Gate M1,M2,W03–W06
+P02-T02,2,Product Requirements and System Architecture,2.1,Requirements,2,Non-functional requirements,"Numeric latency, availability, RTO/RPO, residency",Product,P0,2.0,P02-T01,M2,W03–W06
+P02-T03,2,Product Requirements and System Architecture,2.2,Lifecycle and contract,1,Lifecycle and state machine,Seven statuses; illegal transitions defined,Backend engineer,P0,2.5,P02-T02,M2,W03–W06
+P02-T04,2,Product Requirements and System Architecture,2.2,Lifecycle and contract,2,OpenAPI specification,Spec lints; all v1 endpoints and errors,Backend engineer,P0,2.5,P02-T03,M2,W03–W06
+P02-T05,2,Product Requirements and System Architecture,2.2,Lifecycle and contract,3,Event vocabulary,"Names, payloads, ordering, retry semantics",Backend engineer,P0,2.0,P02-T04,M2,W03–W06
+P02-T06,2,Product Requirements and System Architecture,2.3,"Ownership, diagrams, security",1,Data ownership and tenancy,Entity→owner table; one tenancy rule,Head of Engineering,P0,2.0,P02-T05,M2,W03–W06
+P02-T07,2,Product Requirements and System Architecture,2.3,"Ownership, diagrams, security",2,ER and sequence diagrams,Diagrams match the entity table,Product,P0,1.5,P02-T06,M2,W03–W06
+P02-T08,2,Product Requirements and System Architecture,2.3,"Ownership, diagrams, security",3,Threat model and service auth,"Threats, mitigations, residual risks",Head of Engineering,P0,1.5,P02-T07,M2,W03–W06
+P02-T09,2,Product Requirements and System Architecture,2.4,Freeze,1,Contract review and freeze,Signed v1.0 contracts; change log opened,Product,P1,1.0,P02-T08,M2,W03–W06
+P03-T01,3,"Legal, Compliance and Provider Feasibility",3.1,The legal position,1,Issue legal brief,Counsel accepts scope with a delivery date,Compliance,P1,1.0,Gate M2,M3,W01–W09
+P03-T02,3,"Legal, Compliance and Provider Feasibility",3.1,The legal position,2,Fee and tax treatment,Written position on what may be called a fee,Compliance,P1,1.0,P03-T01,M3,W01–W09
+P03-T03,3,"Legal, Compliance and Provider Feasibility",3.2,Provider permission,1,Provider permission requests,Two written requests with fund-flow annex,Compliance,P1,1.0,P03-T02,M3,W01–W09
+P03-T04,3,"Legal, Compliance and Provider Feasibility",3.2,Provider permission,2,Response register,Every response and silence dated,Compliance,P1,1.0,P03-T03,M3,W01–W09
+P03-T05,3,"Legal, Compliance and Provider Feasibility",3.2,Provider permission,3,Permission scope model,Scope per provider and method the gate can check,Compliance,P1,1.0,P03-T04,M3,W01–W09
+P03-T06,3,"Legal, Compliance and Provider Feasibility",3.3,Production path,1,Production approval path,"Steps, owners and documents per provider",Compliance,P1,1.0,P03-T05,M3,W01–W09
+P03-T07,3,"Legal, Compliance and Provider Feasibility",3.4,Fallback and evidence,1,Fallback models,Single-provider and advisory variants with weeks,Compliance,P1,1.0,P03-T06,M3,W01–W09
+P03-T08,3,"Legal, Compliance and Provider Feasibility",3.4,Fallback and evidence,2,Evidence pack template,Registry can emit a reviewer-acceptable pack,Compliance,P1,0.5,P03-T07,M3,W01–W09
+P04-T01,4,Development Environment and Infrastructure,4.1,Repositories and topology,1,"Repositories, protection, templates",Direct pushes rejected; PR template present,DevOps,P0,1.5,Gate M3,M4,W06–W08
+P04-T02,4,Development Environment and Infrastructure,4.1,Repositories and topology,2,Compose topology,"Two projects start independently, isolated networks",DevOps,P0,1.0,P04-T01,M4,W06–W08
+P04-T03,4,Development Environment and Infrastructure,4.2,Engine bring-up,1,Engine bring-up automation,"Fresh environment reaches healthy engine, no manual steps",DevOps,P0,1.5,P04-T02,M4,W06–W08
+P04-T04,4,Development Environment and Infrastructure,4.3,Pipeline and gates,1,CI pipeline and gates,"Six checks + fund-neutrality gate, <10 min warm",DevOps,P0,1.5,P04-T03,M4,W06–W08
+P04-T05,4,Development Environment and Infrastructure,4.3,Pipeline and gates,2,Gate proving fixtures,Each gate demonstrably blocks a merge,DevOps,P0,1.5,P04-T04,M4,W06–W08
+P04-T06,4,Development Environment and Infrastructure,4.4,"Secrets, observability, recovery",1,Secrets and service certificates,KMS only; mTLS verified both directions,DevOps,P0,1.0,P04-T05,M4,W06–W08
+P04-T07,4,Development Environment and Infrastructure,4.4,"Secrets, observability, recovery",2,Observability baseline,Trace id propagated; metrics and dashboard live,DevOps,P1,1.0,P04-T06,M4,W06–W08
+P04-T08,4,Development Environment and Infrastructure,4.4,"Secrets, observability, recovery",3,Backup and restore drill,Restore verified by row count and checksum,DevOps,P0,1.0,P04-T07; P04-T09,M4,W06–W08
+P04-T09,4,Development Environment and Infrastructure,4.4,"Secrets, observability, recovery",4,Runbook and second-person test,Second engineer reaches a running stack unaided,DevOps,P0,1.0,P04-T08,M4,W06–W08
+P05-T01,5,Core Platform Foundation,5.1,Config and schema,1,"Config, logging, error taxonomy",Fails fast naming the key; every error coded,Backend engineer,P0,3.0,Gate M4,M5,W08–W12
+P05-T02,5,Core Platform Foundation,5.1,Config and schema,2,Schema and tenant repositories,Query without tenant context throws; tested,Backend engineer,P0,3.0,P05-T01,M5,W08–W12
+P05-T03,5,Core Platform Foundation,5.2,Identity and tenancy,1,"Auth, MFA, roles, API keys",Role matrix enforced server-side; key shown once,Backend lead,P0,5.0,P05-T02,M5,W08–W12
+P05-T04,5,Core Platform Foundation,5.3,Payment core,1,Payment state machine,Illegal transitions rejected; exhaustive test,Backend lead,P0,4.0,P05-T03,M5,W08–W12
+P05-T05,5,Core Platform Foundation,5.3,Payment core,2,Payment API with idempotency,Replay returns original; conflict → 409,Backend lead,P0,4.0,P05-T04,M5,W08–W12
+P05-T06,5,Core Platform Foundation,5.4,"Webhooks, mock, drills",1,Webhook outbox,"Signed, retried, replayable; dedupe proven",Backend lead,P0,3.0,P05-T05,M5,W08–W12
+P05-T07,5,Core Platform Foundation,5.4,"Webhooks, mock, drills",2,Hostile mock provider,Six scenarios reproducible on demand,Backend lead,P0,3.0,P05-T06,M5,W08–W12
+P05-T08,5,Core Platform Foundation,5.4,"Webhooks, mock, drills",3,Hostile-behaviour suites,"Concurrency, duplicate, unknown, ordering green",Backend lead,P0,3.0,P05-T07,M5,W08–W12
+P05-T09,5,Core Platform Foundation,5.4,"Webhooks, mock, drills",4,Audit and isolation suite,Append-only proven; cross-tenant suite green,Backend lead,P0,3.0,P05-T08,M5,W08–W12
+P06-T01,6,Hyperswitch Integration,6.1,Provision the engine,1,Engine and connector provisioning,Reproducible by script; credentials sealed and versioned,Backend lead,P0,3.0,Gate M5,M6,W12–W16
+P06-T02,6,Hyperswitch Integration,6.2,Client and contracts,1,Engine client and contract tests,"Typed, timed out, circuit-broken; contracts green in CI",Backend engineer,P0,4.0,P06-T01; P05-T08 (payment API with idempotency),M6,W12–W16
+P06-T03,6,Hyperswitch Integration,6.3,Mapping and permission,1,Status and error mapping,Every observed status mapped; unknowns explicit and alerted,Backend engineer,P0,3.0,P06-T02,M6,W12–W16
+P06-T04,6,Hyperswitch Integration,6.3,Mapping and permission,2,Permission gate,Unpermitted provider unselectable; revocation immediate,Backend engineer,P0,3.0,P06-T03,M6,W12–W16
+P06-T05,6,Hyperswitch Integration,6.4,"Routing, ledger, refunds, drills",1,Eligibility and routing v1,Deterministic; every exclusion carries a reason,Backend engineer,P0,2.5,P06-T04,M6,W12–W16
+P06-T06,6,Hyperswitch Integration,6.4,"Routing, ledger, refunds, drills",2,Decision ledger and replay,Any decision replayable from stored inputs,Backend engineer,P0,2.5,P06-T05,M6,W12–W16
+P06-T07,6,Hyperswitch Integration,6.4,"Routing, ledger, refunds, drills",3,Refunds,Full refund idempotent; status visible,Backend engineer,P0,2.0,P06-T06,M6,W12–W16
+P06-T08,6,Hyperswitch Integration,6.4,"Routing, ledger, refunds, drills",4,Webhook verification and dedupe,Duplicate and out-of-order handled; tamper rejected,Backend engineer,P0,2.0,P06-T07,M6,W12–W16
+P06-T09,6,Hyperswitch Integration,6.4,"Routing, ledger, refunds, drills",5,"Failover, revocation drills, upgrade runbook",Failover only on confirmed failure; upgrade rehearsed,Backend engineer,P0,2.0,P06-T08,M6,W12–W16
+P07-T01,7,UPI Capability Integration,7.1,Capability and handoff,1,UPI capability confirmation,Per-flow capability matrix with evidence,Backend lead,P0,2.5,Gate M6,M7,W16–W19
+P07-T02,7,UPI Capability Integration,7.1,Capability and handoff,2,Intent and QR rendering,Provider-issued data only; fallback when no app,Backend lead,P0,2.5,P07-T01,M7,W16–W19
+P07-T03,7,UPI Capability Integration,7.2,Scheduler and queue,1,Verification scheduler,"Backoff, cap, lease; no double checks",Backend lead,P0,3.0,P07-T02; P06-T03,M7,W16–W19
+P07-T04,7,UPI Capability Integration,7.2,Scheduler and queue,2,Pending queue and ageing,"Every pending payment visible once, with age",Backend lead,P0,3.0,P07-T03,M7,W16–W19
+P07-T05,7,UPI Capability Integration,7.3,UTR and errors,1,UTR submission and review,Evidence-not-proof enforced by test,Backend engineer,P1,2.5,P07-T04,M7,W16–W19
+P07-T06,7,UPI Capability Integration,7.3,UTR and errors,2,Error taxonomy and copy,Every code has customer text and operator action,Product,P0,2.5,P07-T05,M7,W16–W19
+P07-T07,7,UPI Capability Integration,7.4,Reporting and proofs,1,Daily unresolved report,Correct totals; delivered each morning,Backend engineer,P1,1.5,P07-T06,M7,W16–W19
+P07-T08,7,UPI Capability Integration,7.4,Reporting and proofs,2,Adversarial and lease tests,UTR cannot succeed; lease prevents duplication,Backend engineer,P0,1.5,P07-T07,M7,W16–W19
+P08-T01,8,Merchant and Customer Experience,8.1,Design system,1,Design system and fixtures,Components documented; 100k-row fixture set,Frontend engineer,P0,4.0,Gate M7,M8,W19–W23
+P08-T02,8,Merchant and Customer Experience,8.2,Merchant screens,1,"Overview, list, detail",Every metric drills to a filtered list,Frontend engineer,P0,5.5,P08-T01,M8,W19–W23
+P08-T03,8,Merchant and Customer Experience,8.2,Merchant screens,2,Refunds and verify action,Refund succeeds; verify rate-limited and audited,Frontend engineer,P0,5.5,P08-T02,M8,W19–W23
+P08-T04,8,Merchant and Customer Experience,8.2,Merchant screens,3,"Providers, keys, webhooks, team",Rotation and replay possible without support,Frontend engineer,P0,5.0,P08-T03,M8,W19–W23
+P08-T05,8,Merchant and Customer Experience,8.3,Checkout,1,Checkout states and UPI handoff,Seven states implemented; QR and intent work,Frontend engineer,P0,4.5,P08-T04,M8,W19–W23
+P08-T06,8,Merchant and Customer Experience,8.3,Checkout,2,Return guard and unknown state,Forged URL cannot fake success,Frontend engineer,P0,4.5,P08-T05,M8,W19–W23
+P08-T07,8,Merchant and Customer Experience,8.4,"Roles, exports, quality",1,Role matrix and exports,Viewer blocked server-side; export equals screen,Full stack,P0,2.0,P08-T06,M8,W19–W23
+P08-T08,8,Merchant and Customer Experience,8.4,"Roles, exports, quality",2,"Accessibility, budget, devices",Audit clean; ≤200 KB; four devices pass,Frontend engineer,P0,2.0,P08-T07,M8,W19–W23
+P08-T09,8,Merchant and Customer Experience,8.4,"Roles, exports, quality",3,Merchant walkthrough,Recorded session with no engineer present,Full stack,P1,2.0,P08-T08,M8,W19–W23
+P09-T01,9,Internal Admin and Operations,9.1,Merchant administration,1,Merchant administration,Create/suspend/reinstate with reason and audit,Backend engineer,P1,3.0,Gate M8,M9,W22–W24
+P09-T02,9,Internal Admin and Operations,9.2,Permissions and health,1,Permission management,Evidence required; expiry countdown; revoke immediate,Backend engineer,P1,2.5,P09-T01,M9,W22–W24
+P09-T03,9,Internal Admin and Operations,9.2,Permissions and health,2,Connector health,"Success rate, latency, error mix, last failure",Backend engineer,P1,2.5,P09-T02,M9,W22–W24
+P09-T04,9,Internal Admin and Operations,9.3,Replay and exceptions,1,Decision replay and export,Replay reproduces outcome; pack exportable,Backend engineer,P1,2.0,P09-T03,M9,W22–W24
+P09-T05,9,Internal Admin and Operations,9.3,Replay and exceptions,2,Exception queue,"Assignment, notes, ageing buckets",Backend engineer,P1,2.0,P09-T04,M9,W22–W24
+P09-T06,9,Internal Admin and Operations,9.4,"Support, audit, access",1,Support actions,"Resend/re-verify/refresh, idempotent, audited",Compliance,P1,2.0,P09-T05,M9,W22–W24
+P09-T07,9,Internal Admin and Operations,9.4,"Support, audit, access",2,Audit search,"Filter by actor, action, target, date; export",Compliance,P1,1.5,P09-T06,M9,W22–W24
+P09-T08,9,Internal Admin and Operations,9.4,"Support, audit, access",3,Access policy and review,"MFA, short sessions, no impersonation, signed review",Compliance,P1,1.5,P09-T07,M9,W22–W24
+P10-T01,10,"Reconciliation, Analytics and Intelligence",10.1,Collect and parse,1,Report collection,"Three months per provider, stored immutably",Backend lead,P1,3.5,Gate M9,M10,W24–W27
+P10-T02,10,"Reconciliation, Analytics and Intelligence",10.1,Collect and parse,2,Versioned parsers,Golden-file tests; unknown columns flagged,Backend engineer,P0,3.5,P10-T01,M10,W24–W27
+P10-T03,10,"Reconciliation, Analytics and Intelligence",10.1,Collect and parse,3,Normalisation and storage,Canonical line model; originals hashed,Backend engineer,P0,3.0,P10-T02,M10,W24–W27
+P10-T04,10,"Reconciliation, Analytics and Intelligence",10.2,Match,1,Matching engine,Tiers in order; confidence rule enforced,Backend engineer,P0,4.5,P10-T03,M10,W24–W27
+P10-T05,10,"Reconciliation, Analytics and Intelligence",10.2,Match,2,Exception taxonomy,Every exception has a reason and an action,Backend engineer,P0,4.5,P10-T04,M10,W24–W27
+P10-T06,10,"Reconciliation, Analytics and Intelligence",10.3,Cost,1,Cost attribution,"Fee, tax, net; rounding documented",Backend engineer,P0,3.0,P10-T05,M10,W24–W27
+P10-T07,10,"Reconciliation, Analytics and Intelligence",10.3,Cost,2,Variance and tolerance,Variance report; alert outside tolerance,Backend engineer,P0,3.0,P10-T06,M10,W24–W27
+P10-T08,10,"Reconciliation, Analytics and Intelligence",10.4,Screens and measurement,1,Settlement and cost screens,Drill-down to line; three-part statement,Backend lead,P0,2.5,P10-T07,M10,W24–W27
+P10-T09,10,"Reconciliation, Analytics and Intelligence",10.4,Screens and measurement,2,Match-rate measurement,Published rate with causes for shortfall,Backend lead,P1,2.5,P10-T08,M10,W24–W27
+P11-T01,11,"End-to-End Testing, Security and Performance",11.1,Freeze and journeys,1,Freeze and baseline,Freeze notice; suite baseline recorded,QA lead,P1,2.5,Gate M10,M11,W28–W30
+P11-T02,11,"End-to-End Testing, Security and Performance",11.1,Freeze and journeys,2,End-to-end journeys,All journeys green twice consecutively,QA lead,P0,2.5,P11-T01,M11,W28–W30
+P11-T03,11,"End-to-End Testing, Security and Performance",11.2,Fault injection and duplicates,1,Fault injection at scale,200 scenarios; duplicates counted and zero,QA lead,P0,2.5,P11-T02; P06-T09,M11,W28–W30
+P11-T04,11,"End-to-End Testing, Security and Performance",11.2,Fault injection and duplicates,2,Duplicate-charge drill,Evidence pack: zero duplicates across all cases,QA lead,P0,2.5,"P11-T03; P05-T08, P06-T09",M11,W28–W30
+P11-T05,11,"End-to-End Testing, Security and Performance",11.3,Webhook chaos,1,Webhook chaos,"Drops, duplicates, reorder, tamper handled",QA lead,P0,2.0,P11-T04,M11,W28–W30
+P11-T06,11,"End-to-End Testing, Security and Performance",11.4,"Security, load, restore, sign-off",1,Security assessment and pen test,Findings triaged; criticals closed,QA + external tester,P0,2.0,P11-T05,M11,W28–W30
+P11-T07,11,"End-to-End Testing, Security and Performance",11.4,"Security, load, restore, sign-off",2,Load and soak,p95 recorded; headroom demonstrated,QA + external tester,P0,2.0,P11-T06,M11,W28–W30
+P11-T08,11,"End-to-End Testing, Security and Performance",11.4,"Security, load, restore, sign-off",3,Restore drill,Restore verified; RTO measured,QA + external tester,P0,2.0,P11-T07; P04-T09,M11,W28–W30
+P11-T09,11,"End-to-End Testing, Security and Performance",11.4,"Security, load, restore, sign-off",4,Release sign-off,Signed release with residual risks listed,QA + external tester,P0,2.0,P11-T08,M11,W28–W30
+P12-T01,12,"Pilot, Production Readiness and Launch",12.1,Production readiness,1,Production provisioning,IaC only; inventory with owners,DevOps,P0,3.0,Gate M11,M12,W31–W40
+P12-T02,12,"Pilot, Production Readiness and Launch",12.1,Production readiness,2,Monitoring and alert proofs,Every alert fires and reaches on-call,DevOps,P0,2.5,P12-T01,M12,W31–W40
+P12-T03,12,"Pilot, Production Readiness and Launch",12.1,Production readiness,3,Migration and rollback rehearsal,Timed; rollback verified,DevOps,P0,2.5,P12-T02,M12,W31–W40
+P12-T04,12,"Pilot, Production Readiness and Launch",12.2,Onboarding and baseline,1,Merchant onboarding,Three signed merchants with working integrations,Founder,P0,8.0,P12-T03,M12,W31–W40
+P12-T05,12,"Pilot, Production Readiness and Launch",12.2,Onboarding and baseline,2,Baseline period,"28 days of data, no gaps",Head of Engineering,P1,8.0,P12-T04,M12,W31–W40
+P12-T06,12,"Pilot, Production Readiness and Launch",12.2,Onboarding and baseline,3,Baseline freeze and signature,Signed baseline per merchant,Head of Engineering,P1,8.0,P12-T05,M12,W31–W40
+P12-T07,12,"Pilot, Production Readiness and Launch",12.3,Measurement,1,Routing enablement,Per-merchant switch; gate verified live,Head of Engineering,P0,8.5,P12-T06,M12,W31–W40
+P12-T08,12,"Pilot, Production Readiness and Launch",12.3,Measurement,2,Measurement period,30 days captured; incidents closed or explained,Head of Engineering,P1,8.5,P12-T07,M12,W31–W40
+P12-T09,12,"Pilot, Production Readiness and Launch",12.4,"Report, ramp, handover",1,Pilot report and go/no-go,Report accepted; decision recorded,Head of Engineering,P1,4.5,P12-T08; P12-T09,M12,W31–W40
+P12-T10,12,"Pilot, Production Readiness and Launch",12.4,"Report, ramp, handover",2,Gradual onboarding and handover,"One merchant per week, each gated; runbooks handed over",Founder,P0,4.5,P12-T09,M12,W31–W40

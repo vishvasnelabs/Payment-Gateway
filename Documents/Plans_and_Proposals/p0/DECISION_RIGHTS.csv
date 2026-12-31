@@ -1,0 +1,9 @@
+decision,who_decides,how_recorded
+Scope: what is in or out of v1,Sponsor decides; HoE and Compliance consulted,"Class 1 change, charter amendment"
+Architecture and contracts after M2,Head of Engineering decides; ADR required,"Class 1 change, ADR + sponsor note"
+Schedule and phase sequencing,Head of Engineering decides; Sponsor informed,"Class 2 change, plan revision"
+Enabling a provider for production routing,Compliance decides on evidence; HoE cannot override,Permission record with evidence reference
+Production access and deployment,Head of Engineering; second-person rule,Audited; no shared credentials
+Pilot merchant selection,Sponsor decides; Product consulted,Signed merchant agreement
+Launch authorisation,Sponsor and Compliance jointly; HoE presents evidence,Signed go-live memo
+Budget and staffing,Sponsor,Change note against the plan

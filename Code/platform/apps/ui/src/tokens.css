@@ -1,0 +1,61 @@
+/* GENERATED from src/tokens.ts by scripts/build-tokens.ts — do not edit. */
+:root {
+  --colour-canvas: #FFFFFF;
+  --colour-surface: #F9FAFB;
+  --colour-surface-raised: #F2F4F7;
+  --colour-ink: #101828;
+  --colour-muted: #475467;
+  --colour-faint: #667085;
+  --colour-border: #D0D5DD;
+  --colour-primary: #0B4FD1;
+  --colour-primary-hover: #083FAB;
+  --colour-on-primary: #FFFFFF;
+  --colour-focus: #0B4FD1;
+  --colour-danger: #B42318;
+  --colour-danger-hover: #912018;
+  --colour-success: #05603A;
+  --colour-success-tint: #ECFDF3;
+  --colour-warning: #93370D;
+  --colour-warning-tint: #FFFAEB;
+  --colour-info: #175CD3;
+  --colour-info-tint: #EFF8FF;
+  --colour-on-danger: #FFFFFF;
+  --colour-on-success: #FFFFFF;
+  --colour-on-warning: #FFFFFF;
+  --type-size: [object Object];
+  --type-leading: [object Object];
+  --type-weight: [object Object];
+  --type-numeric: tabular-nums;
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+  --elevation-none: none;
+  --elevation-card: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.10);
+  --elevation-overlay: 0 8px 24px rgba(16, 24, 40, 0.12);
+  --layout-content-max: 1200px;
+  --layout-checkout-max: 480px;
+  --layout-row-height: 44px;
+  --layout-hit-target: 44px;
+}
+
+/* Payment status → colour. One line per state, so a new state cannot be forgotten. */
+:root {
+  --status-created: var(--colour-info);
+  --status-requires_action: var(--colour-warning);
+  --status-processing: var(--colour-info);
+  --status-pending_verification: var(--colour-warning);
+  --status-succeeded: var(--colour-success);
+  --status-failed: var(--colour-danger);
+  --status-reversed: var(--colour-muted);
+}

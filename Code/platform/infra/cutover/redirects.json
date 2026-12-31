@@ -1,0 +1,125 @@
+{
+  "_comment": "Old merchant paths -> new console routes. NOT deployed. Sources verified against the strings compiled into the old console's bundle (apps/console-hs/dist/hyperswitch/*.js) because its navigation is generated at runtime. Verified 2026-12-09.",
+  "status": "308",
+  "generated": "2026-12-09",
+  "base": "/dashboard",
+  "evidence": "Route literals extracted from the built bundle: /home, /payments, '/payments/'+payment_id (detail, concatenated), /refunds, /disputes, /connectors, /analytics, /routing/rules, /developer-api-keys, /settings, /users. The app is served under /dashboard, so each becomes /dashboard<path>.",
+  "rules": [
+    {
+      "from": "/dashboard/home",
+      "to": "/",
+      "section": "Home",
+      "verified": true,
+      "source": "bundle: /home"
+    },
+    {
+      "from": "/dashboard",
+      "to": "/",
+      "section": "Home (bare)",
+      "verified": true,
+      "source": "base path with no leaf"
+    },
+    {
+      "from": "/dashboard/payments",
+      "to": "/payments",
+      "section": "Payments list",
+      "verified": true,
+      "source": "bundle: /payments"
+    },
+    {
+      "from": "/dashboard/payments/:id",
+      "to": "/payments/:id",
+      "section": "Payment detail",
+      "verified": true,
+      "source": "bundle: \"/payments/\"+payment_id"
+    },
+    {
+      "from": "/dashboard/refunds",
+      "to": "/refunds",
+      "section": "Refunds",
+      "verified": true,
+      "source": "bundle: /refunds"
+    },
+    {
+      "from": "/dashboard/connectors",
+      "to": "/providers",
+      "section": "Connectors",
+      "verified": true,
+      "source": "bundle: /connectors"
+    },
+    {
+      "from": "/dashboard/developer-api-keys",
+      "to": "/keys",
+      "section": "Developers",
+      "verified": true,
+      "source": "bundle: /developer-api-keys"
+    },
+    {
+      "from": "/dashboard/analytics",
+      "to": "/analytics/payments",
+      "section": "Analytics",
+      "verified": true,
+      "source": "bundle: /analytics",
+      "expect": "unavailable",
+      "reason": "Analytics needs OLAP that is not deployed; the old screen showed figures this platform cannot yet compute."
+    },
+    {
+      "from": "/dashboard/routing/rules",
+      "to": "/orchestration/routing-rules",
+      "section": "Routing rules",
+      "verified": true,
+      "source": "bundle: /routing/rules",
+      "expect": "unavailable",
+      "reason": "Routing rules are engine-side and not exposed to merchants yet; the old screen edited engine config directly."
+    },
+    {
+      "from": "/dashboard/settings",
+      "to": "/settings/merchant",
+      "section": "Settings",
+      "verified": true,
+      "source": "bundle: /settings",
+      "expect": "unavailable",
+      "reason": "The platform has no settings API, so the screen is honestly 'not built' rather than an empty form."
+    },
+    {
+      "from": "/dashboard/users",
+      "to": "/team",
+      "section": "Team",
+      "verified": true,
+      "source": "bundle: /users",
+      "expect": "unavailable",
+      "reason": "The platform has no user-list endpoint; the old screen managed engine users, which our merchants do not have."
+    },
+    {
+      "from": "/dashboard/disputes",
+      "to": "/payments?status=REVERSED",
+      "section": "Disputes",
+      "verified": true,
+      "source": "bundle: /disputes",
+      "expect": "accepted_compromise",
+      "reason": "NO FUNCTIONAL PARITY, accepted as a temporary cutover compromise on 2026-12-09 with sponsor approval. The old console had disputes with evidence upload; this platform has no dispute workflow. The redirect exists so a bookmark does not 404. A disputes module is backlog item B1 in docs/BACKLOG.md."
+    }
+  ],
+  "dropped": [
+    {
+      "path": "/dashboard/payments/list",
+      "why": "Never existed. The bundle has /payments and /payments/redirect/ only."
+    },
+    {
+      "path": "/dashboard/operations",
+      "why": "A sidebar group, not a page. Its leaves are /refunds and /disputes, which have their own rules."
+    },
+    {
+      "path": "/dashboard/workflow",
+      "why": "A sidebar group, not a page. Its leaves are /routing/*, covered by the routing rule."
+    },
+    {
+      "path": "/dashboard/developer-settings",
+      "why": "Never existed. The real path is /dashboard/developer-api-keys."
+    }
+  ],
+  "fallback": {
+    "to": "/",
+    "note": "Any unmatched /dashboard/* path lands on the dashboard, which names every area. A 404 in a bookmark is a support ticket."
+  }
+}

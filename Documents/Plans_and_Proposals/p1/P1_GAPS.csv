@@ -1,0 +1,6 @@
+id,gap,consequence,effort,when
+G1,Cashfree is not in the engine,Blocking for the approved provider list,"6–8 weeks to write and certify a connector; 0 weeks to substitute PayU or PhonePe, which are present",Sponsor decision before P6
+G2,UPI intent and QR are thin in the chosen provider,Razorpay supports collect only,"Route UPI intent/QR through a connector that implements them (phonepe, paytm) or use the provider's hosted page","P7, 1–2 weeks"
+G3,Engine working tree is modified,Build reports -dirty-; ADR-006 requires an unmodified pinned engine,Clean tree or record the four changed files as deliberate; rebuild and re-verify,"P4, 1 day"
+G4,UPI Gateway bring-up is not reproducible,Compose starts a sleeping container; server started by hand,Replace command with a start script; document the test_key_ sandbox prefix,"P4, 1 day"
+G5,Settlement report access unconfirmed,No sample obtained yet; R4 monitor,Request two months from each provider; file-first parse,"P10, 0 weeks if access arrives"

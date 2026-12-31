@@ -1,0 +1,16 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/v1/payments",
+    "headers": { "Idempotency-Key": { "matches": ".+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.reference == 'WM-BAD-JSON')]" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "body": "not-json"
+  }
+}

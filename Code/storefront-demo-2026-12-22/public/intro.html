@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Nelabs × Kalaa &amp; Co. — Integration demo</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #172A25; color: #F8F4EB; overflow: hidden;
+    background-image: radial-gradient(circle at 86% 18%, rgba(230,181,101,.18), transparent 34%),
+      radial-gradient(circle at 8% 92%, rgba(58,112,95,.34), transparent 40%);
+  }
+  .slide { height: 100vh; padding: 68px 78px; display: grid; grid-template-columns: 1.08fr .78fr; gap: 60px; align-items: center; }
+  .kicker { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #E6B565; margin-bottom: 26px; }
+  .kicker .mark { width: 26px; height: 26px; border-radius: 7px; background: #F8F4EB; color: #1F3A32; display: grid; place-items: center; font-size: 14px; letter-spacing: 0; font-weight: 800; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 70px; line-height: 1.03; letter-spacing: -.035em; margin: 0 0 24px; max-width: 760px; }
+  h1 span { color: #E6B565; font-style: italic; }
+  .lede { font-size: 17px; line-height: 1.65; color: rgba(248,244,235,.72); max-width: 58ch; margin: 0 0 34px; }
+  .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 20px; max-width: 620px; }
+  .step { display: flex; gap: 11px; align-items: flex-start; padding: 12px 14px; border: 1px solid rgba(248,244,235,.14); border-radius: 12px; background: rgba(248,244,235,.045); font-size: 13px; color: rgba(248,244,235,.85); line-height: 1.45; }
+  .step b { color: #E6B565; font-size: 11px; letter-spacing: .08em; margin-top: 1px; }
+  .demo-pill { display: inline-flex; align-items: center; gap: 9px; margin-top: 30px; background: rgba(230,181,101,.14); border: 1px solid rgba(230,181,101,.4); color: #F1D49E; font-size: 11.5px; font-weight: 650; letter-spacing: .025em; border-radius: 999px; padding: 8px 13px; }
+  .demo-pill i { width: 6px; height: 6px; border-radius: 50%; background: #E6B565; display: block; }
+  .visual { position: relative; display: grid; justify-items: center; }
+  .browser { width: 100%; max-width: 470px; border-radius: 20px; background: #FBF8F2; box-shadow: 0 40px 90px -40px rgba(0,0,0,.7); overflow: hidden; border: 1px solid rgba(255,255,255,.22); transform: rotate(1.4deg); color: #1E2925; }
+  .bar { height: 31px; background: #EFE8DC; display: flex; align-items: center; gap: 6px; padding: 0 13px; }
+  .bar i { width: 7px; height: 7px; border-radius: 50%; background: #C5B9A6; }
+  .bar span { flex: 1; height: 12px; border-radius: 4px; background: #E1D7C7; margin-left: 8px; max-width: 175px; }
+  .browser-body { padding: 24px 25px 27px; }
+  .mini-brand { font-family: Georgia, serif; font-size: 17px; margin-bottom: 18px; }
+  .mini-brand em { color: #BC6B47; }
+  .mini-lamp { height: 210px; border-radius: 14px; overflow: hidden; background: #E4D8C4; margin-bottom: 18px; }
+  .mini-lamp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mini-total { display: flex; justify-content: space-between; font-size: 12px; color: #6C726A; padding-bottom: 11px; border-bottom: 1px solid #E5DDD0; }
+  .mini-total strong { color: #1E2925; }
+  .mini-upi { margin-top: 14px; border: 1.5px solid #1F3A32; border-radius: 10px; padding: 11px 12px; display: flex; align-items: center; gap: 10px; }
+  .mini-upi .box { width: 33px; height: 33px; background: #FFF3E8; border-radius: 7px; display: grid; place-items: center; color: #B45309; font-size: 9px; font-weight: 800; }
+  .mini-upi b { font-size: 12px; display: block; }
+  .mini-upi small { font-size: 10px; color: #747A72; display: block; margin-top: 2px; }
+  .mini-pay { margin-top: 12px; height: 36px; border-radius: 8px; background: #1F3A32; color: #F8F4EB; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .badge-connected { position: absolute; right: -14px; bottom: 28px; background: #F8F4EB; color: #1E2925; border-radius: 12px; padding: 10px 14px; box-shadow: 0 16px 38px -18px rgba(0,0,0,.55); display: flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 650; }
+  .badge-connected i { width: 8px; height: 8px; border-radius: 50%; background: #1C6B49; }
+  .footer-line { position: absolute; left: 78px; right: 78px; bottom: 30px; display: flex; justify-content: space-between; font-size: 10.5px; color: rgba(248,244,235,.42); letter-spacing: .02em; }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div>
+      <div class="kicker"><span class="mark">N</span> Nelabs · Integration walkthrough</div>
+      <h1>From storefront<br />to <span>UPI payment.</span></h1>
+      <p class="lede">A guided walkthrough of connecting a Nelabs merchant checkout to an independent ecommerce storefront, then taking a customer through UPI checkout.</p>
+      <div class="steps">
+        <div class="step"><b>01</b><span>Sign in and connect the ecommerce checkout in Nelabs</span></div>
+        <div class="step"><b>02</b><span>Attach the storefront using the Nelabs API</span></div>
+        <div class="step"><b>03</b><span>Customer chooses UPI on the store checkout</span></div>
+        <div class="step"><b>04</b><span>UPI QR request and simulated payment confirmation</span></div>
+      </div>
+      <div class="demo-pill"><i></i> DEMO ENVIRONMENT · SIMULATED UPI PAYMENT · NO REAL MONEY MOVES</div>
+    </div>
+    <div class="visual">
+      <div class="browser">
+        <div class="bar"><i></i><i></i><i></i><span></span></div>
+        <div class="browser-body">
+          <div class="mini-brand">Kalaa <em>&amp;</em> Co.</div>
+          <div class="mini-lamp"><img src="/assets/oja-lamp.svg" alt="" /></div>
+          <div class="mini-total"><span>Oja Ceramic Table Lamp</span><strong>₹2,499</strong></div>
+          <div class="mini-upi"><div class="box">UPI</div><div><b>UPI · Recommended</b><small>Google Pay · PhonePe · Paytm</small></div></div>
+          <div class="mini-pay">Pay ₹2,499 with UPI</div>
+        </div>
+      </div>
+      <div class="badge-connected"><i></i> Nelabs connected</div>
+    </div>
+  </div>
+  <div class="footer-line"><span>Kalaa &amp; Co. demo storefront × Nelabs Payment Orchestration</span><span>Internal demo · December 2026</span></div>
+</body>
+</html>

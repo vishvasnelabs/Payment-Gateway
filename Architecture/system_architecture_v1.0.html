@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Nelabs Payment Platform — System Architecture v1.0</title>
+<style>
+:root{--blue:#0066FF;--navy:#0B1F3A;--ink:#111827;--body:#374151;--muted:#6B7280;--line:#D8DEE8;--pale:#E8F2FB;--pale2:#F4F8FD;--warn:#B45309;--ok:#047857;--red:#B91C1C}
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:#fff}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;color:var(--body);font-size:9.2pt;line-height:1.45;-webkit-font-smoothing:antialiased}
+p{margin:0 0 6pt}strong{color:var(--ink)}
+.page{page-break-after:always}
+.cover{text-align:center;padding-top:64pt}
+.logo{font-size:26pt;font-weight:800;letter-spacing:-.5pt;color:var(--blue);line-height:1}
+.logo-sub{font-size:12pt;font-weight:700;color:var(--navy);margin-top:2pt}
+.logo-tag{font-size:9.4pt;font-style:italic;color:var(--muted);margin-top:3pt}
+.cover h1{font-size:16pt;font-weight:800;color:var(--ink);letter-spacing:.2pt;margin:46pt 0 0;text-transform:uppercase}
+.cover h2{font-size:14pt;font-weight:800;color:var(--blue);margin:4pt 0 0}
+.cover .kicker{font-size:9.6pt;font-style:italic;color:var(--muted);margin-top:8pt}
+.ct{width:100%;margin-top:34pt;border-collapse:collapse;font-size:8.1pt}
+.ct th{background:var(--navy);color:#fff;text-align:left;padding:4.5pt 7pt;font-size:7.3pt;letter-spacing:.5pt;text-transform:uppercase}
+.ct td{border:1px solid var(--line);padding:5.5pt 7pt;vertical-align:top;text-align:left}
+.cnote{font-size:7.6pt;color:var(--muted);text-align:center;margin-top:8pt}
+.part-label{font-size:8.6pt;font-weight:800;letter-spacing:1.3pt;color:var(--blue);text-transform:uppercase;margin:0 0 3pt}
+h1.part{font-size:14.5pt;font-weight:800;color:var(--navy);margin:0 0 3pt}
+.rule{height:2px;background:var(--blue);margin:0 0 4pt}
+.part-sub{font-size:8.6pt;color:var(--muted);margin:0 0 12pt;font-style:italic}
+h2.sec{font-size:10pt;font-weight:700;color:var(--blue);margin:11pt 0 4pt;page-break-after:avoid}
+h3.sub{font-size:9.4pt;font-weight:700;color:var(--navy);margin:9pt 0 3pt;page-break-after:avoid}
+.secpage{page-break-before:always}
+ul{margin:2pt 0 6pt;padding-left:13pt}li{margin:0 0 1.5pt}
+table{width:100%;border-collapse:collapse;margin:4pt 0 8pt;font-size:7.9pt}
+tr{page-break-inside:avoid}
+th{background:var(--navy);color:#fff;text-align:left;padding:3.6pt 5pt;font-size:7.2pt;letter-spacing:.2pt}
+td{border:1px solid var(--line);padding:3.6pt 5pt;vertical-align:top}
+tr:nth-child(even) td{background:#FBFCFE}
+.note{background:var(--pale2);border-left:2.5pt solid var(--blue);padding:5.5pt 8pt;font-size:8.2pt;margin:6pt 0 9pt}
+.note b{color:var(--blue);letter-spacing:.3pt;font-size:7.4pt;text-transform:uppercase}
+figure{margin:6pt 0 10pt;page-break-inside:avoid}
+figure img{width:100%;border:1px solid var(--line);border-radius:3pt;background:#fff}
+figcaption{font-size:7.6pt;color:var(--muted);margin-top:3pt;font-style:italic}
+code{font-family:Menlo,monospace;font-size:7.5pt;background:#F3F5F9;padding:0 2pt}
+.tag{display:inline-block;font-size:6.8pt;font-weight:700;letter-spacing:.3pt;padding:1pt 4pt;border-radius:2pt;text-transform:uppercase}
+.t-c{background:#DCFCE7;color:#065F46}.t-a{background:#DBEAFE;color:#1E40AF}.t-p{background:#FEF3C7;color:#92400E}
+.t-v{background:#FEE2E2;color:#991B1B}.t-x{background:#E5E7EB;color:#374151}
+</style></head><body>
+
+<!-- COVER -->
+<section class="page cover">
+  <div class="logo">NELABS</div>
+  <div class="logo-sub">Payments Platform</div>
+  <div class="logo-tag">Orchestration · reconciliation · cost intelligence</div>
+  <h1>India-First Payment Orchestration Platform</h1>
+  <h2>System Architecture &amp; Technical Design</h2>
+  <div class="kicker">Version 1.0 · thirty-two diagrams · every component, contract and failure mode named<br>Baseline: PAYMENT_PLATFORM_IMPLEMENTATION_PLAN v2.2 (approved)</div>
+  <table class="ct" style="margin-top:32pt">
+    <tr><th style="width:50%">Prepared for</th><th>Prepared by</th></tr>
+    <tr><td>Nelabs — Board, Engineering and Compliance<br>Ahmedabad, India</td>
+        <td>Nelabs — Payments Platform Architecture<br>Product &amp; Engineering</td></tr>
+  </table>
+  <table class="ct" style="margin-top:9pt">
+    <tr><th>Document reference</th><th>Status</th></tr>
+    <tr><td>NLBS/PAY/ORCH-SAD-01 · v1.0</td><td>For architecture review · December 2026</td></tr>
+  </table>
+  <div class="cnote">Confidential · Prepared by Nelabs · documentation only, no system was modified</div>
+</section>
+
+<!-- DOCUMENT CONTROL -->
+<section class="page">
+  <h1 class="part">Document control</h1>
+  <div class="rule"></div>
+  <table>
+    <tr><th style="width:24%">Field</th><th>Detail</th></tr>
+    <tr><td>Document</td><td>Nelabs India-First Payment Orchestration Platform — System Architecture &amp; Technical Design</td></tr>
+    <tr><td>Reference</td><td>NLBS/PAY/ORCH-SAD-01</td></tr>
+    <tr><td>Version / date</td><td>1.0 · 2026-12-03</td></tr>
+    <tr><td>Baseline</td><td>PAYMENT_PLATFORM_IMPLEMENTATION_PLAN_v2.2_2026-12-03 (29 pages, approved)</td></tr>
+    <tr><td>Reference document</td><td>AI Voice Architecture v1.0 (54 pages) — structure, depth and diagram conventions</td></tr>
+    <tr><td>Repositories inspected</td><td><code>hyperswitch</code> @ <code>6eaaaa2</code> / <code>2026.11.11.1-hotfix12</code> · <code>upi-gateway</code> @ <code>0983140</code> / <code>latest-main</code> · our platform (0 source files)</td></tr>
+    <tr><td>Audience</td><td>Engineering, security, DevOps, QA, product, compliance, leadership</td></tr>
+    <tr><td>Status</td><td>For architecture review and approval</td></tr>
+  </table>
+
+  <h2 class="sec">Evidence classification used throughout</h2>
+  <table>
+    <tr><th style="width:22%">Label</th><th>Meaning</th></tr>
+    <tr><td><span class="tag t-c">Confirmed</span></td><td>Verified in source code or authoritative documentation, with the location recorded</td></tr>
+    <tr><td><span class="tag t-a">Approved design</span></td><td>Explicitly decided in implementation plan v2.2 (D1–D8 or its architecture sections)</td></tr>
+    <tr><td><span class="tag t-p">Proposed</span></td><td>A design recommendation in this document, requiring approval</td></tr>
+    <tr><td><span class="tag t-v">To verify</span></td><td>Evidence insufficient; a task exists to confirm it before implementation</td></tr>
+    <tr><td><span class="tag t-x">Deferred</span></td><td>Explicitly excluded from v1, with the reason recorded</td></tr>
+  </table>
+
+  <h2 class="sec">Contents</h2>
+  <table>
+    <tr><td style="width:6%">1</td><td>Executive summary</td><td style="width:6%">11</td><td>Permission and compliance engine</td></tr>
+    <tr><td>2</td><td>Source interpretation and scope</td><td>12</td><td>Credential and connector architecture</td></tr>
+    <tr><td>3</td><td>Confirmed decisions, proposals, open questions</td><td>13</td><td>Security, privacy and governance</td></tr>
+    <tr><td>4</td><td>System context</td><td>14</td><td>Deployment and infrastructure</td></tr>
+    <tr><td>5</td><td>High-level architecture</td><td>15</td><td>Monitoring and operations</td></tr>
+    <tr><td>6</td><td>Detailed component architecture</td><td>16</td><td>Testing and acceptance</td></tr>
+    <tr><td>7</td><td>End-to-end workflows</td><td>17</td><td>Architecture decision records</td></tr>
+    <tr><td>8</td><td>State machines</td><td>18</td><td>Roadmap and dependency plan</td></tr>
+    <tr><td>9</td><td>Database and entity relationships</td><td>19</td><td>Requirements traceability</td></tr>
+    <tr><td>10</td><td>API contracts</td><td>20</td><td>Risks, trade-offs, unresolved decisions</td></tr>
+    <tr><td></td><td></td><td>21</td><td>Final architecture review checklist</td></tr>
+  </table>
+</section>
+
+<!-- 1 EXEC -->
+<section class="page">
+  <h1 class="part">1 · Executive summary</h1>
+  <div class="rule"></div>
+  <p class="part-sub">What this architecture decides, before the sections that argue for it.</p>
+
+  <p>The platform does one thing well: it lets an Indian merchant take payments through several providers, see one honest status for every payment, and learn what each payment actually cost — while never touching the money. Money moves from the authorised provider to the merchant. Nelabs supplies the technology, the permission control and the truth around it.</p>
+  <p>Four decisions shape everything else.</p>
+  <p><strong>1 · One engine, one product layer.</strong> Hyperswitch executes payments and owns their lifecycle; it is pinned and unmodified (ADR-001, ADR-006). We own identity, permission, routing decisions, UPI operations, reconciliation, cost and every screen. No component has two owners, and no responsibility is split (§6.2).</p>
+  <p><strong>2 · Permission is a gate, not a policy.</strong> A provider without an active, evidence-backed permission record cannot be selected by any code path, and a failure to read permissions yields zero eligible providers (ADR-004, §11). This is the difference between intending to comply and being unable to do otherwise.</p>
+  <p><strong>3 · Unknown is a state.</strong> A payment without a confirmed outcome becomes <code>PENDING_VERIFICATION</code> and is verified on a widening schedule. Nothing is retried and nothing fails over while the outcome is unknown, because that is how customers get charged twice (§8, §7.2).</p>
+  <p><strong>4 · Money truth comes from settlement, not from rate cards.</strong> Reconciliation matches provider reports to payments, and cost is attributed from those lines. Three claims — verified leakage, measured saving, identified opportunity — are never summed (§33, §34 in the plan; §6.10 here).</p>
+
+  <table style="margin-top:8pt">
+    <tr><th style="width:18%">Dimension</th><th>Decision</th><th style="width:22%">Consequence</th></tr>
+    <tr><td>Number of systems we operate</td><td>Two: our platform and a pinned engine. UPI Gateway is a pattern source only (ADR-002)</td><td>One stack to staff, one to upgrade</td></tr>
+    <tr><td>Payment authority</td><td>The engine writes payment state; the platform derives and displays it</td><td>No split-brain, no reconciliation of our own statuses</td></tr>
+    <tr><td>Provider credentials</td><td>Vault is authoritative; the engine holds its own encrypted copy</td><td>No dynamic injection needed, no shared store</td></tr>
+    <tr><td>Merchant-facing contract</td><td>Seven statuses and a fixed error envelope, versioned under <code>/v1</code></td><td>Merchants never see an engine identifier or vocabulary</td></tr>
+    <tr><td>Failure posture</td><td>Fail closed on permission, fail honest on status, fail safe on retry</td><td>A bad day degrades; it does not duplicate money</td></tr>
+  </table>
+
+  <div class="note"><b>What this document is not</b><br>It is not an implementation plan — that is v2.2, and this document does not alter it. It is not a compliance opinion: it states where qualified review is required. And it does not describe anything as built: our platform has zero source files today, and every schema, contract and workflow here is a target design.</div>
+</section>
+
+<!-- 2 SOURCE -->
+<section class="page">
+  <h1 class="part">2 · Source interpretation and scope</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Two inputs, two jobs: v2.2 decides what is true, this document decides how it is built.</p>
+
+  <h2 class="sec">2.1 What was inherited from the baseline</h2>
+  <table>
+    <tr><th style="width:30%">Inherited unchanged</th><th>Where it appears here</th></tr>
+    <tr><td>Thirteen phases P0–P12, gates M0–M12</td><td>§18 roadmap, §19 traceability</td></tr>
+    <tr><td>Decisions D1–D8</td><td>§17 ADRs, restated as ADR-001…008</td></tr>
+    <tr><td>Fund neutrality, written permission, unknown-is-a-state</td><td>§5 principles, §8 lifecycle, §11 permission</td></tr>
+    <tr><td>Dual-copy credential model</td><td>§12, diagram D19/D20</td></tr>
+    <tr><td>UPI Gateway: four behaviours, no deployment</td><td>§6.12, §19 mapping</td></tr>
+    <tr><td>Sandbox ≠ production; authorisation checklist</td><td>§14.4, §16 gates</td></tr>
+  </table>
+
+  <h2 class="sec">2.2 What this document adds</h2>
+  <ul>
+    <li>Component-level specifications: twenty fields per component, for the twelve modules and four stores (§6).</li>
+    <li>Thirty-two diagrams with identifiers, including six payment sequences and the credential lifecycle (§4–§14).</li>
+    <li>Entity-level data architecture with owner, identifier, tenancy, classification and retention (§9).</li>
+    <li>API contracts with caller, authentication, idempotency and error behaviour (§10).</li>
+    <li>Threat model, trust boundaries and the PCI DSS position (§13).</li>
+    <li>Two new proposals requiring approval: P-01 (payment attempt shadow table) and P-02 (per-tenant rate limits).</li>
+  </ul>
+
+  <h2 class="sec">2.3 Scope</h2>
+  <table>
+    <tr><th style="width:50%">In scope</th><th>Out of scope</th></tr>
+    <tr><td>Merchant identity, tenancy, roles, API keys</td><td>Fund custody, payouts, split settlement, balances</td></tr>
+    <tr><td>Permission engine and routing decisions</td><td>Issuing UPI QR codes</td></tr>
+    <tr><td>Payment and refund APIs; lifecycle and state rules</td><td>Card vault or PAN storage</td></tr>
+    <tr><td>UPI intent, QR display, pending verification, UTR evidence</td><td>Account rotation and daily limits (deferred)</td></tr>
+    <tr><td>Settlement ingestion, matching, cost attribution</td><td>Partial refunds and disputes (deferred)</td></tr>
+    <tr><td>Merchant webhooks, dashboard, checkout, admin console</td><td>Merchant-side agent deployment (Mode B, deferred)</td></tr>
+    <tr><td>Security, audit, observability, deployment, DR</td><td>Multi-currency and cross-border</td></tr>
+  </table>
+
+  <h2 class="sec">2.4 Reading conventions</h2>
+  <ul>
+    <li>Component names are code module names (<code>payments_api</code>, <code>permission_registry</code>) so a diagram can be searched in the repository.</li>
+    <li>Every diagram carries an identifier (D01…D32) that the traceability matrix in §19 refers to.</li>
+    <li>Endpoints shown are either confirmed in the engine's route table or marked <em>platform-defined</em> — no invented engine endpoints.</li>
+  </ul>
+</section>
+
+<!-- 3 DECISIONS TIER -->
+<section class="page">
+  <h1 class="part">3 · Confirmed decisions, proposals and open questions</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Three tiers, never mixed: what is decided, what this document proposes, and what nobody has settled.</p>
+
+  <h2 class="sec">3.1 Decided — inherited from v2.2</h2>
+  <table>
+    <tr><th style="width:8%">ID</th><th style="width:36%">Decision</th><th>Architectural consequence here</th></tr>
+    <tr><td>D1</td><td>Hyperswitch is the engine; our platform is the product</td><td>§6.2 ownership table; every diagram separates the two</td></tr>
+    <tr><td>D2</td><td>UPI Gateway is not deployed; four behaviours re-implemented</td><td>§6.12, §19 mapping table</td></tr>
+    <tr><td>D3</td><td>Pilot runs in our cloud; Mode B deferred</td><td>§14 deployment, §12 credential custody</td></tr>
+    <tr><td>D4</td><td>Permission enforced in code, fail-closed</td><td>§11 engine design, D11 sequence</td></tr>
+    <tr><td>D5</td><td>Fund neutrality by absence plus CI gate</td><td>§5 principles, §13 scope, §14 deployment</td></tr>
+    <tr><td>D6</td><td>Engine pinned, contract-tested, unmodified</td><td>§6.11 engine client, §18 upgrade path</td></tr>
+    <tr><td>D7</td><td>mTLS plus short-lived service tokens</td><td>§13.4, §10.2</td></tr>
+    <tr><td>D8</td><td>Our payment id is authoritative</td><td>§9 identifiers, §10 contracts</td></tr>
+  </table>
+
+  <h2 class="sec">3.2 Proposed — this document, requiring approval</h2>
+  <table>
+    <tr><th style="width:8%">ID</th><th style="width:34%">Proposal</th><th>Why, and the cost of not doing it</th></tr>
+    <tr><td>P-01</td><td>A platform-owned <code>payment_attempt</code> shadow table recording the attempt we asked for, keyed by our idempotency key</td><td>Without it, "did we ever send this?" can only be answered by the engine; support during an engine outage becomes guesswork. Cost: one table, one writer.</td></tr>
+    <tr><td>P-02</td><td>Per-tenant rate limits on create, verify and refund endpoints</td><td>Without it, one misbehaving merchant degrades every other merchant's checkout. Cost: configuration plus counters.</td></tr>
+    <tr><td>P-03</td><td>Read-only settlement API credential separate from the payment credential</td><td>Reduces blast radius if a report credential leaks. Cost: a second secret per provider.</td></tr>
+    <tr><td>P-04</td><td>Event schema registry as a versioned file in the repository, validated in CI</td><td>Prevents silent consumer breakage when a payload changes. Cost: one schema file and a check.</td></tr>
+  </table>
+
+  <h2 class="sec">3.3 Open — unresolved, with owners</h2>
+  <table>
+    <tr><th style="width:8%">ID</th><th style="width:40%">Question</th><th style="width:18%">Owner</th><th>Blocks</th></tr>
+    <tr><td>Q1</td><td>Which connector handles UPI intent and QR correctly for each provider?</td><td>Lead</td><td>§6.11 validation</td></tr>
+    <tr><td>Q2</td><td>Does the engine expose a refund status read suitable for verification?</td><td>Lead</td><td>§8 refund rules</td></tr>
+    <tr><td>Q3</td><td>Settlement report fields available at each plan tier</td><td>Founder</td><td>§9 settlement entities</td></tr>
+    <tr><td>Q4</td><td>PCI DSS attestation route (SAQ-A vs A-EP)</td><td>Compliance</td><td>§13.6</td></tr>
+    <tr><td>Q5</td><td>Whether an engine-managed connector copy satisfies merchant security review</td><td>Founder</td><td>§12 custody model</td></tr>
+    <tr><td>Q6</td><td>UTR liability: payer-owned or merchant-owned claim</td><td>Compliance</td><td>§6.9 wording</td></tr>
+  </table>
+  <p>Nothing in this document resolves Q1–Q6 by assumption. Where a design depends on one, it is marked <span class="tag t-v">To verify</span> and the dependency is recorded in §20.</p>
+</section>
+
+<!-- 4 CONTEXT -->
+<section class="page">
+  <h1 class="part">4 · System context</h1>
+  <div class="rule"></div>
+  <p class="part-sub">One page, every actor: who pays, who operates, what is ours, and what leaves.</p>
+  <figure>
+    <img src="diagrams/D01.svg" alt="System context">
+    <figcaption>D01 · System context — merchants and customers outside the boundary, providers entirely outside it, and the two databases that hold state.</figcaption>
+  </figure>
+  <h2 class="sec">4.1 Actors and what they may touch</h2>
+  <table>
+    <tr><th style="width:22%">Actor</th><th style="width:34%">Touches</th><th>Cannot</th></tr>
+    <tr><td>Merchant administrator</td><td>Console, keys, providers, team, reports</td><td>See another merchant's data; read a credential</td></tr>
+    <tr><td>Merchant developer</td><td><code>/v1</code> API, webhooks, keys</td><td>Bypass idempotency; obtain an engine id</td></tr>
+    <tr><td>Paying customer</td><td>Hosted checkout only</td><td>Replay a session; see merchant tooling</td></tr>
+    <tr><td>Support engineer</td><td>Admin console, replay, exceptions</td><td>Impersonate a merchant; read plaintext secrets</td></tr>
+    <tr><td>Compliance officer</td><td>Permission registry, evidence, audit</td><td>Modify a payment</td></tr>
+    <tr><td>Provider</td><td>Sends signed webhooks; holds funds until settlement</td><td>Call our API; see our tenant model</td></tr>
+  </table>
+</section>
+
+<!-- 5 HIGH LEVEL -->
+<section class="page">
+  <h1 class="part">5 · High-level architecture</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Seven layers, three systems, one direction of travel for a request.</p>
+  <figure>
+    <img src="diagrams/D03.svg" alt="Layered architecture">
+    <figcaption>D03 · Layered architecture — the domain layer is the only one that holds business rules; everything above it is transport, everything below is plumbing.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D02.svg" alt="End-to-end architecture">
+    <figcaption>D02 · End-to-end system architecture — clients, edge, modules, engine, providers and the two stores, on one page.</figcaption>
+  </figure>
+  <h2 class="sec">5.1 Why this shape</h2>
+  <ul>
+    <li><strong>Two deployables of ours, not ten microservices.</strong> At pilot volume, network boundaries buy nothing and cost latency, failure modes and operational attention. Modules are separated by code boundaries and queues, not by HTTP.</li>
+    <li><strong>The engine is a dependency, not a peer.</strong> It is called through one client with timeouts and a circuit breaker, so an engine problem degrades our API predictably instead of cascading.</li>
+    <li><strong>Asynchrony only where the user is not waiting.</strong> Settlement, cost, UPI verification and notifications are queued; payment creation and status reads are synchronous.</li>
+    <li><strong>One store per owner.</strong> No cross-database joins; the engine's identifiers are referenced, never joined.</li>
+  </ul>
+</section>
+<!-- 6 COMPONENTS -->
+<section class="page">
+  <h1 class="part">6 · Detailed component architecture</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Twelve modules, four stores, one owner per fact. The critical five get a full specification; the rest a condensed one.</p>
+  <figure>
+    <img src="diagrams/D04.svg" alt="Platform component architecture">
+    <figcaption>D04 · Platform component architecture — module names are the code module names used in the implementation plan.</figcaption>
+  </figure>
+
+  <h2 class="sec">6.1 The ownership table everything else obeys</h2>
+  <table>
+    <tr><th style="width:30%">Responsibility</th><th style="width:20%">Authoritative owner</th><th>Where enforced</th></tr>
+    <tr><td>Merchant identity and tenancy</td><td>Nelabs</td><td><code>tenancy</code> + repository layer</td></tr>
+    <tr><td>Public payment id</td><td>Nelabs</td><td><code>payments_api</code> (ADR-008)</td></tr>
+    <tr><td>Payment and refund lifecycle</td><td>Hyperswitch</td><td>Engine state machine; we mirror</td></tr>
+    <tr><td>Provider connector execution</td><td>Hyperswitch</td><td>Connector trait</td></tr>
+    <tr><td>Provider webhook verification</td><td>Hyperswitch</td><td><code>webhooks/source_verification.rs</code></td></tr>
+    <tr><td>Merchant webhook delivery</td><td>Nelabs</td><td><code>webhooks_out</code></td></tr>
+    <tr><td>Permission to route</td><td>Nelabs</td><td><code>permission_registry</code>, consulted in selection</td></tr>
+    <tr><td>Routing decisions</td><td>Nelabs</td><td><code>decisions</code> ledger</td></tr>
+    <tr><td>Provider credentials</td><td>Nelabs vault</td><td><code>vault</code> + KMS</td></tr>
+    <tr><td>Encrypted connector copy</td><td>Hyperswitch</td><td>Engine key manager</td></tr>
+    <tr><td>Settlement and cost</td><td>Nelabs</td><td><code>settlement_ingest</code>, <code>cost_engine</code></td></tr>
+    <tr><td>Audit</td><td>Nelabs</td><td><code>audit_event</code>, append-only</td></tr>
+  </table>
+
+  <h2 class="sec">6.2 <code>payments_api</code> — full specification</h2>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Specification</th></tr>
+    <tr><td>Purpose</td><td>Own the merchant-facing payment contract: create, read, verify — with idempotency and a canonical status vocabulary.</td></tr>
+    <tr><td>Responsibilities</td><td>Authenticate and scope the caller; resolve tenant; apply idempotency; evaluate eligibility; call the engine; persist the reference; map status; emit events.</td></tr>
+    <tr><td>Owns</td><td><code>payment_ref</code>, <code>payment_event</code>, idempotency records, the public status vocabulary.</td></tr>
+    <tr><td>Does not own</td><td>Payment state (engine), permission records, provider credentials, merchant webhook delivery.</td></tr>
+    <tr><td>Inputs</td><td><code>POST /v1/payments</code>, <code>GET /v1/payments/{id}</code>, <code>POST /v1/payments/{id}/verify</code>, engine events.</td></tr>
+    <tr><td>Outputs</td><td>Payment resource (seven statuses), engine create call, <code>payment.*</code> events, audit rows.</td></tr>
+    <tr><td>APIs</td><td>Public <code>/v1</code>; internal <code>engine_client</code>.</td></tr>
+    <tr><td>Internal dependencies</td><td><code>tenancy</code>, <code>permission_registry</code>, <code>decisions</code>, <code>engine_client</code>, <code>webhooks_out</code>.</td></tr>
+    <tr><td>External dependencies</td><td>Engine API over mTLS.</td></tr>
+    <tr><td>Storage</td><td><code>payment_ref</code> (public id, engine id, merchant, status cache, version), <code>payment_event</code>, <code>idempotency_key</code>.</td></tr>
+    <tr><td>Publishes</td><td><code>payment.created</code>, <code>.processing</code>, <code>.succeeded</code>, <code>.failed</code>, <code>.pending_verification</code>, <code>.corrected</code>, <code>.reversed</code>.</td></tr>
+    <tr><td>Consumes</td><td>Engine <code>payment.updated</code>; scheduler timeout ticks.</td></tr>
+    <tr><td>Auth</td><td>Merchant API key (hashed) or dashboard session; engine via service token.</td></tr>
+    <tr><td>Security controls</td><td>Tenant scoping from token; request-size limits; no raw payload logging; PII minimisation.</td></tr>
+    <tr><td>Error handling</td><td>Canonical envelope <code>{type, code, message, retriable, request_id}</code>; engine errors mapped, never leaked.</td></tr>
+    <tr><td>Failure scenarios</td><td>Engine timeout → <code>PENDING_VERIFICATION</code>, no retry; engine 5xx before send → 503 with retry-after; duplicate key → original or 409.</td></tr>
+    <tr><td>Observability</td><td>Trace id per request; metrics: created, status transitions, unknown count, engine latency; alert on unknown-rate spike.</td></tr>
+    <tr><td>Testing</td><td>50-concurrent identical creates; conflict → 409; timeout → pending with zero retries; cross-tenant 404; contract tests against pinned engine.</td></tr>
+    <tr><td>Phase / tasks</td><td>P5 (P5-T04, P5-T05, P5-T08), P6 (P6-T03, P6-T08).</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">6.3 <code>permission_registry</code> and <code>decisions</code> — full specification</h2>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Specification</th></tr>
+    <tr><td>Purpose</td><td>Make "may we route to this provider?" a queryable, dated, evidence-backed fact, and record why each payment took its route.</td></tr>
+    <tr><td>Responsibilities</td><td>Store permission scope and evidence; evaluate active/expired/revoked; filter providers before any other rule; write the decision record with exclusions and reasons.</td></tr>
+    <tr><td>Owns</td><td><code>provider_permission</code>, <code>routing_decision</code>, decision replay inputs.</td></tr>
+    <tr><td>Does not own</td><td>Provider capability data (from the engine), provider health (derived), the payment itself.</td></tr>
+    <tr><td>Inputs</td><td>Admin/compliance writes; eligibility query per payment; revocation.</td></tr>
+    <tr><td>Outputs</td><td>Eligible provider set; exclusion list with reason codes; decision row; audit entry.</td></tr>
+    <tr><td>APIs</td><td><code>POST /internal/permissions</code>, <code>POST /internal/permissions/{id}/revoke</code>, <code>GET /internal/decisions/{payment_id}</code> (platform-defined).</td></tr>
+    <tr><td>Internal dependencies</td><td><code>tenancy</code>, <code>audit</code>, <code>provider_accounts</code>.</td></tr>
+    <tr><td>External dependencies</td><td>None — deliberately. A permission check never calls the engine.</td></tr>
+    <tr><td>Storage</td><td>Permission: provider, scope, evidence ref, granted, expiry, revoked, actor. Decision: candidates, exclusions, scores, chosen, reason code.</td></tr>
+    <tr><td>Publishes</td><td><code>permission.changed</code> (drives cache invalidation).</td></tr>
+    <tr><td>Consumes</td><td>Nothing.</td></tr>
+    <tr><td>Auth</td><td>MFA admin session; service token for internal reads.</td></tr>
+    <tr><td>Security controls</td><td>Evidence stored in object storage with hash; every change audited with before/after; fail-closed on read error.</td></tr>
+    <tr><td>Error handling</td><td>A read failure returns an empty eligible set — never "all providers".</td></tr>
+    <tr><td>Failure scenarios</td><td>Expiry during traffic → next payment excluded, in-flight unaffected; revocation → immediate exclusion; cache staleness bounded to 30 s.</td></tr>
+    <tr><td>Observability</td><td>Expiry warnings at 30 days; exclusion counters by reason; decision replay determinism check.</td></tr>
+    <tr><td>Testing</td><td>Revocation under load; unpermitted provider unreachable; replay reproduces outcome on 100 sampled payments; expiry blocks at the boundary.</td></tr>
+    <tr><td>Phase / tasks</td><td>P6 (P6-T04, P6-T05, P6-T06), P9 (P9-T02, P9-T04).</td></tr>
+  </table>
+
+  <h2 class="sec">6.4 <code>engine_client</code> — full specification</h2>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Specification</th></tr>
+    <tr><td>Purpose</td><td>Be the only code that talks to Hyperswitch, so the engine stays replaceable and its failures stay contained.</td></tr>
+    <tr><td>Responsibilities</td><td>Typed calls; timeouts; retries only on safe operations; circuit breaking; error mapping; request id propagation; contract tests.</td></tr>
+    <tr><td>Owns</td><td>Nothing in the database. It is a boundary, not a store.</td></tr>
+    <tr><td>Does not own</td><td>Payment state, credential storage, merchant identity.</td></tr>
+    <tr><td>Inputs</td><td>Domain commands from <code>payments_api</code>; merchant and connector identifiers.</td></tr>
+    <tr><td>Outputs</td><td>Engine responses mapped to domain types; typed errors.</td></tr>
+    <tr><td>APIs</td><td>Engine <code>POST /payments</code>, <code>GET /payments/{id}</code>, <code>POST /refunds</code>, connector account endpoints.</td></tr>
+    <tr><td>Internal dependencies</td><td><code>observability</code>, <code>vault</code> (for service credentials only).</td></tr>
+    <tr><td>External dependencies</td><td>Engine router; network egress restricted to it.</td></tr>
+    <tr><td>Storage</td><td>None.</td></tr>
+    <tr><td>Publishes / consumes</td><td>None directly; emits metrics only.</td></tr>
+    <tr><td>Auth</td><td>mTLS client certificate + 15-minute service token (ADR-007).</td></tr>
+    <tr><td>Security controls</td><td>No credential in the client; only references. TLS pinning to the engine's CA.</td></tr>
+    <tr><td>Error handling</td><td>Maps transport, 4xx and 5xx into three classes: retriable, terminal, unknown. Unknown is the majority case on timeout.</td></tr>
+    <tr><td>Failure scenarios</td><td>Circuit opens after 5 consecutive failures; half-open probe; on open, create returns 503 rather than sending a partial request.</td></tr>
+    <tr><td>Observability</td><td>Per-endpoint latency, error class, circuit state.</td></tr>
+    <tr><td>Testing</td><td>Contract tests against the pinned version; timeout simulation; circuit-breaker behaviour; error mapping table coverage.</td></tr>
+    <tr><td>Phase / tasks</td><td>P5 (interface, mock), P6 (P6-T02).</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">6.5 <code>upi_ops</code> — full specification</h2>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Specification</th></tr>
+    <tr><td>Purpose</td><td>Handle the part of UPI that nobody enjoys: pending at bank, abandoned by customer, claimed by UTR, resolved late.</td></tr>
+    <tr><td>Responsibilities</td><td>Open verification tasks; schedule reads with backoff; enforce leases; accept UTR as evidence; escalate; report daily.</td></tr>
+    <tr><td>Owns</td><td><code>upi_task</code>, UTR evidence, verification schedule, escalation state.</td></tr>
+    <tr><td>Does not own</td><td>Payment status (engine), the provider's state, UTR truth.</td></tr>
+    <tr><td>Inputs</td><td>Payments entering <code>PENDING_VERIFICATION</code>; customer/merchant UTR submissions; scheduler ticks.</td></tr>
+    <tr><td>Outputs</td><td>Status reads; resolution events; escalation tasks; daily report.</td></tr>
+    <tr><td>APIs</td><td><code>POST /v1/payments/{id}/utr</code> (platform-defined), <code>POST /internal/upi-tasks/{id}/resolve</code>.</td></tr>
+    <tr><td>Internal dependencies</td><td><code>payments_api</code>, <code>engine_client</code>, <code>audit</code>, <code>reporting</code>.</td></tr>
+    <tr><td>External dependencies</td><td>Provider status via the engine only.</td></tr>
+    <tr><td>Storage</td><td><code>upi_task</code> (kind, state, attempts, due_at, lease_owner, resolved_at), UTR evidence columns.</td></tr>
+    <tr><td>Publishes</td><td><code>upi.task_opened</code>, <code>upi.task_resolved</code>, <code>upi.escalated</code>.</td></tr>
+    <tr><td>Consumes</td><td>Payment status events; scheduler ticks.</td></tr>
+    <tr><td>Auth</td><td>Service identity for internal calls; merchant session for UTR submission.</td></tr>
+    <tr><td>Security controls</td><td>UTR treated as PII; access logged; verification path cannot create an authorisation; no scraping.</td></tr>
+    <tr><td>Error handling</td><td>Transport failure → retry per schedule; provider silence → escalate at cap; duplicate tick → lease prevents double work.</td></tr>
+    <tr><td>Failure scenarios</td><td>Worker dies mid-lease → lease expires and recovers; provider down for hours → queue ages visibly rather than silently.</td></tr>
+    <tr><td>Observability</td><td>Queue depth, age percentiles, auto-resolution rate, escalation count.</td></tr>
+    <tr><td>Testing</td><td>Simulated pending payment resolves unattended; two workers cannot check one payment; UTR alone cannot produce success; scheduler stops on terminal state.</td></tr>
+    <tr><td>Phase / tasks</td><td>P7 (P7-T03–P7-T08).</td></tr>
+  </table>
+
+  <h2 class="sec">6.6 <code>settlement_ingest</code> and <code>cost_engine</code> — condensed</h2>
+  <table>
+    <tr><th style="width:22%">Field</th><th>Specification</th></tr>
+    <tr><td>Purpose</td><td>Turn provider reports into matched settlement lines and attributed cost.</td></tr>
+    <tr><td>Responsibilities</td><td>Ingest file/API; hash and dedupe; parse by version; normalise; match in tiers; classify exceptions; attribute fee and tax; publish aggregates.</td></tr>
+    <tr><td>Owns</td><td><code>settlement_file</code>, <code>settlement_line</code>, <code>cost_attribution</code>, <code>exception</code>.</td></tr>
+    <tr><td>Does not own</td><td>Payment state; the provider's arithmetic.</td></tr>
+    <tr><td>Inputs</td><td>Settlement files (CSV/XLSX) or report API; payment references from <code>payments_api</code>.</td></tr>
+    <tr><td>Outputs</td><td>Matched lines, exceptions with reason codes, cost rows, variance report.</td></tr>
+    <tr><td>Storage</td><td>Originals immutable in object storage; parsed rows in Postgres; parser version per file.</td></tr>
+    <tr><td>Publishes</td><td><code>settlement.matched</code>, <code>settlement.exception</code>, <code>cost.attributed</code>.</td></tr>
+    <tr><td>Auth</td><td>Worker identity; read-only provider report credential (P-03).</td></tr>
+    <tr><td>Error handling</td><td>Corrupt file rejected with a specific reason; duplicate file is a no-op; unknown column blocks the import rather than guessing.</td></tr>
+    <tr><td>Testing</td><td>Real three-month corpus; ≥0.95 confidence boundary; reversal and refund matching; tolerance within ₹1 per batch.</td></tr>
+    <tr><td>Phase / tasks</td><td>P10 (P10-T01–P10-T09).</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">6.7 The remaining modules, condensed</h2>
+  <table>
+    <tr><th style="width:17%">Module</th><th style="width:26%">Owns</th><th style="width:29%">Does not own</th><th>Phase</th></tr>
+    <tr><td><code>tenancy</code></td><td>merchant, app_user, api_key, roles</td><td>Payment data; provider config</td><td>P5</td></tr>
+    <tr><td><code>provider_accounts</code></td><td>provider_account, credential version, engine connector id</td><td>The secret itself (vault)</td><td>P6</td></tr>
+    <tr><td><code>webhooks_out</code></td><td>webhook_endpoint, delivery, retry state, dead letters</td><td>Provider webhook verification</td><td>P6</td></tr>
+    <tr><td><code>reporting</code></td><td>Daily aggregates, merchant views, exports</td><td>Source data</td><td>P8/P10</td></tr>
+    <tr><td><code>admin</code></td><td>Operational actions, replay, exception assignment</td><td>Business rules — it calls the same services</td><td>P9</td></tr>
+    <tr><td><code>vault</code></td><td>Envelope-encrypted secrets, versions, rotation state</td><td>Engine's copy; merchant keys (hashed elsewhere)</td><td>P6</td></tr>
+    <tr><td><code>audit</code></td><td>Append-only event log</td><td>Anything mutable</td><td>P5</td></tr>
+  </table>
+
+  <h2 class="sec">6.8 Why UPI Gateway's code is not here</h2>
+  <p><span class="tag t-a">Approved design</span> Four behaviours are re-implemented (§19.2 lists the file each came from); the Laravel application is not deployed. The reasons are structural, not stylistic: it is single-tenant by schema, it exposes three API endpoints against sixty-two web routes, it adds a second runtime to secure and staff, and its most convenient verifier scrapes a consumer surface rather than calling a documented API.</p>
+
+  <h2 class="sec">6.9 What "one owner per fact" changes in practice</h2>
+  <table>
+    <tr><th style="width:30%">Situation</th><th>Behaviour under this architecture</th></tr>
+    <tr><td>Engine says succeeded, our cache says processing</td><td>The engine wins; the cache is corrected by the same event that revealed the divergence, and the correction is audited.</td></tr>
+    <tr><td>Merchant asks why a payment went to provider B</td><td>The decision ledger answers from stored inputs, not from a reconstruction.</td></tr>
+    <tr><td>Provider webhook arrives twice</td><td>The engine dedupes; if it forwards twice, our dedupe key catches it; the merchant sees one event.</td></tr>
+    <tr><td>Ops wants to know which credential version was used</td><td><code>provider_account.credential_version</code> plus the audit trail — no need to read the engine.</td></tr>
+  </table>
+</section>
+
+<!-- 7 WORKFLOWS -->
+<section class="page">
+  <h1 class="part">7 · End-to-end workflows</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Six flows that decide whether this product is trustworthy. Each shows persistence, timeout behaviour and final status.</p>
+  <figure>
+    <img src="diagrams/D08.svg" alt="Normal payment">
+    <figcaption>D08 · Normal UPI payment — two persistence points, two webhook hops, one authoritative state change.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D09.svg" alt="Timeout and unknown outcome">
+    <figcaption>D09 · Timeout with unknown outcome — six scheduled reads, no new authorisation, and the customer told the truth throughout.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <figure style="margin-top:0">
+    <img src="diagrams/D10.svg" alt="Duplicate request">
+    <figcaption>D10 · Duplicate payment request — the second request never reaches the engine; the third is refused.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D11.svg" alt="Permission revoked">
+    <figcaption>D11 · Provider permission revoked — effective on the next payment, not the next deployment.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D12.svg" alt="Customer does not return">
+    <figcaption>D12 · Customer does not return from the UPI app — the payment completes without the browser; the page catches up from server state.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <figure style="margin-top:0">
+    <img src="diagrams/D13.svg" alt="Ambiguous refund">
+    <figcaption>D13 · Refund with an ambiguous provider response — the same rule as payments: verify, never guess.</figcaption>
+  </figure>
+  <h2 class="sec">7.7 The six rules these diagrams encode</h2>
+  <table>
+    <tr><th style="width:30%">Rule</th><th>Where it is enforced</th></tr>
+    <tr><td>One payment per idempotency key</td><td>Middleware on every write route; unique constraint in the store</td></tr>
+    <tr><td>Unknown is never failure</td><td>State machine has no edge from unknown to failed without evidence</td></tr>
+    <tr><td>No retry or failover while unknown</td><td>Failover requires a confirmed failure; verification never authorises</td></tr>
+    <tr><td>Permission precedes capability</td><td>Eligibility order is fixed in code and covered by a test</td></tr>
+    <tr><td>UTR is evidence, not proof</td><td>Adversarial test in the regression suite</td></tr>
+    <tr><td>Corrections are announced</td><td>A late success emits <code>payment.corrected</code> and opens an incident</td></tr>
+  </table>
+</section>
+
+<!-- 8 STATE -->
+<section class="page">
+  <h1 class="part">8 · State machines</h1>
+  <div class="rule"></div>
+  <p class="part-sub">One payment lifecycle, two refund states, and the rules that stop a late event rewriting history.</p>
+  <figure>
+    <img src="diagrams/D07.svg" alt="Payment lifecycle">
+    <figcaption>D07 · Payment lifecycle — seven states, with the unknown state drawn as a real path rather than an error branch.</figcaption>
+  </figure>
+  <h2 class="sec">8.1 Transitions</h2>
+  <table>
+    <tr><th style="width:22%">From</th><th style="width:26%">To</th><th style="width:20%">Initiated by</th><th>Condition</th></tr>
+    <tr><td>CREATED</td><td>REQUIRES_ACTION</td><td>Engine</td><td>Provider needs customer action</td></tr>
+    <tr><td>REQUIRES_ACTION</td><td>PROCESSING</td><td>Engine</td><td>Customer acted</td></tr>
+    <tr><td>PROCESSING</td><td>SUCCEEDED</td><td>Engine</td><td>Provider confirmation</td></tr>
+    <tr><td>PROCESSING</td><td>FAILED</td><td>Engine</td><td>Provider-confirmed failure</td></tr>
+    <tr><td>PROCESSING</td><td>PENDING_VERIFICATION</td><td>Platform</td><td>No event within threshold</td></tr>
+    <tr><td>PENDING_VERIFICATION</td><td>SUCCEEDED / FAILED</td><td>Engine</td><td>Verification read or late webhook</td></tr>
+    <tr><td>SUCCEEDED</td><td>REVERSED</td><td>Engine</td><td>Provider reversal</td></tr>
+    <tr><td>any non-terminal</td><td>CANCELLED</td><td>Platform</td><td>Before authorisation only</td></tr>
+  </table>
+  <h2 class="sec">8.2 Prohibited and how they are handled</h2>
+  <table>
+    <tr><th style="width:38%">Prohibited transition</th><th>Handling</th></tr>
+    <tr><td>FAILED → SUCCEEDED without an engine event</td><td>Rejected; a correction requires <code>state_version</code> from the engine</td></tr>
+    <tr><td>SUCCEEDED → FAILED</td><td>Rejected permanently</td></tr>
+    <tr><td>CANCELLED → anything</td><td>Rejected; a new payment must be created</td></tr>
+    <tr><td>PENDING_VERIFICATION → CANCELLED</td><td>Rejected; unknown payments are resolved, not abandoned</td></tr>
+  </table>
+</section>
+
+<!-- 9 DATA -->
+<section class="page">
+  <h1 class="part">9 · Database and entity relationships</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Sixteen platform tables, no cross-database joins, one tenancy rule.</p>
+  <figure>
+    <img src="diagrams/D17.svg" alt="Entity relationship diagram">
+    <figcaption>D17 · Platform entities and relationships. Engine-owned tables are referenced by identifier only and never joined.</figcaption>
+  </figure>
+  <h2 class="sec">9.1 Entity register</h2>
+  <table>
+    <tr><th style="width:18%">Entity</th><th style="width:14%">Owner</th><th style="width:16%">Key</th><th style="width:12%">Tenant</th><th style="width:12%">Class</th><th>Retention</th></tr>
+    <tr><td>merchant</td><td>tenancy</td><td>merchant_id</td><td>—</td><td>Internal</td><td>Life of account + 90 d</td></tr>
+    <tr><td>app_user</td><td>tenancy</td><td>user_id</td><td>merchant_id</td><td>PII (minimal)</td><td>Life of account</td></tr>
+    <tr><td>api_key</td><td>tenancy</td><td>key_id</td><td>merchant_id</td><td>Secret (hash)</td><td>Revoked + 30 d</td></tr>
+    <tr><td>provider_account</td><td>provider_accounts</td><td>account_id</td><td>merchant_id</td><td>Config</td><td>Life of account</td></tr>
+    <tr><td>provider_permission</td><td>permission_registry</td><td>permission_id</td><td>—</td><td>Compliance</td><td>7 years</td></tr>
+    <tr><td>payment_ref</td><td>payments_api</td><td>pay_…</td><td>merchant_id</td><td>Financial</td><td>8 years</td></tr>
+    <tr><td>payment_event</td><td>payments_api</td><td>event_id</td><td>merchant_id</td><td>Financial</td><td>8 years</td></tr>
+    <tr><td>routing_decision</td><td>decisions</td><td>decision_id</td><td>merchant_id</td><td>Operational</td><td>24 months</td></tr>
+    <tr><td>refund_ref</td><td>payments_api</td><td>refund_id</td><td>merchant_id</td><td>Financial</td><td>8 years</td></tr>
+    <tr><td>upi_task</td><td>upi_ops</td><td>task_id</td><td>merchant_id</td><td>Operational + PII</td><td>24 months</td></tr>
+    <tr><td>settlement_file / line</td><td>settlement_ingest</td><td>file_id / line_id</td><td>merchant_id</td><td>Financial</td><td>8 years</td></tr>
+    <tr><td>cost_attribution</td><td>cost_engine</td><td>cost_id</td><td>merchant_id</td><td>Financial</td><td>8 years</td></tr>
+    <tr><td>webhook_endpoint / delivery</td><td>webhooks_out</td><td>endpoint_id / delivery_id</td><td>merchant_id</td><td>Operational</td><td>90 days payload, 24 m metadata</td></tr>
+    <tr><td>audit_event</td><td>audit</td><td>audit_id</td><td>merchant_id</td><td>Compliance</td><td>24 months minimum</td></tr>
+  </table>
+  <p><span class="tag t-p">Proposed</span> <code>payment_attempt</code> (P-01) would add one row per engine attempt we initiate, keyed by idempotency key, so "did we ever send this?" survives an engine outage.</p>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">9.2 Tenant isolation</h2>
+  <figure>
+    <img src="diagrams/D18.svg" alt="Tenant isolation">
+    <figcaption>D18 · Multi-tenant isolation — the tenant comes from the token, the repository refuses a query without it, and a cross-tenant read returns 404.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:26%">Control</th><th>Implementation</th></tr>
+    <tr><td>Token → tenant</td><td>Verified JWT/API key resolves exactly one merchant; a body parameter is never trusted</td></tr>
+    <tr><td>Repository guard</td><td>Every query goes through a helper that requires tenant context; a raw query fails the lint rule</td></tr>
+    <tr><td>Row predicate</td><td>Every table carries <code>merchant_id</code>; the predicate is applied by the helper, not by the caller</td></tr>
+    <tr><td>Proof</td><td>Adversarial suite: for every endpoint, request another tenant's object and expect 404</td></tr>
+    <tr><td>Engine side</td><td>Engine merchant account per tenant; no shared connector account</td></tr>
+  </table>
+  <h2 class="sec">9.3 Schema status</h2>
+  <table>
+    <tr><th style="width:26%">Status</th><th>Meaning here</th></tr>
+    <tr><td><span class="tag t-c">Confirmed existing</span></td><td>The engine's schema — inspected, not ours to change</td></tr>
+    <tr><td><span class="tag t-a">Approved target</span></td><td>Entities named in v2.2 and its evidence register</td></tr>
+    <tr><td><span class="tag t-p">Proposed</span></td><td><code>payment_attempt</code> (P-01), event schema registry (P-04)</td></tr>
+    <tr><td><span class="tag t-v">To verify</span></td><td>Settlement fields per provider tier (Q3)</td></tr>
+  </table>
+</section>
+
+<!-- 10 API -->
+<section class="page">
+  <h1 class="part">10 · API contracts</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Eleven public operations, four internal ones, one error envelope. Engine endpoints are confirmed in its route table; ours are platform-defined and frozen at P2.</p>
+  <table>
+    <tr><th style="width:24%">Operation</th><th style="width:8%">Auth</th><th style="width:26%">Contract</th><th>Idempotency and errors</th></tr>
+    <tr><td><code>POST /v1/payments</code></td><td>API key</td><td>amount, currency, method, reference, return URL</td><td>Required key; 409 on conflict; 422 no eligible provider; 503 engine down</td></tr>
+    <tr><td><code>GET /v1/payments/{id}</code></td><td>API key</td><td>Seven-status resource + attempts summary</td><td>Safe; 404 cross-tenant</td></tr>
+    <tr><td><code>POST /v1/payments/{id}/verify</code></td><td>API key</td><td>Triggers a status read</td><td>Rate limited; no state change without evidence</td></tr>
+    <tr><td><code>POST /v1/refunds</code></td><td>API key</td><td>payment id, amount (full only)</td><td>Required key; 422 over captured; 409 duplicate</td></tr>
+    <tr><td><code>GET /v1/refunds/{id}</code></td><td>API key</td><td>Refund resource</td><td>Safe</td></tr>
+    <tr><td><code>POST /v1/payments/{id}/utr</code></td><td>API key / session</td><td>UTR string, optional note</td><td>Idempotent per payment; never changes status</td></tr>
+    <tr><td><code>GET /v1/settlements</code></td><td>API key</td><td>Batches, matched value, exceptions</td><td>Cursor pagination</td></tr>
+    <tr><td><code>GET /v1/costs</code></td><td>API key</td><td>Attribution by provider, method, band</td><td>Cursor pagination</td></tr>
+    <tr><td><code>POST /v1/webhooks/endpoints</code></td><td>API key</td><td>URL, events, secret rotation</td><td>Idempotent by URL; returns signing secret once</td></tr>
+    <tr><td><code>POST /internal/permissions</code></td><td>Admin MFA</td><td>provider, scope, evidence ref, dates</td><td>Audited; evidence required</td></tr>
+    <tr><td><code>POST /internal/decisions/{payment}/replay</code></td><td>Service</td><td>Re-runs stored inputs</td><td>Deterministic; no side effects</td></tr>
+  </table>
+  <h2 class="sec">10.1 Engine endpoints used (confirmed)</h2>
+  <table>
+    <tr><th style="width:34%">Endpoint</th><th>Purpose</th><th style="width:18%">Source</th></tr>
+    <tr><td><code>POST /payments</code></td><td>Create payment</td><td>Route table</td></tr>
+    <tr><td><code>GET /payments/{id}</code></td><td>Read state (verification)</td><td>Route table</td></tr>
+    <tr><td><code>POST /refunds</code></td><td>Create refund</td><td>Route table</td></tr>
+    <tr><td><code>POST /{merchant_id}/connectors</code></td><td>Provision connector account</td><td><code>routes/app.rs</code> ~2243</td></tr>
+    <tr><td><code>PUT /{merchant_id}/connectors/{id}</code></td><td>Rotate credentials</td><td><code>routes/app.rs</code> ~2248</td></tr>
+    <tr><td><code>POST /connectors/verify</code></td><td>Verify credential validity</td><td><code>routes/app.rs</code> ~2239</td></tr>
+  </table>
+  <h2 class="sec">10.2 Conventions</h2>
+  <ul>
+    <li>Errors: <code>{type, code, message, retriable, request_id}</code>; codes are a closed list shared with the dashboard.</li>
+    <li>Versioning: URL version, additive changes only; breaking change requires <code>/v2</code>.</li>
+    <li>Pagination: cursor-based on every list; no offset.</li>
+    <li>Internal calls: mTLS plus a 15-minute token scoped to the endpoint set (ADR-007).</li>
+  </ul>
+</section>
+
+<!-- 11 PERMISSION -->
+<section class="page">
+  <h1 class="part">11 · Permission and compliance engine</h1>
+  <div class="rule"></div>
+  <p class="part-sub">The control that turns a compliance promise into a property of the software.</p>
+  <figure>
+    <img src="diagrams/D14.svg" alt="Routing decision flow">
+    <figcaption>D14 · Routing decision flow — permission is the first gate and cannot be overridden by preference, health or margin.</figcaption>
+  </figure>
+  <h2 class="sec">11.1 Permission record</h2>
+  <table>
+    <tr><th style="width:24%">Field</th><th>Meaning</th></tr>
+    <tr><td><code>provider</code></td><td>Which provider the permission covers</td></tr>
+    <tr><td><code>scope</code></td><td>Methods and flows permitted (e.g. UPI collect, cards, refunds)</td></tr>
+    <tr><td><code>evidence_ref</code></td><td>Link to the written artefact, stored with a hash</td></tr>
+    <tr><td><code>granted_at</code> / <code>expires_at</code></td><td>Validity window; expiry is enforced, not decorative</td></tr>
+    <tr><td><code>revoked_at</code> / <code>revoked_by</code></td><td>Immediate effect, retained for audit</td></tr>
+  </table>
+  <h2 class="sec">11.2 Rules</h2>
+  <ul>
+    <li>Selection filters by permission <em>before</em> capability, limits, health or preference.</li>
+    <li>A read error yields an empty eligible set — never "all providers".</li>
+    <li>An expired permission excludes the provider and alerts 30 days in advance.</li>
+    <li>Revocation affects the next payment; in-flight payments complete normally.</li>
+    <li>Every exclusion is written to the decision record with a reason code, so a merchant can be told why.</li>
+  </ul>
+  <div class="note"><b>Not a legal conclusion</b><br>This engine enforces what we have been told in writing. It does not establish that the operating model is lawful; that remains the qualified legal opinion required by v2.2 before any merchant-facing launch.</div>
+</section>
+
+<!-- 12 CREDENTIALS -->
+<section class="page">
+  <h1 class="part">12 · Credential and connector architecture</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Two ciphertexts, one logical secret, and a stated limit on what we can guarantee.</p>
+  <figure>
+    <img src="diagrams/D19.svg" alt="Credential vault and provisioning">
+    <figcaption>D19 · Credential vault and provisioning — the platform is authoritative; the engine holds its own encrypted copy; neither reads the other's store.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D20.svg" alt="Rotation and revocation">
+    <figcaption>D20 · Rotation and revocation — dual-key rotation, with a defined failure path at every step.</figcaption>
+  </figure>
+  <h2 class="sec">12.1 What is stored where</h2>
+  <table>
+    <tr><th style="width:24%">Artifact</th><th style="width:26%">Store</th><th>Protection</th></tr>
+    <tr><td>Provider secret</td><td>Platform vault</td><td>AES-256-GCM per record; data key per merchant; KEK in KMS</td></tr>
+    <tr><td>Engine copy</td><td>Engine <code>merchant_connector_account</code></td><td>Field-level encryption by the engine's key manager</td></tr>
+    <tr><td>Engine master key</td><td>Secret manager → engine config</td><td>32-byte, supplied at boot, never in a repository</td></tr>
+    <tr><td>Merchant API key</td><td>Platform</td><td>Hash only; prefix and last-used stored</td></tr>
+  </table>
+  <p><span class="tag t-c">Confirmed</span> <code>connector_account_details</code> is an <code>Encryptable&lt;Secret&lt;Value&gt;&gt;</code> field marked <code>#[encrypt]</code>; the key comes from <code>[key_manager] master_enc_key</code>. <span class="tag t-v">To verify</span> whether a supported mechanism exists to avoid the engine copy entirely — none was found in this build.</p>
+</section>
+<!-- 12 continued: integration topology -->
+<section class="page">
+  <h1 class="part">12 · Integration architecture <span style="font-size:10pt;color:#6B7280">(continued)</span></h1>
+  <div class="rule"></div>
+  <p class="part-sub">Four boundaries: engine, providers, UPI surfaces, and the event fabric that keeps them honest.</p>
+
+  <h2 class="sec">12.2 Engine and provider topology</h2>
+  <figure>
+    <img src="diagrams/D05.svg" alt="Hyperswitch integration">
+    <figcaption>D05 · Hyperswitch integration — one typed client, one credential provisioning path, one authoritative lifecycle.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D06.svg" alt="Provider integration">
+    <figcaption>D06 · Provider integration — connectors are configuration plus validation; no custom provider code is written for a supported provider.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D27.svg" alt="API communication">
+    <figcaption>D27 · API communication — one edge, one contract, one authenticated hop into the engine.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">12.3 UPI surfaces and evidence</h2>
+  <figure>
+    <img src="diagrams/D15.svg" alt="UPI intent and QR">
+    <figcaption>D15 · UPI intent and provider-issued QR — two customer paths, one rule: the payee PSP issues the QR, never us.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D16.svg" alt="UTR verification and escalation">
+    <figcaption>D16 · UTR verification and escalation — a UTR is evidence attached to a task; only provider confirmation changes status.</figcaption>
+  </figure>
+
+  <h2 class="sec">12.3.1 Source of truth for every UPI status</h2>
+  <table>
+    <tr><th style="width:24%">Status shown</th><th style="width:28%">Authoritative source</th><th>What may change it</th></tr>
+    <tr><td>Awaiting customer</td><td>Platform (derived from session)</td><td>Provider webhook; session expiry</td></tr>
+    <tr><td>Processing</td><td>Engine</td><td>Provider webhook or status read</td></tr>
+    <tr><td>Pending verification</td><td>Platform (derived)</td><td>Provider confirmation only</td></tr>
+    <tr><td>Succeeded / Failed</td><td>Engine (provider evidence)</td><td>Late-success correction; reversal</td></tr>
+    <tr><td>UTR submitted</td><td>Platform — a flag, not a status</td><td>Reviewer decision; never changes payment status</td></tr>
+  </table>
+
+  <h2 class="sec">12.4 Money flows</h2>
+  <figure>
+    <img src="diagrams/D24.svg" alt="Settlement matching">
+    <figcaption>D24 · Settlement matching — match first, cost second; an unmatched line never becomes a cost figure.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D25.svg" alt="Cost intelligence">
+    <figcaption>D25 · Cost intelligence — three separate claims from one settlement line; never summed, never estimated where data exists.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">12.5 Event fabric</h2>
+  <figure>
+    <img src="diagrams/D21.svg" alt="Event-driven architecture">
+    <figcaption>D21 · Event-driven architecture — transactional outbox in, at-least-once out, idempotent consumers everywhere.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D22.svg" alt="Provider webhook processing">
+    <figcaption>D22 · Provider webhook processing — verification stays in the engine; normalisation and audit stay with us.</figcaption>
+  </figure>
+  <figure>
+    <img src="diagrams/D23.svg" alt="Merchant webhook delivery">
+    <figcaption>D23 · Merchant webhook delivery and replay — signed, retried, dead-lettered, and replayable from the merchant's own log.</figcaption>
+  </figure>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">12.6 Frontend architecture</h2>
+  <figure>
+    <img src="diagrams/D26.svg" alt="Frontend architecture">
+    <figcaption>D26 · Frontend architecture — three surfaces, one generated API client, zero credentials in the browser.</figcaption>
+  </figure>
+  <table>
+    <tr><th style="width:20%">Surface</th><th style="width:24%">Stack</th><th>Hard constraints</th></tr>
+    <tr><td>Merchant console</td><td>Next.js App Router, TypeScript</td><td>Server-side role checks on every mutation; no secret rendered</td></tr>
+    <tr><td>Hosted checkout</td><td>Server-rendered route, ≤200 KB initial JS</td><td>Seven states; success only after server confirmation; single-use session</td></tr>
+    <tr><td>Internal admin</td><td>Same stack, stricter session policy</td><td>MFA mandatory; short expiry; no impersonation path</td></tr>
+  </table>
+</section>
+
+<!-- 13 SECURITY -->
+<section class="page">
+  <h1 class="part">13 · Security, privacy and governance</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Three zones, one identity model, and an honest statement of what is not in PCI scope — and why that still leaves obligations.</p>
+  <figure>
+    <img src="diagrams/D28.svg" alt="Trust boundaries">
+    <figcaption>D28 · Trust boundaries — every crossing is authenticated, authorised and logged.</figcaption>
+  </figure>
+  <h2 class="sec">13.1 Identity and access</h2>
+  <table>
+    <tr><th style="width:26%">Principal</th><th style="width:26%">Authenticates with</th><th>Authorisation model</th></tr>
+    <tr><td>Merchant user</td><td>Password + TOTP, session</td><td>Role on the tenant: owner, operator, viewer</td></tr>
+    <tr><td>Merchant system</td><td>Hashed API key</td><td>Scopes per key; tenant from the key</td></tr>
+    <tr><td>Internal staff</td><td>SSO + MFA, short session</td><td>support / operations / engineering roles</td></tr>
+    <tr><td>Service</td><td>mTLS + 15-minute token</td><td>Endpoint-scoped allowlist</td></tr>
+    <tr><td>Payer</td><td>Single-use checkout token</td><td>One session, one payment, then dead</td></tr>
+  </table>
+  <h2 class="sec">13.2 Encryption</h2>
+  <table>
+    <tr><th style="width:26%">Layer</th><th>Mechanism</th></tr>
+    <tr><td>In transit (external)</td><td>TLS 1.2+; HSTS; no weak suites</td></tr>
+    <tr><td>In transit (internal)</td><td>mTLS between platform and engine</td></tr>
+    <tr><td>At rest — database</td><td>Volume encryption plus column-level encryption for credentials and evidence references</td></tr>
+    <tr><td>At rest — objects</td><td>Server-side encryption; versioning; bucket policy denying public access</td></tr>
+    <tr><td>Keys</td><td>KMS-managed KEK; per-merchant data keys; annual KEK rotation; immediate revocation path</td></tr>
+  </table>
+  <h2 class="sec">13.3 Audit</h2>
+  <p><span class="tag t-a">Approved design</span> Every sensitive action writes an append-only row: actor (human or service), action, target, before/after, request id, timestamp. The table rejects updates and deletes at the database level. Retention is 24 months minimum; access to it is itself audited.</p>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">13.4 Threat model — the six that matter</h2>
+  <table>
+    <tr><th style="width:22%">Threat</th><th style="width:26%">Vector</th><th>Control</th></tr>
+    <tr><td>Cross-tenant read</td><td>Forged identifier or missing predicate</td><td>Tenant from token only; repository guard; adversarial suite</td></tr>
+    <tr><td>Duplicate charge</td><td>Retry after timeout; failover on unknown</td><td>Idempotency edge; unknown-state rule; 200-scenario drill</td></tr>
+    <tr><td>Unauthorised routing</td><td>Provider enabled without permission</td><td>Fail-closed gate before capability checks</td></tr>
+    <tr><td>Webhook forgery</td><td>Replayed or tampered provider callback</td><td>Signature + timestamp window + source IP, verified in the engine</td></tr>
+    <tr><td>Credential exfiltration</td><td>Logs, exports, dashboard, database dump</td><td>Envelope encryption; redaction; fingerprint-only display; access audit</td></tr>
+    <tr><td>Insider action</td><td>Support staff acting beyond scope</td><td>No impersonation; role split; every action audited; reconciliation of admin actions</td></tr>
+  </table>
+
+  <h2 class="sec">13.5 PCI DSS position</h2>
+  <p><span class="tag t-p">Proposed</span> Using provider-hosted pages and not storing card data reduces scope; it does not eliminate responsibility. The working position, requiring qualified review (Q4):</p>
+  <table>
+    <tr><th style="width:34%">Area</th><th style="width:22%">In scope?</th><th>Reason</th></tr>
+    <tr><td>Cardholder data (PAN)</td><td>No</td><td>Collected only on provider-hosted pages</td></tr>
+    <tr><td>Sensitive authentication data</td><td>No</td><td>Never received by our systems</td></tr>
+    <tr><td>Systems that direct traffic to a payment page</td><td>Likely yes (SAQ-A/A-EP)</td><td>Checkout and API influence the payment; attestation route to be confirmed</td></tr>
+    <tr><td>Credentials and secrets</td><td>Yes</td><td>Provider secrets are ours regardless of card scope</td></tr>
+    <tr><td>Audit, access control, logging</td><td>Yes</td><td>Apply to all customer data, not only cards</td></tr>
+  </table>
+
+  <h2 class="sec">13.6 Data protection and residency</h2>
+  <ul>
+    <li>All production data in an India region; sub-processors listed and reviewed.</li>
+    <li>PII minimisation at ingest: a customer name is kept only where a receipt requires it; email and phone are hashed where identity is not needed.</li>
+    <li>Retention by entity class (§9.1), enforced by scheduled jobs rather than policy documents.</li>
+    <li>Breach notification runbook exists; the legal timeline under DPDP awaits counsel (Q4).</li>
+  </ul>
+
+  <h2 class="sec">13.7 Backup and recovery</h2>
+  <figure>
+    <img src="diagrams/D31.svg" alt="Backup and recovery">
+    <figcaption>D31 · Backup and disaster recovery — RPO 15 minutes, RTO 1 hour, both proven by rehearsal rather than assertion.</figcaption>
+  </figure>
+</section>
+
+<!-- 14 DEPLOYMENT -->
+<section class="page">
+  <h1 class="part">14 · Deployment and infrastructure</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Two hosts, four images, one pinned engine. Nothing here requires Kubernetes at pilot volume.</p>
+  <figure>
+    <img src="diagrams/D29.svg" alt="Deployment architecture">
+    <figcaption>D29 · Deployment — production, staging and local share images; only configuration differs.</figcaption>
+  </figure>
+  <h2 class="sec">14.1 Environments</h2>
+  <table>
+    <tr><th style="width:16%">Environment</th><th style="width:30%">Composition</th><th>Data policy</th></tr>
+    <tr><td>Local</td><td>Two compose projects: engine stack, platform stack</td><td>Fixtures only; no real credentials</td></tr>
+    <tr><td>Staging</td><td>Same images, small hosts, sandbox providers</td><td>Anonymised fixtures; no production data</td></tr>
+    <tr><td>Production</td><td>Two app hosts behind a proxy, managed Postgres, object storage, KMS</td><td>Live data; access reviewed quarterly</td></tr>
+  </table>
+  <h2 class="sec">14.2 CI/CD gates</h2>
+  <table>
+    <tr><th style="width:30%">Gate</th><th>Blocks</th></tr>
+    <tr><td>Lint, typecheck, unit, contract</td><td>Any merge</td></tr>
+    <tr><td>Fund-neutrality grep</td><td>Any merge that introduces payout/split/balance code</td></tr>
+    <tr><td>Migration check</td><td>Merge with an unsafe or irreversible migration</td></tr>
+    <tr><td>Image and dependency scan</td><td>Merge with a critical vulnerability</td></tr>
+    <tr><td>Smoke suite</td><td>Promotion to staging or production</td></tr>
+  </table>
+  <h2 class="sec">14.3 Engine pinning</h2>
+  <p><span class="tag t-a">Approved design</span> The engine runs at a pinned digest; upgrades follow bump → contract tests → payment suites → staging → production. No local patches (ADR-006).</p>
+  <h2 class="sec">14.4 Production is not sandbox</h2>
+  <table>
+    <tr><th style="width:26%">Level</th><th style="width:20%">Proven in</th><th>Authorises</th></tr>
+    <tr><td>Mock payment</td><td>P5</td><td>Our own logic only</td></tr>
+    <tr><td>Provider sandbox</td><td>P6</td><td>Integration correctness only</td></tr>
+    <tr><td>Authorised production test</td><td>P12</td><td>A known amount, under approval</td></tr>
+    <tr><td>Live customer payments</td><td>P12</td><td>Only after all seven approvals in §16.2</td></tr>
+  </table>
+</section>
+
+<!-- 15 OPS -->
+<section class="page">
+  <h1 class="part">15 · Monitoring and operations</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Seven signals, one trace id, and runbooks that someone other than their author has used.</p>
+  <figure>
+    <img src="diagrams/D30.svg" alt="Observability architecture">
+    <figcaption>D30 · Observability — one trace id from merchant request through engine call, webhook and settlement match.</figcaption>
+  </figure>
+  <h2 class="sec">15.1 The signals and their thresholds</h2>
+  <table>
+    <tr><th style="width:28%">Signal</th><th style="width:26%">Threshold</th><th>Why it matters</th></tr>
+    <tr><td>Payment success rate</td><td>&lt;95% for 15 min</td><td>The product failing its only job</td></tr>
+    <tr><td>Pending age</td><td>&gt;5 older than 30 min</td><td>Customers wondering whether they paid</td></tr>
+    <tr><td>Duplicate-charge counter</td><td>Any value &gt;0</td><td>The failure that ends trust</td></tr>
+    <tr><td>Settlement match rate</td><td>&lt;85% for a day</td><td>Money truth degrading silently</td></tr>
+    <tr><td>Cost variance</td><td>Any batch outside ₹1</td><td>Numbers a merchant will challenge</td></tr>
+    <tr><td>Engine error rate</td><td>&gt;2% for 10 min</td><td>Upstream trouble before merchants notice</td></tr>
+    <tr><td>Webhook delivery failures</td><td>&gt;5% in an hour</td><td>Merchants acting on stale state</td></tr>
+  </table>
+  <h2 class="sec">15.2 Runbooks required before launch</h2>
+  <ul>
+    <li>Provider outage: detect, verify, communicate, recover, post-mortem.</li>
+    <li>Stuck payments: how to inspect, verify, and escalate without creating a second charge.</li>
+    <li>Credential rotation failure: rollback path and who may authorise it.</li>
+    <li>Restore from backup: steps, verification, and the communication template.</li>
+  </ul>
+</section>
+
+<!-- 16 TESTING -->
+<section class="page">
+  <h1 class="part">16 · Testing and acceptance</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Six layers, four adversarial suites, and the gates that decide whether anything reaches a real customer.</p>
+  <table>
+    <tr><th style="width:18%">Layer</th><th style="width:34%">Proves</th><th style="width:18%">Runs</th><th>Gate</th></tr>
+    <tr><td>Unit</td><td>Cost maths, status mapping, eligibility, signatures</td><td>Every push</td><td>≥90% on critical modules</td></tr>
+    <tr><td>Integration</td><td>Routes and jobs against real Postgres and queue</td><td>Every push</td><td>No shared state</td></tr>
+    <tr><td>Contract</td><td>Our client vs pinned engine; API vs OpenAPI</td><td>Every push</td><td>Breaking change fails</td></tr>
+    <tr><td>End to end</td><td>A person's journey across both providers</td><td>Every staging deploy</td><td>Green twice</td></tr>
+    <tr><td>Load and soak</td><td>Pilot volume plus headroom</td><td>Before each gate</td><td>p95 within target</td></tr>
+    <tr><td>Recovery</td><td>Restore into a clean environment</td><td>Before launch, then quarterly</td><td>RTO met</td></tr>
+  </table>
+  <h2 class="sec">16.1 The four suites that are never skipped</h2>
+  <table>
+    <tr><th style="width:24%">Suite</th><th style="width:34%">What it does</th><th>Pass condition</th></tr>
+    <tr><td>Idempotency</td><td>50 concurrent identical creates; conflicting bodies</td><td>One payment; 409 on conflict</td></tr>
+    <tr><td>Unknown state</td><td>Timeout, lost webhook, silent provider</td><td>Pending verification, zero retries</td></tr>
+    <tr><td>Failover</td><td>Provider down; unknown outcome</td><td>Failover only on confirmed failure</td></tr>
+    <tr><td>Tenancy</td><td>Every endpoint asked for another tenant's object</td><td>404 everywhere</td></tr>
+  </table>
+  <h2 class="sec">16.2 Production authorisation — seven gates</h2>
+  <table>
+    <tr><th style="width:8%">#</th><th style="width:46%">Gate</th><th>Evidence</th></tr>
+    <tr><td>1</td><td>Written provider permission for the exact flows</td><td>Signed artefact in the registry</td></tr>
+    <tr><td>2</td><td>Legal opinion matching the live model</td><td>Opinion on file</td></tr>
+    <tr><td>3</td><td>Production credentials provisioned and verified</td><td>Provisioning log</td></tr>
+    <tr><td>4</td><td>Security approval</td><td>Pen-test closure, access review</td></tr>
+    <tr><td>5</td><td>Operational readiness</td><td>Runbooks, on-call, status page</td></tr>
+    <tr><td>6</td><td>Rollback readiness</td><td>Timed rollback in production</td></tr>
+    <tr><td>7</td><td>Explicit launch authorisation</td><td>Signed go-live memo</td></tr>
+  </table>
+</section>
+
+<!-- 17 ADRs -->
+<section class="page">
+  <h1 class="part">17 · Architecture decision records</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Eight decisions inherited, four proposed. Each names the alternative it rejected.</p>
+  <table>
+    <tr><th style="width:7%">ID</th><th style="width:22%">Decision</th><th style="width:30%">Rejected alternative</th><th>Reopens if</th></tr>
+    <tr><td>ADR-001</td><td>Hyperswitch is the engine; we build the product layer</td><td>Build connectors ourselves (+4–6 months)</td><td>P6 shows connector or routing limits that cannot be worked around</td></tr>
+    <tr><td>ADR-002</td><td>UPI Gateway is patterns only, not deployed</td><td>Run both stacks (+6 weeks, unofficial verifier)</td><td>A required behaviour cannot be re-implemented in P7</td></tr>
+    <tr><td>ADR-003</td><td>Pilot in our cloud; Mode B deferred</td><td>Merchant-side agent for the pilot</td><td>Two merchants refuse cloud custody</td></tr>
+    <tr><td>ADR-004</td><td>Permission enforced in code, fail-closed</td><td>Permission as policy document</td><td>Never</td></tr>
+    <tr><td>ADR-005</td><td>Fund neutrality by absence plus CI gate</td><td>Feature-flagged payout module</td><td>Never</td></tr>
+    <tr><td>ADR-006</td><td>Engine pinned, unmodified, contract-tested</td><td>Fork now (permanent merge debt)</td><td>A required hook does not exist</td></tr>
+    <tr><td>ADR-007</td><td>mTLS plus short-lived service tokens</td><td>Shared API key</td><td>Managed infrastructure cannot terminate mTLS</td></tr>
+    <tr><td>ADR-008</td><td>Our payment id is authoritative</td><td>Expose the engine id</td><td>Never while the engine is separate</td></tr>
+    <tr><td>ADR-009 <span class="tag t-p">Proposed</span></td><td>Shadow attempt table (P-01)</td><td>Rely on engine for "did we send this?"</td><td>If engine exposes a complete attempt read API</td></tr>
+    <tr><td>ADR-010 <span class="tag t-p">Proposed</span></td><td>Event schema registry in CI (P-04)</td><td>Consumer-side validation only</td><td>If a schema registry service is adopted</td></tr>
+  </table>
+  <div class="note"><b>Why two new ADRs</b><br>Both proposals close a gap this document exposed while writing §7 and §12.5: support cannot answer "did we ever send this payment?" during an engine outage, and event consumers can break silently when a payload changes. Neither changes a v2.2 decision.</div>
+</section>
+
+<!-- 18 ROADMAP -->
+<section class="page">
+  <h1 class="part">18 · Roadmap and dependency plan</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Architecture lands in the phase that can build it. No component is scheduled before its dependency exists.</p>
+  <table>
+    <tr><th style="width:8%">Phase</th><th style="width:26%">Architecture delivered</th><th style="width:22%">Depends on</th><th>Gate</th></tr>
+    <tr><td>P0–P1</td><td>Nothing; scope and evidence</td><td>—</td><td>M0, M1</td></tr>
+    <tr><td>P2</td><td>Contracts, lifecycle, ownership, threat model</td><td>P1</td><td>M2</td></tr>
+    <tr><td>P3</td><td>Permission scopes, legal constraints</td><td>P0</td><td>M3</td></tr>
+    <tr><td>P4</td><td>Environments, pipeline, mTLS, secrets</td><td>P2</td><td>M4</td></tr>
+    <tr><td>P5</td><td>tenancy, payments_api, audit, mock provider</td><td>P4</td><td>M5</td></tr>
+    <tr><td>P6</td><td>engine_client, provider_accounts, permission gate, decisions, webhooks_out</td><td>P5, P3</td><td>M6</td></tr>
+    <tr><td>P7</td><td>upi_ops, checkout states</td><td>P6</td><td>M7</td></tr>
+    <tr><td>P8</td><td>Console, reporting surfaces</td><td>P6, P7</td><td>M8</td></tr>
+    <tr><td>P9</td><td>Admin, replay, exception queue</td><td>P6–P8</td><td>M9</td></tr>
+    <tr><td>P10</td><td>settlement_ingest, cost_engine</td><td>P6, P7</td><td>M10</td></tr>
+    <tr><td>P11</td><td>Hardening, DR, observability proof</td><td>P5–P10</td><td>M11</td></tr>
+    <tr><td>P12</td><td>Production topology, launch controls</td><td>P11, P3</td><td>M12</td></tr>
+  </table>
+  <h2 class="sec">18.1 What must be true before code is written</h2>
+  <ul>
+    <li>Contracts frozen (M2): statuses, error codes, event envelope, identifier rules.</li>
+    <li>Ownership accepted (§6.1) — no component with two owners.</li>
+    <li>Credential model approved (§12) — otherwise P6 blocks.</li>
+    <li>Permission scope model agreed with compliance (§11) — otherwise the gate has nothing to check.</li>
+  </ul>
+</section>
+
+<!-- 19 TRACEABILITY -->
+<section class="page">
+  <h1 class="part">19 · Requirements traceability</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Every component back to a phase, a task, a gate and a diagram. Nothing here is architecture for its own sake.</p>
+  <table>
+    <tr><th style="width:22%">Component</th><th style="width:10%">Phase</th><th style="width:14%">Tasks</th><th style="width:10%">Gate</th><th style="width:16%">Requirement</th><th>Diagram</th></tr>
+    <tr><td>tenancy</td><td>P5</td><td>P5-T02, T03</td><td>M5</td><td>FR-X-04, NFR-08</td><td>D18</td></tr>
+    <tr><td>payments_api</td><td>P5–P6</td><td>P5-T04, T05; P6-T03</td><td>M5, M6</td><td>FR-P-01…P-07</td><td>D07, D08, D10</td></tr>
+    <tr><td>engine_client</td><td>P5–P6</td><td>P5 (interface), P6-T02</td><td>M6</td><td>FR-P-05, NFR-01</td><td>D05, D27</td></tr>
+    <tr><td>permission_registry</td><td>P6</td><td>P6-T04</td><td>M6</td><td>FR-V-02…V-04</td><td>D11, D14</td></tr>
+    <tr><td>decisions</td><td>P6</td><td>P6-T05, T06</td><td>M6</td><td>FR-P-06, P-07</td><td>D14</td></tr>
+    <tr><td>upi_ops</td><td>P7</td><td>P7-T03…T08</td><td>M7</td><td>FR-U-01…U-05</td><td>D15, D16</td></tr>
+    <tr><td>settlement_ingest</td><td>P10</td><td>P10-T01…T05</td><td>M10</td><td>FR-R-01…R-03</td><td>D24</td></tr>
+    <tr><td>cost_engine</td><td>P10</td><td>P10-T06, T07</td><td>M10</td><td>FR-R-04, R-05</td><td>D25</td></tr>
+    <tr><td>webhooks_out</td><td>P6</td><td>P6-T08</td><td>M6</td><td>FR-P-11</td><td>D21, D23</td></tr>
+    <tr><td>vault</td><td>P6</td><td>P6-T01, T07</td><td>M6</td><td>FR-V-01, V-05</td><td>D19, D20</td></tr>
+    <tr><td>audit</td><td>P5</td><td>P5-T09</td><td>M5</td><td>FR-X-04</td><td>D28</td></tr>
+    <tr><td>admin</td><td>P9</td><td>P9-T01…T08</td><td>M9</td><td>FR-X-03</td><td>D26</td></tr>
+  </table>
+  <h2 class="sec">19.2 UPI Gateway behaviours, mapped</h2>
+  <table>
+    <tr><th style="width:22%">Behaviour</th><th style="width:26%">Original location</th><th style="width:24%">Our implementation</th><th>Diagram</th></tr>
+    <tr><td>Verifier state contract</td><td><code>Verifiers/Verifier.php</code>, <code>VerificationResult.php</code></td><td><code>upi_ops/verification.ts</code></td><td>D16</td></tr>
+    <tr><td>UTR evidence with attempt cap</td><td><code>Models/Order.php</code> (<code>utr_attempts</code>), <code>OrderController</code></td><td><code>upi_ops/utr.ts</code></td><td>D16</td></tr>
+    <tr><td>Timestamped HMAC webhooks</td><td><code>Support/WebhookSignature.php</code></td><td><code>webhooks_out/signature.ts</code></td><td>D23</td></tr>
+    <tr><td>Verification lease</td><td><code>Services/VerificationLease.php</code></td><td><code>upi_ops/scheduler.ts</code></td><td>D09</td></tr>
+  </table>
+</section>
+
+<!-- 20 RISKS -->
+<section class="page">
+  <h1 class="part">20 · Risks, trade-offs and unresolved decisions</h1>
+  <div class="rule"></div>
+  <p class="part-sub">What this architecture buys, what it costs, and what it still cannot answer.</p>
+  <h2 class="sec">20.1 Trade-offs we accepted deliberately</h2>
+  <table>
+    <tr><th style="width:26%">Trade-off</th><th style="width:26%">We chose</th><th>Instead of</th></tr>
+    <tr><td>Engine dependency</td><td>One pinned upstream, contract-tested</td><td>Control through a fork, at the cost of merge debt</td></tr>
+    <tr><td>Two ciphertexts</td><td>Duplication with a defined authority</td><td>Dynamic injection, which the engine does not support</td></tr>
+    <tr><td>Modular monolith</td><td>Two deployables, code boundaries</td><td>Microservices at pilot volume</td></tr>
+    <tr><td>Single region</td><td>India region with rehearsed restore</td><td>Multi-region active-active, which nothing yet requires</td></tr>
+    <tr><td>No partial refunds</td><td>Full refunds only</td><td>Ambiguous balance accounting before the first customer</td></tr>
+  </table>
+  <h2 class="sec">20.2 Risks that remain</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:34%">Risk</th><th>Mitigation in this architecture</th></tr>
+    <tr><td>R1</td><td>No written provider permission</td><td>Gate is technical; advisory fallback documented</td></tr>
+    <tr><td>R2</td><td>Legal opinion narrows the model</td><td>Fund-neutral by construction; no payout code exists</td></tr>
+    <tr><td>R3</td><td>Connector gaps for UPI</td><td>Per-provider validation in P6; adapter path behind <code>engine_client</code></td></tr>
+    <tr><td>R4</td><td>Settlement access limited</td><td>File-first ingest; derived figures labelled</td></tr>
+    <tr><td>R5</td><td>Engine upgrade breaks a contract</td><td>Pinned digest plus contract tests in CI</td></tr>
+  </table>
+  <h2 class="sec">20.3 Unresolved, carried forward</h2>
+  <p>Q1–Q6 from §3.3 remain open. Three of them (Q1 connector depth, Q2 refund status read, Q3 settlement fields) can be closed with repository or sandbox evidence inside P1 and P6 and are tracked as tasks, not assumptions. Q4–Q6 require human decisions.</p>
+</section>
+
+<!-- 21 CHECKLIST -->
+<section class="page">
+  <h1 class="part">21 · Final architecture review checklist</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Twenty checks run against this document before it was issued. Each is verified, not asserted.</p>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:62%">Check</th><th>Result</th></tr>
+    <tr><td>1</td><td>Every v2.2 decision preserved (D1–D8)</td><td>Yes — §3.1, §17</td></tr>
+    <tr><td>2</td><td>Every product capability has an architectural home</td><td>Yes — §19</td></tr>
+    <tr><td>3</td><td>One owner per responsibility</td><td>Yes — §6.1</td></tr>
+    <tr><td>4</td><td>Payment lifecycle authority not duplicated</td><td>Yes — engine only, §8</td></tr>
+    <tr><td>5</td><td>Merchant identity consistent across diagrams</td><td>Yes — D01, D02, D18</td></tr>
+    <tr><td>6</td><td>Dual-encrypted credential design documented</td><td>Yes — §12, D19</td></tr>
+    <tr><td>7</td><td>Engine unmodified and pinned</td><td>Yes — ADR-006, §14.3</td></tr>
+    <tr><td>8</td><td>UPI Gateway not introduced as a service</td><td>Yes — §6.8, §19.2</td></tr>
+    <tr><td>9</td><td>UTR never treated as proof</td><td>Yes — §12.3, D16</td></tr>
+    <tr><td>10</td><td>Unknown outcome cannot trigger retry or failover</td><td>Yes — §8.2, D09</td></tr>
+    <tr><td>11</td><td>Permission checked before routing</td><td>Yes — §11, D14</td></tr>
+    <tr><td>12</td><td>Merchant funds never pass through Nelabs</td><td>Yes — §1, §13, D01</td></tr>
+    <tr><td>13</td><td>Provider and merchant webhooks separately owned</td><td>Yes — §6.1, D22/D23</td></tr>
+    <tr><td>14</td><td>Database diagrams match ownership model</td><td>Yes — D17 vs §6.1</td></tr>
+    <tr><td>15</td><td>API diagrams match service architecture</td><td>Yes — D27 vs §10</td></tr>
+    <tr><td>16</td><td>Deployment matches logical architecture</td><td>Yes — D29, D32</td></tr>
+    <tr><td>17</td><td>Security boundaries consistent across diagrams</td><td>Yes — D28 in every zone-bearing figure</td></tr>
+    <tr><td>18</td><td>Diagram names and identifiers consistent</td><td>Yes — D01…D32, index supplied</td></tr>
+    <tr><td>19</td><td>Proposed designs not labelled as implemented</td><td>Yes — P-01…P-04 tagged</td></tr>
+    <tr><td>20</td><td>Requirements traceable to phases and tasks</td><td>Yes — §19</td></tr>
+  </table>
+  <figure style="margin-top:8pt">
+    <img src="diagrams/D32.svg" alt="Complete production architecture">
+    <figcaption>D32 · Complete production architecture — the document in one frame.</figcaption>
+  </figure>
+  <div class="note"><b>Review requested</b><br>Approve §3.2 proposals P-01…P-04 and the open questions Q1–Q6 remain with their owners. No source code, database, infrastructure or deployment was modified in producing this document.</div>
+</section>
+</body></html>

@@ -1,0 +1,147 @@
+[
+  {
+    "scenario": "1 bootstrap owner can sign in",
+    "ok": true,
+    "detail": "status=200 role=owner"
+  },
+  {
+    "scenario": "2 handover password is marked for change",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "scenario": "3 whoami reports the same flag",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "scenario": "4 owner sets their own password",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "scenario": "5 old password stops working",
+    "ok": true,
+    "detail": "status=401"
+  },
+  {
+    "scenario": "6 new password works and needs no change",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "scenario": "7 admin creates merchant + first owner",
+    "ok": true,
+    "detail": "status=201"
+  },
+  {
+    "scenario": "8 owner without a password is refused",
+    "ok": true,
+    "detail": "password_required"
+  },
+  {
+    "scenario": "9 duplicate merchant id is refused",
+    "ok": true,
+    "detail": "status=409"
+  },
+  {
+    "scenario": "10 first owner signs in immediately",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "scenario": "11 invite admin (admin@nova.example)",
+    "ok": true,
+    "detail": "status=201 "
+  },
+  {
+    "scenario": "12 admin signs in",
+    "ok": true,
+    "detail": "status=200 role=admin"
+  },
+  {
+    "scenario": "11 invite operator (operator@nova.example)",
+    "ok": true,
+    "detail": "status=201 "
+  },
+  {
+    "scenario": "12 operator signs in",
+    "ok": true,
+    "detail": "status=200 role=operator"
+  },
+  {
+    "scenario": "11 invite viewer (viewer@nova.example)",
+    "ok": true,
+    "detail": "status=201 "
+  },
+  {
+    "scenario": "12 viewer signs in",
+    "ok": true,
+    "detail": "status=200 role=viewer"
+  },
+  {
+    "scenario": "13 viewer cannot refund",
+    "ok": true,
+    "detail": "status=403"
+  },
+  {
+    "scenario": "14 viewer cannot list members",
+    "ok": true,
+    "detail": "status=403"
+  },
+  {
+    "scenario": "15 operator cannot invite",
+    "ok": true,
+    "detail": "status=403"
+  },
+  {
+    "scenario": "16 admin suspends merchant",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "scenario": "17 suspended workspace refuses sign-in with its own answer",
+    "ok": true,
+    "detail": "status=403 code=workspace_suspended"
+  },
+  {
+    "scenario": "18 logout is accepted",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "scenario": "19 revoked session is refused",
+    "ok": true,
+    "detail": "status=401"
+  },
+  {
+    "scenario": "20 same person added to a second workspace",
+    "ok": true,
+    "detail": "status=201"
+  },
+  {
+    "scenario": "21 login lists both workspaces",
+    "ok": true,
+    "detail": "workspaces=2"
+  },
+  {
+    "scenario": "22 switch issues a new session for that workspace",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "scenario": "23 previous session is revoked by the switch",
+    "ok": true,
+    "detail": "status=401"
+  },
+  {
+    "scenario": "24 owner's own-member read works",
+    "ok": true,
+    "detail": "status=200"
+  },
+  {
+    "scenario": "25 unknown API key is refused",
+    "ok": true,
+    "detail": "status=401"
+  }
+]

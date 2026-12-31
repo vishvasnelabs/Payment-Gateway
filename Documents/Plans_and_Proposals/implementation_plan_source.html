@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Payment Platform — Implementation Plan</title>
+<style>
+  :root{
+    --blue:#0066FF; --navy:#0B1F3A; --ink:#111827; --body:#374151;
+    --muted:#6B7280; --line:#D8DEE8; --pale:#E8F2FB; --pale2:#F4F8FD;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#fff}
+  body{
+    font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+    color:var(--body); font-size:9.25pt; line-height:1.43;
+    -webkit-font-smoothing:antialiased;
+  }
+  p{margin:0 0 6pt}
+  strong{color:var(--ink)}
+  .page{page-break-after:always; position:relative}
+  .page:last-child{page-break-after:auto}
+
+  /* ---------- cover ---------- */
+  .cover{text-align:center; padding-top:54pt}
+  .logo{font-size:27pt; font-weight:800; letter-spacing:-.5pt; color:var(--blue); line-height:1}
+  .logo-sub{font-size:12.5pt; font-weight:700; color:var(--navy); margin-top:2pt}
+  .logo-tag{font-size:9.5pt; font-style:italic; color:var(--muted); margin-top:3pt}
+  .cover h1{font-size:17pt; font-weight:800; color:var(--ink); letter-spacing:.3pt;
+            margin:52pt 0 0; text-transform:uppercase}
+  .cover h2{font-size:15pt; font-weight:800; color:var(--blue); margin:4pt 0 0}
+  .cover .kicker{font-size:9.8pt; font-style:italic; color:var(--muted); margin-top:8pt}
+  .cover-tables{width:100%; margin-top:44pt; border-collapse:collapse; font-size:8.2pt}
+  .cover-tables th{background:var(--navy); color:#fff; text-align:left; padding:5pt 7pt;
+                   font-size:7.4pt; letter-spacing:.6pt; text-transform:uppercase}
+  .cover-tables td{border:1px solid var(--line); padding:6pt 7pt; vertical-align:top; color:var(--body); text-align:left}
+  .cover-note{font-size:7.8pt; color:var(--muted); text-align:center; margin-top:9pt}
+
+  /* ---------- running content ---------- */
+  .part-label{font-size:9pt; font-weight:800; letter-spacing:1.4pt; color:var(--blue);
+              text-transform:uppercase; margin:0 0 3pt}
+  h1.part{font-size:15pt; font-weight:800; color:var(--navy); margin:0 0 3pt}
+  .part-sub{font-size:8.8pt; color:var(--muted); margin:0 0 14pt; font-style:italic}
+
+  h2.sec{font-size:10.2pt; font-weight:700; color:var(--blue); margin:11pt 0 4pt; page-break-after:avoid}
+  h3.stage{font-size:9.6pt; font-weight:700; color:var(--navy); margin:10pt 0 3pt; page-break-after:avoid}
+  h3.phase{font-size:15pt; font-weight:800; color:var(--navy); margin:0 0 2pt}
+  h3.phase .num{color:var(--blue)}
+  .rule{height:2px; background:var(--blue); margin:0 0 4pt}
+  .phase-kicker{font-size:9pt; font-style:italic; color:var(--muted); margin:0 0 12pt}
+  .lead{font-size:9.6pt; margin:0 0 8pt}
+  .stage-intro{font-style:italic; color:var(--muted); margin:0 0 4pt}
+
+  ul{margin:2pt 0 6pt; padding-left:13pt}
+  li{margin:0 0 1.6pt}
+  ol{margin:3pt 0 8pt; padding-left:15pt}
+
+  table{width:100%; border-collapse:collapse; margin:4pt 0 8pt; font-size:8.1pt}
+tr{page-break-inside:avoid}
+  th{background:var(--navy); color:#fff; text-align:left; padding:3.8pt 5.5pt;
+     font-size:7.4pt; font-weight:700; letter-spacing:.3pt}
+  td{border:1px solid var(--line); padding:3.8pt 5.5pt; vertical-align:top; color:var(--body)}
+  tr:nth-child(even) td{background:#FBFCFE}
+
+  .note{background:var(--pale2); border-left:2.5pt solid var(--blue);
+        padding:6pt 8pt; font-size:8.4pt; color:var(--body); margin:6pt 0 10pt}
+  .note b{color:var(--blue); letter-spacing:.4pt; font-size:7.6pt; text-transform:uppercase}
+
+  .milestone{background:var(--pale); border:1.5pt solid var(--blue);
+             padding:8pt 10pt; margin:10pt 0 0; font-size:8.6pt}
+  .milestone .label{font-size:7.4pt; font-weight:800; color:var(--blue);
+                    letter-spacing:.9pt; text-transform:uppercase; display:block; margin-bottom:3pt}
+
+  .quiet{color:var(--muted); font-size:8.4pt}
+  .small{font-size:8.2pt}
+  .two{display:flex; gap:14pt}
+  .two > div{flex:1}
+</style>
+</head>
+<body>
+
+<!-- ============================ COVER ============================ -->
+<section class="page cover">
+  <div class="logo">NELABS</div>
+  <div class="logo-sub">Payments Platform</div>
+  <div class="logo-tag">Orchestration, reconciliation and payment intelligence</div>
+
+  <h1>India-First Payment Platform</h1>
+  <h2>Implementation Plan</h2>
+  <div class="kicker">One integration across providers, honest payment states and cost truth — built phase by phase.</div>
+
+  <table class="cover-tables" style="margin-top:46pt">
+    <tr><th style="width:50%">Prepared for</th><th>Prepared by</th></tr>
+    <tr>
+      <td>Nelabs — Board and Leadership<br>Ahmedabad, India</td>
+      <td>Nelabs — Payments Platform Team<br>Product &amp; Engineering<br>Ahmedabad, India</td>
+    </tr>
+  </table>
+
+  <table class="cover-tables" style="margin-top:10pt">
+    <tr><th>Plan reference</th></tr>
+    <tr><td>NLBS/PAY/ORCH-IMP-PLAN-01</td></tr>
+  </table>
+
+  <div class="cover-note">Confidential&nbsp; | &nbsp;Prepared by Nelabs&nbsp; | &nbsp;December 2026</div>
+</section>
+
+<!-- ============================ CONTENTS ============================ -->
+<section class="page">
+  <h1 class="part">Contents</h1>
+  <div class="rule"></div>
+  <table style="margin-top:10pt">
+    <tr><td style="width:30%"><strong>PART A</strong></td><td>About This Plan</td></tr>
+    <tr><td><strong>PART B</strong></td><td>The Solution — What We Are Building</td></tr>
+    <tr><td><strong>PART C</strong></td><td>Roadmap at a Glance</td></tr>
+    <tr><td><strong></strong></td><td>Phase 1 — Discovery &amp; Foundation</td></tr>
+    <tr><td></td><td>Phase 2 — Solution Design &amp; Architecture</td></tr>
+    <tr><td></td><td>Phase 3 — Compliance, Permission &amp; Access</td></tr>
+    <tr><td></td><td>Phase 4 — Platform Foundation &amp; Payment Core</td></tr>
+    <tr><td></td><td>Phase 5 — Engine &amp; Provider Integration</td></tr>
+    <tr><td></td><td>Phase 6 — UPI &amp; Customer Checkout</td></tr>
+    <tr><td></td><td>Phase 7 — Merchant &amp; Operations Experience</td></tr>
+    <tr><td></td><td>Phase 8 — Testing, Security &amp; Pilot</td></tr>
+    <tr><td></td><td>Phase 9 — Launch, Handover &amp; Support</td></tr>
+    <tr><td><strong>PART D</strong></td><td>Milestones at a Glance</td></tr>
+    <tr><td><strong>PART E</strong></td><td>Reference — Glossary, Roles &amp; Next Steps</td></tr>
+    <tr><td><strong>PART F</strong></td><td>Common Questions</td></tr>
+  </table>
+</section>
+
+<!-- ============================ PART A ============================ -->
+<section class="page">
+  <div class="part-label">Part A</div>
+  <h1 class="part">About This Plan</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Document control, approvals, and how to read this implementation plan.</p>
+
+  <h2 class="sec">Document Control</h2>
+  <table>
+    <tr><th style="width:28%">Field</th><th>Details</th></tr>
+    <tr><td>Document</td><td>Nelabs — India-First Payment Platform: Implementation Plan</td></tr>
+    <tr><td>Business</td><td>Merchant-side payment orchestration, reconciliation and cost intelligence for Indian businesses</td></tr>
+    <tr><td>Prepared by</td><td>Nelabs Payments Platform Team (Product &amp; Engineering)</td></tr>
+    <tr><td>Plan reference</td><td>NLBS/PAY/ORCH-IMP-PLAN-01</td></tr>
+    <tr><td>Version</td><td>1.0</td></tr>
+    <tr><td>Status</td><td>For Approval</td></tr>
+    <tr><td>Date</td><td>December 2026</td></tr>
+    <tr><td>Confidentiality</td><td>Confidential</td></tr>
+  </table>
+
+  <h2 class="sec">Approvals</h2>
+  <table>
+    <tr><th style="width:34%">Role</th><th style="width:26%">Who</th><th>Decision</th></tr>
+    <tr><td>Founder / Sponsor</td><td>Nelabs</td><td>Approves scope, budget and go-live</td></tr>
+    <tr><td>Head of Engineering</td><td>Nelabs</td><td>Approves the technical approach</td></tr>
+    <tr><td>Head of Compliance</td><td>Nelabs</td><td>Confirms regulatory position and permissions</td></tr>
+  </table>
+
+  <h2 class="sec">How to Read This Plan</h2>
+  <p>This plan explains what we are building and how we will build it, phase by phase. It is written to be read quickly, and it assumes no payments background.</p>
+  <ul>
+    <li>The solution is described first (Part B), so we agree on what is being built before reading the steps.</li>
+    <li>A one-page roadmap (Part C) shows the whole delivery in a single view.</li>
+    <li>The delivery is split into <strong>nine phases</strong>. Each phase contains a few clear stages.</li>
+    <li>Every phase ends with a <strong>Milestone</strong> — a short list of things that must be true before we move on.</li>
+    <li>Milestones are the control points. Nothing moves forward until a milestone is met and agreed.</li>
+  </ul>
+
+  <h2 class="sec">What This Plan Contains</h2>
+  <table>
+    <tr><th style="width:30%">Part</th><th>What it gives you</th></tr>
+    <tr><td>PART A — About This Plan</td><td>Document control, approvals, how to read it, and the short summary.</td></tr>
+    <tr><td>PART B — The Solution</td><td>What is being built, the payment flow, the building blocks and a worked example.</td></tr>
+    <tr><td>PART C — Roadmap</td><td>Phases, the delivery timeline, and how milestones gate progress.</td></tr>
+    <tr><td>PART D — Milestones</td><td>The nine gates on one page and what each unlocks for the business.</td></tr>
+    <tr><td>PART E — Reference</td><td>Glossary, roles, operating cadence, data and security, risks, what we need from you.</td></tr>
+    <tr><td>PART F — Common Questions</td><td>Straight answers to the questions people ask before approving.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">Executive Summary</h2>
+  <p>Indian businesses take payments through several providers at once — one for UPI, another for cards, a third because a marketplace insists on it. Nobody can answer four simple questions with confidence: which provider actually works best for this method and amount, what a payment really cost after fees and tax, what settled against what we expected, and what is still unresolved.</p>
+  <p>Nelabs will build a payment platform that answers those questions from the merchant's own data. One integration, one dashboard, one honest status for every payment. It routes only to providers that have given written permission, and it never guesses about money: if a payment's outcome is unknown, it says so and verifies before anything else happens.</p>
+  <p>The platform does not hold, pool or settle merchant funds. Money moves directly from the authorised provider to the merchant. We build the technology and the truth around it, not a bank.</p>
+  <p>Delivery runs across <strong>nine phases over about nine months</strong>, followed by a one-month support window. Each phase closes with a milestone that you approve, so progress is visible at every step rather than reported at the end.</p>
+  <div class="note"><b>Note</b><br>This is an implementation plan. Commercial terms — price, payment schedule and commercial responsibilities — are kept in a separate document.</div>
+
+  <h2 class="sec">What Success Looks Like</h2>
+  <p>Four outcomes decide whether this worked. They are agreed as numbers in Phase 1 and measured against a frozen baseline, not against optimism.</p>
+  <table>
+    <tr><th style="width:30%">Outcome</th><th>What it means</th><th style="width:26%">How it is measured</th></tr>
+    <tr><td>Payments work, reliably</td><td>A customer pays by UPI and the merchant knows the outcome without asking anyone.</td><td>Success rate per provider, measured daily</td></tr>
+    <tr><td>Nobody is charged twice</td><td>Retries, timeouts and failover never produce a duplicate.</td><td>Duplicate count across 200 injected failure scenarios — target zero</td></tr>
+    <tr><td>Cost is known</td><td>The merchant sees what each payment actually cost, not what a rate card suggests.</td><td>Attributed cost versus provider statement, per batch</td></tr>
+    <tr><td>Money reconciles</td><td>What settled matches what was expected, and exceptions are explainable.</td><td>First-pass match rate on a real month — target 90 % or better</td></tr>
+  </table>
+</section>
+
+<!-- ============================ PART B ============================ -->
+<section class="page">
+  <div class="part-label">Part B</div>
+  <h1 class="part">The Solution — What We Are Building</h1>
+  <div class="rule"></div>
+  <p class="part-sub">A shared picture of the product, so the phases make sense.</p>
+
+  <h2 class="sec">The Problem</h2>
+  <p>A merchant with two or three payment providers is running three integrations, three settlement reports and three sets of fees, and reconciling them by hand in a spreadsheet. When a payment is stuck, nobody can say whether it succeeded at the bank or not — so the merchant either waits, or asks the customer to pay again, which is how duplicate charges happen.</p>
+  <p>There is a second problem the market created for us. In January 2025 the two largest providers told merchants they would stop supporting third-party routing from 30 April 2025. So the obvious product — route freely between gateways — is not automatically permitted, whatever the APIs allow. Any plan that ignores this is a plan that gets stopped at launch.</p>
+
+  <h2 class="sec">The Product</h2>
+  <p>The Nelabs platform sits between the merchant and their providers. It gives the merchant one API and one dashboard, keeps a single honest status for every payment, and produces cost and settlement intelligence from the merchant's own reports. It routes between providers only where written permission exists, and it records why every payment went where it did.</p>
+
+  <h2 class="sec">How a Payment Moves — 7 Steps</h2>
+  <p>Every payment follows the same path. Each step is a defined part of the system, and each one can be inspected later.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:22%">Step</th><th>What happens</th></tr>
+    <tr><td>1</td><td>Request</td><td>The merchant's system calls one API with an amount, a method and an idempotency key. A repeated request returns the original payment instead of creating a second one.</td></tr>
+    <tr><td>2</td><td>Eligibility</td><td>The platform checks which providers may be used: does the provider support the method, is it enabled for this merchant, is there <em>written permission on file</em>, is the amount within limits, is the provider healthy.</td></tr>
+    <tr><td>3</td><td>Decision</td><td>One provider is chosen and the decision is written down — the candidates, the exclusions and their reasons, the score and the winner.</td></tr>
+    <tr><td>4</td><td>Payment</td><td>The payment engine calls the provider. The customer pays by UPI intent on a phone or QR on a desktop, always with provider-issued data.</td></tr>
+    <tr><td>5</td><td>Status</td><td>The provider reports back by signed webhook. The platform verifies it, deduplicates it, and moves the payment through a fixed set of states — never inventing one.</td></tr>
+    <tr><td>6</td><td>Uncertainty</td><td>If the outcome is unknown, the payment is marked <em>pending verification</em> and checked on a schedule. Nothing is retried until the state is known.</td></tr>
+    <tr><td>7</td><td>Money truth</td><td>When the provider's settlement report arrives, the payment is matched, its fee and tax are attributed, and any mismatch becomes a named exception with an owner.</td></tr>
+  </table>
+
+  <h2 class="sec">The Building Blocks</h2>
+  <table>
+    <tr><th style="width:26%">Block</th><th>Job</th></tr>
+    <tr><td>Payment engine</td><td>Connects to providers, runs the payment and refund lifecycle, and delivers provider webhooks. We reuse a mature open-source engine rather than rebuild 300+ integrations.</td></tr>
+    <tr><td>Permission register</td><td>Holds the written permission for each provider — scope, evidence, dates, revocation. A provider without it cannot be selected by any code path.</td></tr>
+    <tr><td>Decision ledger</td><td>Records why each payment went where it did, so the answer exists months later, for a merchant or an auditor.</td></tr>
+    <tr><td>UPI operations</td><td>Pending payments, scheduled verification, UTR review and the error vocabulary that customers actually understand.</td></tr>
+    <tr><td>Reconciliation</td><td>Ingests settlement reports, matches them to payments, and names every mismatch instead of hiding it in a total.</td></tr>
+    <tr><td>Cost engine</td><td>Turns settlement lines into real per-transaction cost — fee, tax and net — and never presents an estimate as a fact.</td></tr>
+    <tr><td>Merchant dashboard</td><td>Payments, refunds, settlements, cost, providers, keys, webhooks and team, in one place.</td></tr>
+    <tr><td>Checkout</td><td>A hosted page for merchants without their own front end, with an honest screen for every outcome including "we don't know yet".</td></tr>
+    <tr><td>Internal console</td><td>Onboarding, permissions, provider health, decision replay, exceptions and audit — with no impersonation and no database access needed.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">A Worked Example — One Payment's Journey</h2>
+  <p>To make the flow concrete, here is how a single ₹4,500 UPI payment travels through the system.</p>
+  <ol>
+    <li>A merchant's checkout calls <strong>POST /v1/payments</strong> with an idempotency key and UPI as the method.</li>
+    <li>The platform checks eligibility. Provider A is enabled and permitted; Provider B is permitted but does not support UPI on this merchant's plan, so it is excluded with that reason recorded.</li>
+    <li>Provider A is selected, and the decision is written: two candidates, one exclusion, one winner, one reason code.</li>
+    <li>The customer scans the QR. The bank takes eleven seconds, then the app says "processing".</li>
+    <li>No webhook arrives. At fifteen seconds the platform marks the payment <strong>pending verification</strong> — not failed — and schedules a check.</li>
+    <li>At forty seconds a signed webhook arrives. The platform verifies the signature, applies it once, and the payment becomes <strong>succeeded</strong>.</li>
+    <li>The merchant's system receives <strong>payment.succeeded</strong> with the amount, the provider reference and the decision summary.</li>
+    <li>Four days later the settlement report arrives. The line is matched, the fee and tax are attributed, and the effective cost appears in the merchant's cost view.</li>
+  </ol>
+
+  <h2 class="sec">How the Platform Stays Safe</h2>
+  <p>The design is deliberately restrained, because the failure modes in payments are expensive and public.</p>
+  <ul>
+    <li><strong>No fund custody.</strong> Money moves from the provider to the merchant. The platform has no code that could hold, pool or settle funds — not a disabled feature, an absent one.</li>
+    <li><strong>Permission is enforced, not documented.</strong> Routing to a provider without written permission is technically impossible, and the exclusion is logged.</li>
+    <li><strong>Unknown is a state.</strong> An unclear outcome is shown as unclear, verified on a schedule, and never retried blind.</li>
+    <li><strong>Every decision is recorded.</strong> If a merchant asks why a payment went to a provider, the answer is a query, not an investigation.</li>
+    <li><strong>No card data.</strong> Checkout uses provider-hosted payment pages; the platform never stores a card number or CVV.</li>
+  </ul>
+
+  <h2 class="sec">What You Will See and Control</h2>
+  <p>The dashboard is the day-to-day source of truth. No technical help is needed to answer a merchant question or to stop something going wrong.</p>
+  <ul>
+    <li><strong>See:</strong> today's volume, success rate against the seven-day average, payments waiting on verification, settlements due, open exceptions, cost this month.</li>
+    <li><strong>Control:</strong> provider accounts and credentials, routing preferences, API keys, webhook endpoints, team roles.</li>
+    <li><strong>Investigate:</strong> any payment's timeline, its provider references, and the reason it took the route it did.</li>
+    <li><strong>Extract:</strong> payments, settlements and cost, as CSV that matches the screen exactly.</li>
+  </ul>
+
+  <h2 class="sec">How Routing Decides</h2>
+  <p>Routing is transparent: the reason is always attached to the payment. Four things are considered, in this order, and any failure excludes the provider for that payment.</p>
+  <table>
+    <tr><th style="width:26%">Check</th><th>What it decides</th></tr>
+    <tr><td>Permission</td><td>Is there written permission for this provider, for this scope, today? If not, stop — this check cannot be overridden.</td></tr>
+    <tr><td>Capability</td><td>Does the provider support this method, this amount and this merchant's configuration?</td></tr>
+    <tr><td>Health</td><td>Is the provider currently succeeding at an acceptable rate for this method?</td></tr>
+    <tr><td>Preference</td><td>Among what remains, the merchant's stated preference and a deterministic tie-break decide.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">In Scope and Out of Scope</h2>
+  <table>
+    <tr><th style="width:50%">In scope</th><th>Out of scope</th></tr>
+    <tr><td>Unified payment and refund API</td><td>Holding, pooling or settling merchant funds</td></tr>
+    <tr><td>Provider integration with written-permission enforcement</td><td>Direct bank transfer, IMPS or NEFT products</td></tr>
+    <tr><td>UPI intent, QR and pending-state handling</td><td>Issuing UPI QR codes ourselves</td></tr>
+    <tr><td>Hosted checkout for merchants without a front end</td><td>Card storage, vaulting or tokenisation</td></tr>
+    <tr><td>Merchant dashboard and internal console</td><td>Payouts, split settlements, merchant balances</td></tr>
+    <tr><td>Settlement reconciliation and cost attribution</td><td>Partial refunds and disputes (deferred, not forgotten)</td></tr>
+    <tr><td>Audit, monitoring and operational tooling</td><td>Mobile apps and multi-currency (later phases)</td></tr>
+  </table>
+
+  <h2 class="sec">What Good Looks Like</h2>
+  <p>Targets are agreed in Phase 1 and measured against a baseline frozen before anything changes. We do not promise improvement percentages in advance; we promise to measure honestly.</p>
+  <table>
+    <tr><th style="width:30%">Metric</th><th>What it tells us</th><th style="width:22%">Target</th></tr>
+    <tr><td>Payment success rate</td><td>Whether customers can actually pay</td><td>Baseline + agreed delta</td></tr>
+    <tr><td>Time to resolution</td><td>How long a pending payment stays unresolved</td><td>Median under 30 minutes</td></tr>
+    <tr><td>Duplicate charges</td><td>The failure that loses trust permanently</td><td>Zero, measured across 200 scenarios</td></tr>
+    <tr><td>Cost attribution accuracy</td><td>Whether the money numbers are real</td><td>Within ₹1 per settlement batch</td></tr>
+    <tr><td>Reconciliation match rate</td><td>Whether settled money can be explained</td><td>90 % of value on first pass</td></tr>
+    <tr><td>Permission coverage</td><td>Whether every rupee of live traffic is permitted</td><td>100 % of live providers</td></tr>
+  </table>
+
+  <h2 class="sec">Assumptions</h2>
+  <ul>
+    <li>At least one provider grants written permission for the intended flows. If none does, the product ships as reconciliation and cost intelligence, and the timeline is shorter, not longer.</li>
+    <li>Settlement reports are available at the merchant's plan tier — as a file, at minimum.</li>
+    <li>Three pilot merchants can be signed by month six of the build.</li>
+    <li>A legal opinion on the operating model is obtained before any merchant-facing launch.</li>
+    <li>The team has sandbox access to the chosen providers within two weeks of asking.</li>
+  </ul>
+</section>
+<!-- ============================ PART C ============================ -->
+<section class="page">
+  <div class="part-label">Part C</div>
+  <h1 class="part">Roadmap at a Glance</h1>
+  <div class="rule"></div>
+  <p class="part-sub">The whole delivery on one view. Each phase closes with a milestone.</p>
+
+  <h2 class="sec">Phase Roadmap</h2>
+  <p>The delivery runs across nine phases. Phases 1–4 settle the thinking and build the platform's own spine; Phases 5–7 connect the outside world — providers, UPI, the merchant's screens; Phases 8–9 prove it and put it live. An estimated duration is shown for each.</p>
+  <table>
+    <tr><th style="width:5%">#</th><th style="width:24%">Phase</th><th>Aim</th><th style="width:14%">Duration</th><th style="width:6%">Gate</th></tr>
+    <tr><td>1</td><td>Discovery &amp; Foundation</td><td>Agree what we build, for whom, and what we will never build</td><td>Weeks 1–2</td><td>M1</td></tr>
+    <tr><td>2</td><td>Solution Design &amp; Architecture</td><td>Design the build — and freeze the contracts — before coding</td><td>Weeks 2–5</td><td>M2</td></tr>
+    <tr><td>3</td><td>Compliance, Permission &amp; Access</td><td>Establish in writing what may launch and where it may route</td><td>Weeks 1–9 (parallel)</td><td>M3</td></tr>
+    <tr><td>4</td><td>Platform Foundation &amp; Payment Core</td><td>Build our own engine of record, proven against a mock provider</td><td>Weeks 5–9</td><td>M4</td></tr>
+    <tr><td>5</td><td>Engine &amp; Provider Integration</td><td>Make one real payment work, with permission enforced</td><td>Weeks 9–13</td><td>M5</td></tr>
+    <tr><td>6</td><td>UPI &amp; Customer Checkout</td><td>Handle UPI properly, including the outcomes nobody likes</td><td>Weeks 13–16</td><td>M6</td></tr>
+    <tr><td>7</td><td>Merchant &amp; Operations Experience</td><td>Dashboards, reconciliation and cost truth</td><td>Weeks 16–21</td><td>M7</td></tr>
+    <tr><td>8</td><td>Testing, Security &amp; Pilot</td><td>Prove it is safe, then prove it works on real merchants</td><td>Weeks 21–31</td><td>M8</td></tr>
+    <tr><td>9</td><td>Launch, Handover &amp; Support</td><td>Go live gradually, hand over cleanly, support the first month</td><td>Weeks 31–39</td><td>M9</td></tr>
+  </table>
+
+  <h2 class="sec">How the Phases Fit Together</h2>
+  <p>The phases build in order, but two run alongside to keep the total at about thirty-nine weeks rather than fifty.</p>
+  <ul>
+    <li><strong>Discovery (1) and Design (2)</strong> finish first — they decide everything built later.</li>
+    <li><strong>Compliance (3)</strong> starts in week one because approvals are calendar-bound, not effort-bound. It gates the provider work in Phase 5 and the launch in Phase 9, but it does not block the build.</li>
+    <li><strong>Build (4–7)</strong> runs in sequence, each phase making the previous one real.</li>
+    <li><strong>Testing (8)</strong> overlaps the last build weeks, and the pilot sits inside it, after hardening.</li>
+    <li><strong>Launch (9)</strong> follows an approved pilot; support runs for the month after go-live.</li>
+  </ul>
+
+  <h2 class="sec">Delivery Timeline</h2>
+  <p>A simple week-by-week view of when things happen.</p>
+  <table>
+    <tr><th style="width:18%">When</th><th>What happens</th></tr>
+    <tr><td>Weeks 1–2</td><td>Discovery: scope, exclusions, success measures, access requests. Legal brief and provider requests issued the same week.</td></tr>
+    <tr><td>Weeks 2–5</td><td>Design: requirements, payment lifecycle, API contracts, data ownership, threat model. Contracts frozen at the end.</td></tr>
+    <tr><td>Weeks 5–9</td><td>Foundation: environments, pipeline, identity, tenancy, payment API, idempotency, mock provider, audit.</td></tr>
+    <tr><td>Weeks 9–13</td><td>Integration: payment engine, first provider, status mapping, permission gate, routing, decision ledger, refunds.</td></tr>
+    <tr><td>Weeks 13–16</td><td>UPI and checkout: intent, QR, pending verification, UTR review, the seven checkout states.</td></tr>
+    <tr><td>Weeks 16–21</td><td>Experience: merchant dashboard, internal console, reconciliation, cost attribution.</td></tr>
+    <tr><td>Weeks 21–31</td><td>Hardening and pilot: failure drills, security review, four-week baseline, thirty-day measurement.</td></tr>
+    <tr><td>Weeks 31–39</td><td>Launch: production, monitoring, recovery, live credentials, gradual onboarding, handover.</td></tr>
+    <tr><td>Month after launch</td><td>Support and tuning, then handover to ongoing maintenance.</td></tr>
+  </table>
+
+  <h2 class="sec">How Milestones Work</h2>
+  <ol>
+    <li>Every phase ends with a milestone — a short, checkable list of what must be true before work moves on.</li>
+    <li>The engagement lead presents each milestone at the phase review, with the evidence behind it.</li>
+    <li>You approve a milestone before the next phase starts.</li>
+    <li>If a milestone is not met, we fix the gap in that phase. Nothing is carried forward silently.</li>
+    <li>If a delay is unavoidable, we agree the new date honestly rather than reporting progress that has not happened.</li>
+  </ol>
+
+  <h2 class="sec">Delivery Notes</h2>
+  <ul>
+    <li>Compliance (Phase 3) runs in parallel, so provider approvals do not extend the calendar unless they fail.</li>
+    <li>Each phase review is a short call: you see the milestone, the evidence, and you approve or hold.</li>
+    <li>Two items sit outside our control and are reported weekly: written provider permission and the legal opinion. If either is refused, the plan has a documented, cheaper fallback.</li>
+    <li>Estimated durations start from approval and from receipt of the access listed in Part E.</li>
+  </ul>
+  <div class="note"><b>Note</b><br>These are estimates, not guarantees. They assume the team described in Part E and sandbox access inside two weeks of asking. The risk-adjusted view is in Part E.</div>
+</section>
+
+<!-- ============================ PHASE 1 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 1</span> &nbsp;Discovery &amp; Foundation</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 1–2 — Agreeing what we build before we build it</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Agree exactly what the platform is, who it serves, what it will never do, and how success is measured. Nothing is built in this phase. It is the thinking that makes the build correct — and the place where the most expensive mistakes are still cheap to fix.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>The founder and the engineering lead run two half-day workshops with the team.</td><td>Weeks 1–2, beginning as soon as this plan is approved.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>The exclusions list matters as much as the scope list. A payments product that drifts into holding funds changes its regulatory position entirely.</li>
+    <li>Success measures must be numbers agreed before any build, or they become opinions afterwards.</li>
+    <li>Provider and legal requests must go out in week one — they have the longest lead time in the whole plan.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Project charter — scope, exclusions, decision rights, success measures</li>
+    <li>Target segment and merchant profile</li>
+    <li>Initial risk register with owners and signals</li>
+    <li>Access tracker — every account, credential and permission needed later</li>
+  </ul>
+
+  <h3 class="stage">Stage 1.1 — Agree the Scope and the Exclusions</h3>
+  <p class="stage-intro">We list every capability anyone wants, then decide, in writing, which ones this product will never have.</p>
+  <p>In this stage we settle the boundary that everything later is measured against.</p>
+  <ul>
+    <li>Inventory every requested capability, without filtering, in one session.</li>
+    <li>Classify each as v1, pilot-only, post-launch or never.</li>
+    <li>Write the exclusions explicitly: no fund custody, no payouts, no IMPS/NEFT product, no card storage.</li>
+    <li>Confirm the fund-neutral model: money moves provider to merchant, and the platform never touches it.</li>
+    <li>Get the exclusions signed — they are what protects the company later.</li>
+  </ul>
+
+  <h3 class="stage">Stage 1.2 — Define the Merchant and the Money Flow</h3>
+  <p class="stage-intro">We agree who the first merchants are and draw the money flow, so the design has a reference.</p>
+  <p>In this stage we replace "merchants" with a specific, testable profile.</p>
+  <ul>
+    <li>Define the first segment: API-first e-commerce and SMB merchants with more than one provider.</li>
+    <li>Draw the money flow from customer to provider to merchant, and confirm where the platform sits.</li>
+    <li>Agree which merchant problems come first: success rate, cost visibility, or reconciliation.</li>
+    <li>Confirm three pilot merchant candidates and the person who will approach them.</li>
+  </ul>
+
+  <h3 class="stage">Stage 1.3 — Agree Success Measures</h3>
+  <p class="stage-intro">Before anything is built, we agree how we will know it worked — in numbers, not adjectives.</p>
+  <p>In this stage we fix the measures that the pilot will be judged against.</p>
+  <ul>
+    <li>Choose the measures: success rate, time to resolution, duplicate charges, cost accuracy, match rate.</li>
+    <li>Agree what "good" means for each, and what the baseline will be captured against.</li>
+    <li>Fix the measurement window: four-week baseline, thirty-day measurement.</li>
+    <li>Confirm that no improvement percentage is promised before the baseline exists.</li>
+  </ul>
+
+  <h3 class="stage">Stage 1.4 — Start the External Work</h3>
+  <p class="stage-intro">Two things take longer than engineering, so they begin today rather than when we need them.</p>
+  <p>In this stage we lodge the requests that gate later phases.</p>
+  <ul>
+    <li>Issue the legal brief: operating model, fund flow, PG versus PA classification, data residency.</li>
+    <li>Send the provider brief to two providers, asking for sandbox access and a written position on orchestration.</li>
+    <li>Record contact, reference number and expected response date for each.</li>
+    <li>Book the follow-ups at day 7 and day 14 — not "when we remember".</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>The charter is written and signed, including the exclusions list.</li>
+    <li>Every requested capability is classified, with no unclassified rows.</li>
+    <li>Success measures have numbers and a measurement window.</li>
+    <li>Legal and provider requests are lodged, with references.</li>
+    <li>The milestone below is agreed before Phase 2 starts.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M1 — Discovery Complete:</strong> the scope, the exclusions and the success measures are signed; the target merchant is defined; the legal and provider requests are lodged with references. We know exactly what we are building, and what we refuse to build.</div>
+</section>
+
+<!-- ============================ PHASE 2 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 2</span> &nbsp;Solution Design &amp; Architecture</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 2–5 — Designing the build, and freezing the contracts before code</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Turn the agreed scope into precise designs: the payment lifecycle, the API, the data ownership boundaries and the security model. This is the last phase where a change costs hours instead of weeks.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>The engineering lead with both backend engineers; a frontend review of the screen inventory.</td><td>Weeks 2–5, starting as soon as the charter is signed.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>The payment state model is the product. If "unknown" is not a first-class state, the system will lie about money.</li>
+    <li>Design the API as if a merchant will integrate without our help — because they will.</li>
+    <li>Decide data ownership per entity now; two sources of truth for a payment is the defect that never closes.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Product requirements with numbered, testable criteria</li>
+    <li>Payment lifecycle specification — seven states, legal transitions only</li>
+    <li>API specification, versioned, with error taxonomy</li>
+    <li>Data ownership model and entity diagrams</li>
+    <li>Threat model and security decisions</li>
+    <li>Architecture decision records for the choices that are expensive to reverse</li>
+  </ul>
+
+  <h3 class="stage">Stage 2.1 — Requirements and the Payment Lifecycle</h3>
+  <p class="stage-intro">We write down what the system must do, then define exactly what each payment state means.</p>
+  <p>In this stage the lifecycle becomes a table of allowed transitions rather than an opinion.</p>
+  <ul>
+    <li>Write functional and non-functional requirements, each with an acceptance test.</li>
+    <li>Define the seven statuses, including <em>pending verification</em>, and what each one permits.</li>
+    <li>Declare every legal transition, and reject everything else in code.</li>
+    <li>Decide the rule that no unknown outcome is ever displayed as a failure.</li>
+    <li>Review the lifecycle with support, because they will explain it to merchants.</li>
+  </ul>
+
+  <h3 class="stage">Stage 2.2 — API and Event Contracts</h3>
+  <p class="stage-intro">The API is the product for most of our merchants, so it is designed before it is built.</p>
+  <p>In this stage we freeze the integration surface.</p>
+  <ul>
+    <li>Specify the endpoints: payments, refunds, settlements, costs and webhook registration.</li>
+    <li>Define idempotency: the key, the conflict rule, and what a replay returns.</li>
+    <li>Define the event vocabulary and delivery semantics for merchant webhooks.</li>
+    <li>Publish the spec internally and generate client types from it.</li>
+  </ul>
+
+  <h3 class="stage">Stage 2.3 — Data Ownership and Tenancy</h3>
+  <p class="stage-intro">Every fact has exactly one owner, and every table knows which merchant it belongs to.</p>
+  <p>In this stage we prevent the two defects that never close: split state and crossed tenants.</p>
+  <ul>
+    <li>Assign ownership per entity: payment state, merchant identity, permissions, settlements, cost, audit.</li>
+    <li>Fix the tenancy rule: the merchant comes from the verified token, never from a request body.</li>
+    <li>Draw the entity relationships per domain.</li>
+    <li>Agree retention and PII minimisation rules before any data exists.</li>
+  </ul>
+
+  <h3 class="stage">Stage 2.4 — Security Model and Decisions</h3>
+  <p class="stage-intro">We decide how credentials, permissions and money-safety are enforced — and record why.</p>
+  <p>In this stage the architecture decisions are written so they cannot be reopened casually.</p>
+  <ul>
+    <li>Write the threat model: tenancy, credentials, webhook forgery, replay, insider access.</li>
+    <li>Decide credential custody and record it as a decision with a reopening condition.</li>
+    <li>Decide that provider permission is enforced in code, and that fund custody is excluded by construction.</li>
+    <li>Record each decision with the alternative that was rejected.</li>
+    <li>Freeze the contracts at the end of the phase; changes afterwards become formal changes.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>Every requirement has an ID, a priority and an acceptance test.</li>
+    <li>The lifecycle has no undefined transition.</li>
+    <li>The API specification covers every v1 endpoint and every error shape.</li>
+    <li>Every entity names its owner and its tenancy rule.</li>
+    <li>The milestone below is agreed before Phase 4 begins.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M2 — Design Complete:</strong> requirements, payment lifecycle, API specification, data ownership and security decisions are documented, reviewed and frozen. The build is predictable, and a later change is a decision rather than a surprise.</div>
+</section>
+
+<!-- ============================ PHASE 3 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 3</span> &nbsp;Compliance, Permission &amp; Access</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 1–9, in parallel — Establishing in writing what may launch, and where we may route</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Establish, in writing, whether the model may operate and whether providers permit it. This phase runs alongside the build because it is bound by other people's calendars, not by our effort. It is the one phase that can change the product's shape — and the only honest way to find that out is early.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>The founder leads provider conversations; the compliance lead and external counsel handle the legal position.</td><td>Weeks 1–9, alongside Phases 1, 2 and 4.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>An API existing is not permission to use it. Only written confirmation counts, and a phone call is not confirmation.</li>
+    <li>Silence is a result: it is recorded with a date, and it triggers the fallback.</li>
+    <li>The legal opinion must describe the operating model we will actually run — not a model we might run later.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Regulatory and compliance assessment</li>
+    <li>Provider permission matrix, with the written evidence attached</li>
+    <li>Legal opinion and open questions, with owners</li>
+    <li>Permission scopes the software can enforce</li>
+    <li>A documented fallback if permission is refused</li>
+  </ul>
+
+  <h3 class="stage">Stage 3.1 — Legal Position on the Operating Model</h3>
+  <p class="stage-intro">We establish whether we are a technology provider or a regulated payment aggregator — before we operate as either.</p>
+  <p>In this stage counsel classifies the model against the actual flow of money.</p>
+  <ul>
+    <li>Brief counsel with the money-flow diagram and the deployment model.</li>
+    <li>Confirm the PG versus PA classification for our exact flows, including the hosted checkout.</li>
+    <li>Confirm data protection, retention and residency obligations.</li>
+    <li>Record the opinion, its assumptions and its open questions.</li>
+  </ul>
+
+  <h3 class="stage">Stage 3.2 — Provider Permission, in Writing</h3>
+  <p class="stage-intro">We ask each provider directly, in writing, for permission to orchestrate — and record what they say.</p>
+  <p>In this stage the commercial question is answered before the engineering depends on it.</p>
+  <ul>
+    <li>Send the provider brief describing the model, the fund flow and what we are asking for.</li>
+    <li>Ask specifically about orchestration, failover and UPI, not about API access in general.</li>
+    <li>Record every response, including non-responses, with dates.</li>
+    <li>Convert each permission into a scope the software can check: provider, method, flow.</li>
+    <li>Escalate silence at week six rather than accepting it as a no.</li>
+  </ul>
+
+  <h3 class="stage">Stage 3.3 — Production Access and Approval Path</h3>
+  <p class="stage-intro">Sandbox is not production, and each provider has its own path between them.</p>
+  <p>In this stage we map that path and its owners so launch is not blocked by paperwork.</p>
+  <ul>
+    <li>Document each provider's sandbox-to-production requirements.</li>
+    <li>Identify who signs what, and by when.</li>
+    <li>Confirm the commercial agreements the merchant must hold.</li>
+    <li>Record the evidence pack a reviewer will expect at launch.</li>
+  </ul>
+
+  <h3 class="stage">Stage 3.4 — The Fallback, Written Before It Is Needed</h3>
+  <p class="stage-intro">If permission is refused, the product does not stop — it changes shape, and we should know that shape in advance.</p>
+  <p>In this stage we price the alternative in weeks, not in hope.</p>
+  <ul>
+    <li>Define the single-provider model: payments and refunds, no routing claim.</li>
+    <li>Define the advisory model: reconciliation and cost intelligence as the product.</li>
+    <li>State the timeline and the commercial difference for each.</li>
+    <li>Agree which fallback is chosen at which trigger.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>Every provider has a written position or a dated non-response.</li>
+    <li>Each permission is expressed as a scope the code can enforce.</li>
+    <li>The legal opinion describes the model we will actually operate.</li>
+    <li>The fallback is documented with a timeline.</li>
+    <li>The milestone below is agreed before Phase 5 enables any provider.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M3 — Compliance &amp; Permission Settled:</strong> the legal opinion is on file, every provider has a written position, and each permission exists as an enforceable scope. Where permission is refused, the agreed fallback is selected and the plan is updated honestly.</div>
+</section>
+
+<!-- ============================ PHASE 4 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 4</span> &nbsp;Platform Foundation &amp; Payment Core</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 5–9 — Building our own engine of record, proven against a mock provider</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Build the platform's own spine — environments, identity, tenancy, the payment API, idempotency and audit — and prove it against a mock provider. Doing this before any real provider means our own defects are found by us, not blamed on a bank.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>Two backend engineers, with the frontend engineer on the internal test surface; DevOps on environments.</td><td>Weeks 5–9, following the frozen design.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>Idempotency is not a nice-to-have. It is the mechanism that makes retries safe: build it in the middleware, not per endpoint.</li>
+    <li>The mock provider must be hostile — delays, timeouts, duplicate webhooks, out-of-order events — or it proves nothing.</li>
+    <li>Tenant isolation is tested from day one; retrofitting it after screens exist is how data leaks happen.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Reproducible environments, pipeline and deployment runbook</li>
+    <li>Merchant identity, roles, API keys, audit</li>
+    <li>Payment API with idempotency and a seven-state machine</li>
+    <li>Webhook delivery with signing, retries and replay</li>
+    <li>A hostile mock provider and the suites that use it</li>
+  </ul>
+
+  <h3 class="stage">Stage 4.1 — Environments and Pipeline</h3>
+  <p class="stage-intro">A new machine reaches a running stack in one command, or the team loses a week per new joiner.</p>
+  <p>In this stage we make the environment boring and the pipeline strict.</p>
+  <ul>
+    <li>Create development, staging and production topology as code.</li>
+    <li>Automate engine bring-up: configuration seed, cache invalidation, health gate.</li>
+    <li>Build the pipeline: lint, typecheck, tests, migration check, image build.</li>
+    <li>Add the gate that fails the build if any payout, split or balance code appears.</li>
+    <li>Store all secrets in a managed store; scan for leaks on every commit.</li>
+  </ul>
+
+  <h3 class="stage">Stage 4.2 — Identity, Tenancy and Audit</h3>
+  <p class="stage-intro">Merchants, users, roles and an audit trail that cannot be edited — the floor everything else stands on.</p>
+  <p>In this stage a merchant becomes a real, isolated tenant.</p>
+  <ul>
+    <li>Implement merchant creation, team roles and one-time API key issuance.</li>
+    <li>Enforce tenant context in one repository layer, so a query cannot forget it.</li>
+    <li>Require MFA for dashboard users and separate, shorter sessions for internal staff.</li>
+    <li>Write an append-only audit record for every sensitive action.</li>
+    <li>Prove isolation with an adversarial cross-tenant suite.</li>
+  </ul>
+
+  <h3 class="stage">Stage 4.3 — The Payment API and Its State Machine</h3>
+  <p class="stage-intro">One API, one lifecycle, and a rule that an unclear outcome is never called a failure.</p>
+  <p>In this stage the contract from Phase 2 becomes running code.</p>
+  <ul>
+    <li>Implement create, read and verify against the frozen specification.</li>
+    <li>Enforce idempotency: replay returns the original, a conflicting request returns an error.</li>
+    <li>Implement the seven states and reject illegal transitions.</li>
+    <li>Route any timeout or ambiguity to <em>pending verification</em>, with zero automatic retries.</li>
+    <li>Emit merchant webhooks with signing, retries and a replay control.</li>
+  </ul>
+
+  <h3 class="stage">Stage 4.4 — Prove It Against a Hostile Mock Provider</h3>
+  <p class="stage-intro">Before a real bank is involved, we break our own system on purpose.</p>
+  <p>In this stage the mock provider becomes the harshest reviewer we have.</p>
+  <ul>
+    <li>Script six behaviours: success, decline, timeout, pending-then-success, pending-then-failure, duplicate webhook.</li>
+    <li>Run fifty identical requests concurrently and confirm one payment.</li>
+    <li>Run the duplicate-webhook and out-of-order suites.</li>
+    <li>Confirm no unknown outcome is ever reported as failed, anywhere in the API or UI.</li>
+    <li>Keep these suites as release gates for the rest of the project.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>One command brings the stack up from a clean checkout.</li>
+    <li>Cross-tenant access is impossible, proven by test.</li>
+    <li>Concurrent identical requests produce exactly one payment.</li>
+    <li>An unknown outcome resolves to pending verification, with zero retries.</li>
+    <li>The milestone below is agreed before Phase 5 connects a provider.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M4 — Platform Core Proven:</strong> the platform runs from a clean machine, isolates merchants, and completes the full payment lifecycle against a hostile mock provider — including duplicates, timeouts and unknown outcomes — with every hostile test passing.</div>
+</section>
+
+<!-- ============================ PHASE 5 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 5</span> &nbsp;Engine &amp; Provider Integration</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 9–13 — Making one real payment work, with permission enforced in code</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Connect the payment engine and the first real provider, and prove the platform survives contact with a system we do not control. This is the phase where the product stops being a specification, and where the permission rule becomes something the software enforces rather than something we intend.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>Two backend engineers with the engineering lead; compliance for the permission record.</td><td>Weeks 9–13, gated by the sandbox access from Phase 3.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>The engine's statuses are not our statuses. Map them in one place, and treat anything unrecognised as unknown rather than guessing.</li>
+    <li>Every provider's webhook is signed differently. One shared verifier is the wrong abstraction.</li>
+    <li>Failover is only safe after a confirmed failure. An unknown outcome must be verified, never re-attempted.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Payment engine connected, pinned and contract-tested</li>
+    <li>First provider configured with encrypted, rotatable credentials</li>
+    <li>Status and error mapping with no silent gaps</li>
+    <li>Permission register enforced in provider selection</li>
+    <li>Routing with a recorded decision for every payment</li>
+    <li>Refunds and provider onboarding runbook</li>
+  </ul>
+
+  <h3 class="stage">Stage 5.1 — Connect the Engine</h3>
+  <p class="stage-intro">We adopt a mature engine for connectors and lifecycle, and own everything above it.</p>
+  <p>In this stage the engine becomes an implementation detail behind our own interface.</p>
+  <ul>
+    <li>Pin the engine version in every environment, so upgrades are decisions rather than surprises.</li>
+    <li>Build one typed client with timeouts, retries and circuit breaking.</li>
+    <li>Map engine errors into our own vocabulary; no engine internal reaches a merchant.</li>
+    <li>Add contract tests that fail the build if the engine's responses change shape.</li>
+  </ul>
+
+  <h3 class="stage">Stage 5.2 — First Provider, End to End</h3>
+  <p class="stage-intro">One provider, configured properly, is worth more than five configured optimistically.</p>
+  <p>In this stage we learn what the provider actually does, not what its documentation says.</p>
+  <ul>
+    <li>Provision the provider account and connector with credentials encrypted and versioned.</li>
+    <li>Capture the capability matrix: methods, limits, refunds, settlement timing.</li>
+    <li>Run a sandbox payment and a refund, and record the full trace.</li>
+    <li>Map every observed status and error; document the ones that stay unknown.</li>
+    <li>Rehearse credential rotation with live traffic in test.</li>
+  </ul>
+
+  <h3 class="stage">Stage 5.3 — The Permission Gate</h3>
+  <p class="stage-intro">A provider without written permission cannot be selected by any path in the system.</p>
+  <p>In this stage compliance becomes a technical control rather than a policy claim.</p>
+  <ul>
+    <li>Implement the permission register: provider, scope, evidence, granted and expiry dates.</li>
+    <li>Check permission before any other selection rule, and fail closed on error.</li>
+    <li>Log the exclusion reason whenever a provider is filtered out.</li>
+    <li>Test revocation with traffic flowing: the next payment must not use that provider.</li>
+    <li>Alert thirty days before expiry, and block automatically at expiry.</li>
+  </ul>
+
+  <h3 class="stage">Stage 5.4 — Routing and the Decision Ledger</h3>
+  <p class="stage-intro">Every payment gets a reason, and it is written down where it can be replayed later.</p>
+  <p>In this stage routing becomes explainable rather than magical.</p>
+  <ul>
+    <li>Implement eligibility: method, merchant enablement, permission, amount limits, health.</li>
+    <li>Record candidates, exclusions, scores, the chosen provider and a reason code.</li>
+    <li>Make the choice deterministic, so the same inputs give the same answer.</li>
+    <li>Allow failover only on a confirmed failure, capped at one retry.</li>
+    <li>Show the explanation on the payment screen in plain language.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>A real sandbox payment and refund complete and reconcile to the engine's state.</li>
+    <li>Revoking permission stops the next payment immediately.</li>
+    <li>An unknown outcome triggers verification and produces zero retries.</li>
+    <li>Every payment has a replayable decision record.</li>
+    <li>The milestone below is agreed before Phase 6 adds UPI and checkout.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M5 — First Real Payment:</strong> a payment and a refund complete through a real provider; the permission gate blocks an unpermitted provider; failover works only on confirmed failure; and every payment carries a decision that can be replayed and explained.</div>
+</section>
+<!-- ============================ PHASE 6 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 6</span> &nbsp;UPI &amp; Customer Checkout</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 13–16 — Handling UPI properly, including the outcomes nobody likes to design</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Make UPI work the way it actually behaves: sometimes instant, sometimes pending at the bank, occasionally silent. And give the customer a page that tells the truth — including the screen that says "we are still confirming, please do not pay again".</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>The frontend engineer with one backend engineer; support consulted on the error language.</td><td>Weeks 13–16, after the first provider works.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>We never issue a UPI QR code. The payee's bank or PSP does, and we display it.</li>
+    <li>A UTR from a customer is evidence, not proof. Treating it as proof is how false successes happen.</li>
+    <li>The pending screen is not an error page. It is the product keeping its promise.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>UPI intent and QR payment flow through the provider</li>
+    <li>Pending-verification scheduler with backoff and escalation</li>
+    <li>UTR review queue, evidence-only</li>
+    <li>UPI error vocabulary in customer language</li>
+    <li>Hosted checkout with seven designed states</li>
+  </ul>
+
+  <h3 class="stage">Stage 6.1 — UPI Payment Flow</h3>
+  <p class="stage-intro">Intent on a phone, QR on a desktop, and provider-issued data in both cases.</p>
+  <p>In this stage UPI becomes a supported method end to end.</p>
+  <ul>
+    <li>Confirm per-provider UPI capability: intent, QR, status polling, refunds.</li>
+    <li>Generate the intent link and render the QR from provider data only.</li>
+    <li>Handle the case where no UPI app is installed, without dead-ending the customer.</li>
+    <li>Record which flow was used on the payment, for later analysis.</li>
+  </ul>
+
+  <h3 class="stage">Stage 6.2 — Pending, Verification and UTR</h3>
+  <p class="stage-intro">Most pending payments should resolve themselves; the rest need an owner and a clock.</p>
+  <p>In this stage uncertainty becomes a managed state rather than a support call.</p>
+  <ul>
+    <li>Open a verification task whenever a payment becomes pending.</li>
+    <li>Check on a schedule — 15 seconds, then minutes, then hours — with a hard cap.</li>
+    <li>Never create a new authorisation while verifying; only read the provider's state.</li>
+    <li>Accept a customer or merchant UTR as evidence, and require provider confirmation before success.</li>
+    <li>Escalate anything past the ageing threshold to a named owner.</li>
+  </ul>
+
+  <h3 class="stage">Stage 6.3 — The Checkout Experience</h3>
+  <p class="stage-intro">Seven states, each written before it is built, in language a customer understands.</p>
+  <p>In this stage the payment page becomes the product's public face.</p>
+  <ul>
+    <li>Design method selection, UPI handoff, waiting, verifying, success, failure and unknown.</li>
+    <li>Show success only after the server confirms it — never on returning from a bank app.</li>
+    <li>Offer retry only on a confirmed failure, and reuse the idempotency key so a retry cannot double-charge.</li>
+    <li>Meet a 200 KB initial-JavaScript budget and work on a mid-range Android phone over 3G.</li>
+    <li>Pass an accessibility review before sign-off.</li>
+  </ul>
+
+  <h3 class="stage">Stage 6.4 — Error Language and Operations</h3>
+  <p class="stage-intro">A failure the merchant cannot explain is a support ticket; a named failure is a conversation.</p>
+  <p>In this stage provider codes become human language on both sides.</p>
+  <ul>
+    <li>Map the common UPI failures: dropped, flagged, insufficient funds, invalid VPA, limit exceeded, bank unavailable.</li>
+    <li>Write customer-facing text and the safe next action for each.</li>
+    <li>Give operators a runbook per error class.</li>
+    <li>Send the daily unresolved report: count, value, ageing, top causes.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>A real UPI payment completes on both desktop and mobile paths.</li>
+    <li>A pending payment resolves without human action, or escalates on time.</li>
+    <li>A submitted UTR alone cannot mark a payment successful, proven by test.</li>
+    <li>The checkout never shows success or failure without server confirmation.</li>
+    <li>The milestone below is agreed before Phase 7 builds the dashboards.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M6 — UPI and Checkout Work:</strong> customers can pay by UPI on a hosted page; pending payments resolve or escalate on a schedule; UTR claims are handled as evidence; and every error has language the customer, merchant and operator can act on.</div>
+</section>
+
+<!-- ============================ PHASE 7 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 7</span> &nbsp;Merchant &amp; Operations Experience</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 16–21 — Dashboards, reconciliation and cost truth</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Give the merchant a workspace they can run themselves, give the internal team the controls to operate it, and turn payments into money truth — what settled, what it cost, and what does not match.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>Frontend engineer with both backend engineers; finance consulted on how cost is presented.</td><td>Weeks 16–21. The merchant dashboard may start two weeks early against fixtures.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>Every number on screen must drill to the transactions behind it, or it is decoration.</li>
+    <li>Cost comes from settlement data, not from published rate cards. A rate list is a marketing document.</li>
+    <li>Verified findings, measured savings and identified opportunities are three different claims and must never be added together.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Merchant dashboard: overview, payments, detail, refunds, providers, keys, webhooks, team, audit</li>
+    <li>Internal console: merchants, permissions, health, replay, exceptions, support actions</li>
+    <li>Settlement ingestion and matching with an explicit confidence rule</li>
+    <li>Cost attribution per transaction, with fee and tax separated</li>
+    <li>Exports that match the screen exactly</li>
+  </ul>
+
+  <h3 class="stage">Stage 7.1 — The Merchant's Daily Screens</h3>
+  <p class="stage-intro">The dashboard answers three questions: what happened, why, and what do I do now.</p>
+  <p>In this stage the merchant stops needing to ask us anything routine.</p>
+  <ul>
+    <li>Build the overview: volume, success rate against baseline, pending count, settlements due, open exceptions.</li>
+    <li>Build the payments list with filters, saved views and export.</li>
+    <li>Build the payment detail: attempt timeline, provider references, and the route explanation.</li>
+    <li>Add refunds, provider accounts with credential rotation, API keys and webhook management.</li>
+    <li>Give every screen an empty, loading, partial and error state — reviewed, not assumed.</li>
+  </ul>
+
+  <h3 class="stage">Stage 7.2 — The Internal Console</h3>
+  <p class="stage-intro">Operate the product without a database client, and without ever pretending to be a merchant.</p>
+  <p>In this stage internal work becomes auditable and safe.</p>
+  <ul>
+    <li>Build merchant administration: onboarding, suspension with a reason, reinstatement.</li>
+    <li>Build permission management with evidence upload, expiry warnings and instant revocation.</li>
+    <li>Build provider health, decision replay with an evidence pack, and the exception queue.</li>
+    <li>Add support actions — resend webhook, re-run verification — rate-limited and idempotent.</li>
+    <li>Enforce a stricter session policy for staff, with no impersonation path at all.</li>
+  </ul>
+
+  <h3 class="stage">Stage 7.3 — Reconciliation</h3>
+  <p class="stage-intro">Settlement reports arrive in whatever shape the provider prefers. We make them comparable.</p>
+  <p>In this stage settled money becomes explainable line by line.</p>
+  <ul>
+    <li>Ingest reports as files, with a parser per provider and its version recorded.</li>
+    <li>Normalise every line: payment reference, amount, fee, tax, UTR, type, date.</li>
+    <li>Match in tiers, and auto-match only above a stated confidence threshold.</li>
+    <li>Classify every mismatch: missing, amount, fee, duplicate, refund not settled, late.</li>
+    <li>Measure the first-pass match rate on a real month and publish the shortfall causes.</li>
+  </ul>
+
+  <h3 class="stage">Stage 7.4 — Cost Truth</h3>
+  <p class="stage-intro">The merchant should be able to see what a payment cost them, not what a price list says it should.</p>
+  <p>In this stage the product earns its fee.</p>
+  <ul>
+    <li>Attribute fee and tax per transaction, with rounding rules written down.</li>
+    <li>Recompute batch totals and compare with the provider's statement.</li>
+    <li>Show effective cost by provider, method and amount band, against the merchant's own baseline.</li>
+    <li>Present the value statement in three separate sections, with no grand total.</li>
+    <li>Have finance accept one month of attribution before it is shown to a merchant.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>A merchant can complete a routine task without contacting support.</li>
+    <li>Reconciliation matches at the agreed threshold on a real month.</li>
+    <li>Attributed cost is within tolerance of the provider's own totals.</li>
+    <li>No internal task requires database access, and no impersonation exists.</li>
+    <li>The milestone below is agreed before Phase 8 begins testing.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M7 — Experience and Money Truth:</strong> merchants can run their own payments, refunds, settlements and cost from the dashboard; the internal team can operate everything from the console; and the numbers reconcile to the provider's own reports within tolerance.</div>
+</section>
+
+<!-- ============================ PHASE 8 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 8</span> &nbsp;Testing, Security &amp; Pilot</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 21–31 — Proving it is safe, then proving it works on real merchants</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Break the system deliberately, then run it with real merchants against a baseline recorded before anything changes. Two jobs: prove that failure does not cost money, and find out whether merchants get value.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>All engineers, an external penetration tester, and the founder running the pilot commercially.</td><td>Weeks 21–31: three weeks of hardening, four weeks of baseline, four weeks of measurement.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>Feature freeze is real. A fix is allowed; a new idea is a change request with a cost.</li>
+    <li>The baseline must be frozen and signed before routing changes, or every later number is arguable.</li>
+    <li>Pilot merchants need to see their own numbers weekly, or they disengage before the experiment ends.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>End-to-end suites across both providers and all UPI paths</li>
+    <li>Failure injection results — 200 scenarios, duplicate count published</li>
+    <li>Penetration test and remediation</li>
+    <li>Frozen baseline per merchant</li>
+    <li>Thirty days of measured data and a pilot report</li>
+  </ul>
+
+  <h3 class="stage">Stage 8.1 — Testing and Duplicate Drills</h3>
+  <p class="stage-intro">The question is not whether it works when everything is fine, but what happens when the provider stops answering.</p>
+  <p>In this stage we try to make the system charge someone twice, and fail to.</p>
+  <ul>
+    <li>Run end-to-end journeys across providers, UPI paths and both dashboards.</li>
+    <li>Inject faults: provider down, slow, erroring, malformed, dropped webhook, out-of-order event.</li>
+    <li>Count charges across 200 scenarios; the target is zero, and the result is published.</li>
+    <li>Test failover only after confirmed failure, and confirm no duplicate authorisation on unknowns.</li>
+    <li>Confirm the status vocabulary is consistent across API, dashboard and checkout.</li>
+  </ul>
+
+  <h3 class="stage">Stage 8.2 — Security and Performance</h3>
+  <p class="stage-intro">Someone outside the team looks for what the team cannot see.</p>
+  <p>In this stage we close the findings that would stop a launch.</p>
+  <ul>
+    <li>Extend the isolation suite to every endpoint and fuzz identifiers across tenants.</li>
+    <li>Scan logs and exports for secrets and personal data.</li>
+    <li>Commission an external penetration test and fix the serious findings.</li>
+    <li>Load-test at pilot volume with headroom, and record the latency numbers.</li>
+    <li>Restore a backup into a clean environment and verify it.</li>
+  </ul>
+
+  <h3 class="stage">Stage 8.3 — Pilot: Baseline</h3>
+  <p class="stage-intro">Four weeks recording how each merchant operates today, before we change anything.</p>
+  <p>In this stage we create the only honest comparison we will ever have.</p>
+  <ul>
+    <li>Onboard three merchants: agreement, data terms, provider accounts, keys, webhooks.</li>
+    <li>Keep routing disabled and record the configuration.</li>
+    <li>Capture daily: success rate, latency, cost, failure reasons, duplicates, status incidents.</li>
+    <li>Freeze the baseline at the end of week four and sign it with each merchant.</li>
+  </ul>
+
+  <h3 class="stage">Stage 8.4 — Pilot: Measurement and Report</h3>
+  <p class="stage-intro">Thirty days with routing enabled, measured against the frozen baseline.</p>
+  <p>In this stage the evidence for a go/no-go decision is produced.</p>
+  <ul>
+    <li>Enable routing per merchant, with a switch to roll back individually.</li>
+    <li>Operate the queues daily: pending payments, UTR claims, settlement exceptions.</li>
+    <li>Hold weekly reviews; log every issue with an owner and a date.</li>
+    <li>Report confidence intervals, not averages, and keep verified savings separate from opportunity.</li>
+    <li>Produce the pilot report and the go/no-go memo with its conditions.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>Zero duplicate charges across every injected scenario.</li>
+    <li>No unknown outcome was reported as a failure, anywhere.</li>
+    <li>No critical security finding remains open.</li>
+    <li>All seven pilot metrics are captured for every pilot day.</li>
+    <li>The milestone below is agreed before Phase 9 launches anything.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M8 — Proven and Piloted:</strong> the system survives deliberate failure without charging anyone twice; security findings are closed; three merchants have run for thirty days against a signed baseline; and the pilot report states plainly what improved and what did not.</div>
+</section>
+
+<!-- ============================ PHASE 9 ============================ -->
+<section class="page">
+  <h3 class="phase"><span class="num">PHASE 9</span> &nbsp;Launch, Handover &amp; Support</h3>
+  <div class="rule"></div>
+  <p class="phase-kicker">Weeks 31–39, then one month of support — Going live gradually, and handing over cleanly</p>
+
+  <h2 class="sec">Objective</h2>
+  <p>Move from a working pilot to a service that can be sold: production infrastructure, alerts that actually fire, recovery that has been executed, and merchants onboarded one at a time with a review between each.</p>
+
+  <h2 class="sec">Team, Timing &amp; What to Watch</h2>
+  <table>
+    <tr><th style="width:50%">Who is involved</th><th>When it happens</th></tr>
+    <tr><td>The engineering lead and DevOps, with the founder running commercial onboarding and the team taking over operations.</td><td>Weeks 31–39, then a one-month support window before handover.</td></tr>
+  </table>
+  <p>Watch out for these in this phase:</p>
+  <ul>
+    <li>Launch pressure is when controls get bypassed. The permission gate has no override, by design.</li>
+    <li>The first merchant's first week is the most dangerous; staff it deliberately.</li>
+    <li>Handover means the team can run it without us — prove that, do not assume it.</li>
+  </ul>
+
+  <h2 class="sec">What This Phase Produces</h2>
+  <ul>
+    <li>Production environment, provisioned as code</li>
+    <li>Monitoring, alerting and a tested recovery procedure</li>
+    <li>Live provider credentials and current permission records</li>
+    <li>Three merchants live, onboarded one per week</li>
+    <li>Runbooks, training and a clean handover</li>
+  </ul>
+
+  <h3 class="stage">Stage 9.1 — Production Readiness</h3>
+  <p class="stage-intro">Production is built the same way as staging, minus the shortcuts.</p>
+  <p>In this stage the environment becomes boring in the best sense.</p>
+  <ul>
+    <li>Provision in an India region, with separate databases and secrets.</li>
+    <li>Confirm configuration parity with staging, and justify every difference.</li>
+    <li>Rehearse the production migration and a rollback before any traffic arrives.</li>
+    <li>Automate smoke checks into the deploy; a failed check fails the deploy.</li>
+  </ul>
+
+  <h3 class="stage">Stage 9.2 — Monitoring, Recovery and Controls</h3>
+  <p class="stage-intro">If a bad night is not noticed, it becomes a bad week.</p>
+  <p>In this stage the controls are exercised, not documented.</p>
+  <ul>
+    <li>Configure alerts: success-rate drop, pending age, settlement gap, provider health.</li>
+    <li>Inject a failure per alert and confirm it reaches the on-call person.</li>
+    <li>Restore a backup in production and record the time taken.</li>
+    <li>Tabletop the three likeliest incidents and fix what the exercise exposes.</li>
+  </ul>
+
+  <h3 class="stage">Stage 9.3 — Go-Live and Gradual Onboarding</h3>
+  <p class="stage-intro">One merchant at a time, each gated by a review, is faster than a launch that damages trust.</p>
+  <p>In this stage real money starts moving, carefully.</p>
+  <ul>
+    <li>Enable live credentials in a change window, with rollback ready.</li>
+    <li>Update permission records to match the live state.</li>
+    <li>Staff the first 48 hours with named roles for incident, communication and engineering.</li>
+    <li>Onboard one merchant per week, each after a review of the previous one.</li>
+    <li>Execute and time a production rollback at a quiet moment.</li>
+  </ul>
+
+  <h3 class="stage">Stage 9.4 — Support, Tuning and Handover</h3>
+  <p class="stage-intro">The first month is the biggest learning window; after it, the team owns the product.</p>
+  <p>In this stage we tune from real data and close the engagement cleanly.</p>
+  <ul>
+    <li>Support the launch: daily checks, issue log, quick fixes.</li>
+    <li>Tune routing preferences and error handling from real traffic.</li>
+    <li>Train the team on operations, reconciliation and incident response.</li>
+    <li>Hand over runbooks, credentials procedure and the maintenance arrangement.</li>
+    <li>Close with a written launch report and the next-horizon plan.</li>
+  </ul>
+
+  <h2 class="sec">Sign-off Checks for This Phase</h2>
+  <ul>
+    <li>Production deploy and rollback have both been executed and timed.</li>
+    <li>Every alert has fired in a simulation and reached a person.</li>
+    <li>Three merchants are live, each for at least a week, with no serious incident.</li>
+    <li>Permission records and the legal opinion match the live model.</li>
+    <li>The milestone below closes the engagement.</li>
+  </ul>
+
+  <div class="milestone"><span class="label">Milestone | Exit Gate</span>
+  <strong>M9 — Live and Handed Over:</strong> three merchants are running in production, monitoring and recovery have been proven rather than described, every live provider holds written permission, and the team operates the platform without the build team in the room.</div>
+</section>
+
+<!-- ============================ PART D ============================ -->
+<section class="page">
+  <div class="part-label">Part D</div>
+  <h1 class="part">Milestones at a Glance</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Your control points — a single checklist of every phase gate.</p>
+
+  <h2 class="sec">All Milestones on One Page</h2>
+  <p>These are the nine checks we stop at. Each must be met and approved before the next phase starts.</p>
+  <table>
+    <tr><th style="width:8%">Gate</th><th>Passes when</th><th style="width:22%">Approved by</th></tr>
+    <tr><td><strong>M1</strong></td><td>Scope, exclusions and success measures are signed; legal and provider requests are lodged.</td><td>Sponsor</td></tr>
+    <tr><td><strong>M2</strong></td><td>Requirements, lifecycle, API, data ownership and security decisions are frozen.</td><td>Head of Engineering</td></tr>
+    <tr><td><strong>M3</strong></td><td>Legal opinion on file; every provider has a written position; permissions exist as enforceable scopes.</td><td>Compliance</td></tr>
+    <tr><td><strong>M4</strong></td><td>Platform runs from a clean machine; isolation proven; mock-provider lifecycle passes, including duplicates.</td><td>Head of Engineering</td></tr>
+    <tr><td><strong>M5</strong></td><td>A real payment and refund complete; the permission gate blocks an unpermitted provider.</td><td>Head of Engineering</td></tr>
+    <tr><td><strong>M6</strong></td><td>UPI works end to end; pending payments resolve or escalate; UTR cannot fake success.</td><td>Product</td></tr>
+    <tr><td><strong>M7</strong></td><td>Merchants self-serve; operations run without SQL; reconciliation and cost tie to provider reports.</td><td>Sponsor and Finance</td></tr>
+    <tr><td><strong>M8</strong></td><td>Zero duplicates across 200 scenarios; no open critical findings; pilot measured against baseline.</td><td>Sponsor and Compliance</td></tr>
+    <tr><td><strong>M9</strong></td><td>Three merchants live; monitoring and recovery proven; handover complete.</td><td>Sponsor</td></tr>
+  </table>
+
+  <h2 class="sec">What Each Milestone Unlocks</h2>
+  <p>A milestone is not an internal formality. Each one makes something real possible for the business.</p>
+  <table>
+    <tr><th style="width:8%">Gate</th><th>What crossing it unlocks</th></tr>
+    <tr><td>M1</td><td>You know what is being built and what is refused — before more is spent. The exclusions protect the company's regulatory position.</td></tr>
+    <tr><td>M2</td><td>The design is fixed, so the build is predictable and later changes are priced rather than absorbed.</td></tr>
+    <tr><td>M3</td><td>You know whether routing is permitted, in writing, and the product's shape is decided by evidence rather than hope.</td></tr>
+    <tr><td>M4</td><td>The core works and cannot double-charge under stress — the single most important technical guarantee.</td></tr>
+    <tr><td>M5</td><td>The product takes real money through a real provider, with compliance enforced by the software.</td></tr>
+    <tr><td>M6</td><td>Customers in the target market can actually pay, and uncertainty is handled honestly.</td></tr>
+    <tr><td>M7</td><td>Merchants can run themselves, and the company can prove what a payment costs.</td></tr>
+    <tr><td>M8</td><td>You have evidence, not a demonstration: measured results on real merchants, and a safe system.</td></tr>
+    <tr><td>M9</td><td>A live, operable business with paying merchants and a team that can run it.</td></tr>
+  </table>
+</section>
+
+<!-- ============================ PART E ============================ -->
+<section class="page">
+  <div class="part-label">Part E</div>
+  <h1 class="part">Reference — Glossary, Roles &amp; Next Steps</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Plain-language reference, so every term is clear.</p>
+
+  <h2 class="sec">Glossary</h2>
+  <table>
+    <tr><th style="width:24%">Term</th><th>Meaning</th></tr>
+    <tr><td>Orchestration</td><td>Choosing which payment provider processes a given payment, and managing the result.</td></tr>
+    <tr><td>Payment aggregator (PA)</td><td>An entity that aggregates payments <em>and settles funds</em> to merchants. A regulated activity.</td></tr>
+    <tr><td>Payment gateway (PG)</td><td>Technology that connects a merchant to a provider without handling funds.</td></tr>
+    <tr><td>Fund neutral</td><td>The platform never holds, pools or settles merchant money. Funds move provider to merchant.</td></tr>
+    <tr><td>UPI intent</td><td>A link that opens a UPI app with the payment pre-filled.</td></tr>
+    <tr><td>UPI QR</td><td>A code the customer scans. Issued by the payee's bank or PSP, never by us.</td></tr>
+    <tr><td>UTR</td><td>Unique Transaction Reference — the bank's identifier for a transfer. Evidence, not proof.</td></tr>
+    <tr><td>Pending verification</td><td>The honest state when a payment's outcome is not yet known. Never shown as a failure.</td></tr>
+    <tr><td>Idempotency key</td><td>A value that makes a repeated request return the original result instead of creating a second payment.</td></tr>
+    <tr><td>Webhook</td><td>A signed message a provider sends when something changes.</td></tr>
+    <tr><td>Settlement report</td><td>The provider's record of what it paid the merchant, with fees and references.</td></tr>
+    <tr><td>Reconciliation</td><td>Matching what we expected to what actually settled, and naming every difference.</td></tr>
+    <tr><td>MDR</td><td>Merchant Discount Rate — the fee charged on a card or UPI transaction.</td></tr>
+    <tr><td>Milestone / exit gate</td><td>A short checklist that must be true before the next phase starts.</td></tr>
+    <tr><td>Sandbox / staging</td><td>A safe copy of the system for testing, never touching real money.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">Roles and Responsibilities</h2>
+  <table>
+    <tr><th style="width:26%">Role</th><th>Responsible for</th><th style="width:18%">Approves</th></tr>
+    <tr><td>Founder / Sponsor</td><td>Scope, budget, provider relationships, pilot merchants, go/no-go.</td><td>M1, M7–M9</td></tr>
+    <tr><td>Head of Engineering</td><td>Architecture, quality, technical risk, phase reviews.</td><td>M2, M4, M5</td></tr>
+    <tr><td>Head of Compliance</td><td>Legal position, permission evidence, launch approval.</td><td>M3, M8</td></tr>
+    <tr><td>Backend engineers (2)</td><td>Payment core, integrations, reconciliation, security controls.</td><td>—</td></tr>
+    <tr><td>Frontend engineer</td><td>Merchant dashboard, checkout, internal console.</td><td>M6</td></tr>
+    <tr><td>DevOps (part-time)</td><td>Environments, pipeline, monitoring, recovery.</td><td>—</td></tr>
+    <tr><td>External counsel</td><td>PG/PA opinion, data protection review.</td><td>Contributes to M3</td></tr>
+  </table>
+
+  <h2 class="sec">Operating Cadence</h2>
+  <table>
+    <tr><th style="width:26%">Activity</th><th style="width:24%">Frequency</th><th>Purpose</th></tr>
+    <tr><td>Phase review</td><td>End of each phase</td><td>Present the milestone and its evidence; approve or hold.</td></tr>
+    <tr><td>Weekly status</td><td>Weekly</td><td>What was finished, what is blocked, and by whom.</td></tr>
+    <tr><td>Pending-payment review</td><td>Daily during pilot</td><td>Clear the queue, escalate anything ageing.</td></tr>
+    <tr><td>Reconciliation close</td><td>Per settlement cycle</td><td>Match the period, explain every exception.</td></tr>
+    <tr><td>Risk review</td><td>Monthly</td><td>Re-score risks, act on any signal that has fired.</td></tr>
+  </table>
+
+  <h2 class="sec">Data and Security Highlights</h2>
+  <p>Merchant and customer data is handled conservatively, and the rules are built into the system rather than written in a policy.</p>
+  <ul>
+    <li>Merchant data is used only for payment processing and the agreed reporting.</li>
+    <li>Access is role-based; the merchant sees their own data only, enforced at the database layer.</li>
+    <li>Provider credentials are encrypted, rotated, and never visible in a screen or a log.</li>
+    <li>No card numbers or CVVs are stored; checkout uses provider-hosted pages.</li>
+    <li>Data resides in India, with a documented list of sub-processors.</li>
+    <li>Every sensitive action — permission change, refund, credential rotation — is written to an audit trail that cannot be edited.</li>
+  </ul>
+
+  <h2 class="sec">Risks We Manage — in Plain Words</h2>
+  <table>
+    <tr><th style="width:36%">Risk</th><th>What we do about it</th></tr>
+    <tr><td>A provider refuses to permit orchestration.</td><td>We ask in writing in week one. If refused, the product ships as reconciliation and cost intelligence, and the plan gets shorter, not longer.</td></tr>
+    <tr><td>The legal position is more regulated than expected.</td><td>Fund neutrality is designed in from the start, so the model can narrow to advisory without rebuilding the product.</td></tr>
+    <tr><td>A payment is charged twice.</td><td>Idempotency at the API edge, an explicit unknown state, and 200 injected failure scenarios with a published duplicate count of zero.</td></tr>
+    <tr><td>A payment is stuck and nobody knows its state.</td><td>Pending verification with scheduled checks, a queue with ageing and an owner, and a customer screen that says so honestly.</td></tr>
+    <tr><td>Settlement reports are unavailable or change shape.</td><td>File-first ingestion, versioned parsers and a mapping screen, so a format change is a configuration task.</td></tr>
+    <tr><td>Merchants do not adopt the dashboard.</td><td>The pilot measures use weekly; if merchants ignore it, that is a finding we act on before launch.</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">What We Need From You</h2>
+  <table>
+    <tr><th style="width:44%">Item</th><th style="width:18%">Provided by</th><th>Needed by</th></tr>
+    <tr><td>Scope decisions and exclusions signed</td><td>Sponsor</td><td>Start of Phase 1</td></tr>
+    <tr><td>Introduction to two providers for permission discussions</td><td>Sponsor</td><td>Week 1</td></tr>
+    <tr><td>Legal engagement approved and briefed</td><td>Sponsor</td><td>Week 1</td></tr>
+    <tr><td>Provider sandbox accounts</td><td>Sponsor</td><td>Phase 5</td></tr>
+    <tr><td>Settlement report samples (three months)</td><td>Sponsor / merchant</td><td>Phase 7</td></tr>
+    <tr><td>Three pilot merchants, signed</td><td>Sponsor</td><td>Phase 8</td></tr>
+    <tr><td>Approval at each milestone</td><td>Sponsor</td><td>Every gate</td></tr>
+  </table>
+
+  <h2 class="sec">Timeline and Team, Honestly</h2>
+  <p>The base case is <strong>about thirty-nine weeks to a live product</strong>, then a one-month support window. That assumes five people at the peak — a lead, two backend engineers, one frontend engineer and part-time DevOps — with the founder on providers and pilot merchants.</p>
+  <p>Two scenarios change it, and both are known now rather than discovered later:</p>
+  <ul>
+    <li><strong>Provider connector gaps:</strong> if a chosen provider needs custom work for UPI, add three to four weeks.</li>
+    <li><strong>Permission refused:</strong> the product becomes reconciliation and cost intelligence; roughly thirty weeks to first revenue, with routing removed rather than delayed.</li>
+  </ul>
+
+  <h2 class="sec">Next Steps</h2>
+  <ol>
+    <li>You review this plan and confirm it reflects the agreed scope.</li>
+    <li>You approve the plan and the six architecture decisions listed in the accompanying decision record.</li>
+    <li>The legal brief and the provider requests are issued the same week.</li>
+    <li>Phase 1 (Discovery &amp; Foundation) begins, and the first milestone comes back to you within two weeks.</li>
+    <li>Delivery then follows the nine gates through to go-live and the support window.</li>
+  </ol>
+  <div class="note"><b>On approval</b><br>The build runs to the roadmap in Part C and closes with the one-month support window and handover to ongoing maintenance. Nothing in this plan begins before the plan and the decision record are signed.</div>
+</section>
+
+<!-- ============================ PART F ============================ -->
+<section class="page">
+  <div class="part-label">Part F</div>
+  <h1 class="part">Common Questions</h1>
+  <div class="rule"></div>
+  <p class="part-sub">Straight answers to the things people ask before approving.</p>
+
+  <h2 class="sec">Why build on an existing engine instead of our own connectors?</h2>
+  <p>Because connectors are the commodity half of this product. The engine we reuse already carries more than three hundred provider integrations and a payment lifecycle that has been hardened in production. Rebuilding that would take four to six months and produce something worse. Our effort belongs in what nobody else has: written-permission enforcement, decision explainability, UPI operations and cost truth from settlement data.</p>
+
+  <h2 class="sec">What happens if a provider says no to orchestration?</h2>
+  <p>Then we do not route, and we say so. The product still stands on reconciliation, cost visibility and payment operations — which is what most merchants actually lack. The plan has a documented fallback with its own timeline, so a refusal changes the product's shape, not the project's viability.</p>
+
+  <h2 class="sec">Can a customer ever be charged twice?</h2>
+  <p>That is the failure we design against hardest. Every request carries an idempotency key; a repeated request returns the original payment. An unknown outcome is never retried — it is verified. And before launch we run two hundred deliberately hostile scenarios and publish the duplicate count, which must be zero.</p>
+
+  <h2 class="sec">What happens when a payment is stuck?</h2>
+  <p>It becomes <em>pending verification</em>, which is a real state with a queue, a schedule and an owner. The system checks the provider on a widening interval, the customer sees an honest screen asking them not to pay again, and anything past the ageing threshold is escalated. Nothing is guessed, and nothing is declared failed without evidence.</p>
+
+  <h2 class="sec">Do we hold merchant money?</h2>
+  <p>No. Money moves from the authorised provider to the merchant. The platform contains no code that could hold, pool or settle funds — it is not a disabled feature, it is absent, and the build fails if anyone adds it. That is what keeps the regulatory position simple.</p>
+
+  <h2 class="sec">Where does the cost data come from?</h2>
+  <p>From the provider's settlement reports, not from published rate cards. We ingest the report, match each line to a payment, and attribute the actual fee and tax. If a number cannot be traced to a settlement line, we label it as derived rather than presenting it as fact.</p>
+
+  <h2 class="sec">What do we get at the end of each phase?</h2>
+  <p>A milestone with evidence behind it, presented at a short review. You approve or hold. Nothing carries forward silently: if a milestone is not met, we fix the gap in that phase and re-present it.</p>
+
+  <h2 class="sec">How long until something is usable?</h2>
+  <p>A real payment through a real provider lands at milestone M5, around week thirteen. A merchant can run their own payments by week twenty-one. Full production with three live merchants is week thirty-nine, followed by a month of support.</p>
+
+  <h2 class="sec">What if the timeline slips?</h2>
+  <p>We tell you at the phase review where it slipped and why, with the evidence. Scope is cut from the following phase rather than borrowed from testing or hardening — those are the two things we will not compress.</p>
+</section>
+
+</body>
+</html>

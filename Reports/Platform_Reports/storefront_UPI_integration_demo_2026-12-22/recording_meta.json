@@ -1,0 +1,8 @@
+{
+  "webmPath": "/Users/vishvaspatel/Desktop/Payment_Orchestration_Platform_2026-12/Reports/storefront_UPI_integration_demo_2026-12-22/raw-recording/page@068ca20e1bee1fc31f20c9c67abb25ae.webm",
+  "errors": [
+    "console: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "console: Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "recordedAt": "2026-12-22T11:08:56.036Z"
+}

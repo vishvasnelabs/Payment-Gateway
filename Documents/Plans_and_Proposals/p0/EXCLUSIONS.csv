@@ -1,0 +1,14 @@
+excluded,why,enforced_by,reopens_if
+Payouts and third-party settlement,Fund custody makes us an aggregator,No code path; CI grep,Never
+IMPS / NEFT / RTGS initiated by us,Direct bank connectivity outside the model,Absent by construction,Never
+"Wallet, stored balance",Custody by another name,Absent by construction,Never
+"Split payments, marketplace",Requires holding and apportioning funds,Absent by construction,Never
+Direct UPI to NPCI or a bank,Reach UPI only through an approved provider,ADR-002,Never
+Issuing our own UPI QR,Only payee PSP may issue,Provider-issued QR only,Never
+Account or VPA rotation,Excluded in plan and ADR-002,Absent by construction,Never
+Consumer-app status scraping,"Unpermitted, breaks silently",Adversarial test,Never
+Partial refunds in v1,State machine not designed for it,Refund cap = captured,Post-pilot
+Saved cards and vault,Out of scope in v1,Provider-hosted pages,Post-pilot
+Subscriptions and mandates,Separate mandate lifecycle,Absent,Post-pilot
+Impersonation,No audit-safe version,No route,Never
+Direct DB access for support,"A missing service, not a shortcut",No prod credentials,Never

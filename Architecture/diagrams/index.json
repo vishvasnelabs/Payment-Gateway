@@ -1,0 +1,194 @@
+{
+ "D01": {
+  "title": "D01 \u00b7 System context",
+  "section": "4",
+  "caption": "Every actor, what they touch, and where the Nelabs trust boundary sits.",
+  "height": 520
+ },
+ "D02": {
+  "title": "D02 \u00b7 End-to-end system architecture",
+  "section": "5",
+  "caption": "The one page an engineer keeps open: who calls whom, and where state lands.",
+  "height": 460
+ },
+ "D03": {
+  "title": "D03 \u00b7 Layered architecture",
+  "section": "5.1",
+  "caption": "Seven layers; only the domain layer holds business rules.",
+  "height": 520
+ },
+ "D04": {
+  "title": "D04 \u00b7 Platform component architecture",
+  "section": "6",
+  "caption": "Twelve modules, four stores. Names are the code module names used in the plan.",
+  "height": 520
+ },
+ "D05": {
+  "title": "D05 \u00b7 Hyperswitch integration",
+  "section": "20",
+  "caption": "Two systems, one credential copy each, one authoritative lifecycle.",
+  "height": 480
+ },
+ "D06": {
+  "title": "D06 \u00b7 Provider integration",
+  "section": "21",
+  "caption": "Connectors are configuration plus validation, not custom code.",
+  "height": 400
+ },
+ "D07": {
+  "title": "D07 \u00b7 Payment lifecycle",
+  "section": "22",
+  "caption": "Unknown is a state, not an error path. Nothing leaves it without provider evidence.",
+  "height": 450
+ },
+ "D08": {
+  "title": "D08 \u00b7 Normal UPI payment",
+  "section": "7.1",
+  "caption": "The happy path, including the two persistence points and the two webhook hops.",
+  "height": 460
+ },
+ "D09": {
+  "title": "D09 \u00b7 Timeout and unknown outcome",
+  "section": "7.2",
+  "caption": "Six scheduled reads; zero new authorisations; the customer is told the truth at every step.",
+  "height": 434
+ },
+ "D10": {
+  "title": "D10 \u00b7 Duplicate payment request",
+  "section": "7.3",
+  "caption": "The second request never reaches the engine. The third is refused outright.",
+  "height": 486
+ },
+ "D11": {
+  "title": "D11 \u00b7 Provider permission revoked",
+  "section": "7.4",
+  "caption": "Revocation is effective on the next payment, not the next deployment.",
+  "height": 356
+ },
+ "D12": {
+  "title": "D12 \u00b7 Customer does not return",
+  "section": "7.5",
+  "caption": "The payment completes without the browser; the page catches up from server state.",
+  "height": 356
+ },
+ "D13": {
+  "title": "D13 \u00b7 Ambiguous refund",
+  "section": "7.6",
+  "caption": "Same rule as payments: verify before retry, and never report an unknown as failed.",
+  "height": 434
+ },
+ "D14": {
+  "title": "D14 \u00b7 Routing decision",
+  "section": "18",
+  "caption": "Permission is the first gate and cannot be overridden by preference or health.",
+  "height": 400
+ },
+ "D15": {
+  "title": "D15 \u00b7 UPI intent and QR",
+  "section": "19",
+  "caption": "Two customer paths, one rule: the payee PSP issues the QR.",
+  "height": 300
+ },
+ "D16": {
+  "title": "D16 \u00b7 UTR verification and escalation",
+  "section": "19.3",
+  "caption": "Evidence is not proof, and the diagram says so in the only place it matters.",
+  "height": 360
+ },
+ "D17": {
+  "title": "D17 \u00b7 Data model (Nelabs-owned entities)",
+  "section": "25",
+  "caption": "Sixteen platform tables; payment state lives in the engine and is referenced, not duplicated.",
+  "height": 510
+ },
+ "D18": {
+  "title": "D18 \u00b7 Tenant isolation",
+  "section": "27",
+  "caption": "Tenant comes from the token, is required by the repository, and is proven by an adversarial suite.",
+  "height": 430
+ },
+ "D19": {
+  "title": "D19 \u00b7 Credential vault and provisioning",
+  "section": "37",
+  "caption": "The dual-copy design, drawn once and referenced everywhere else.",
+  "height": 420
+ },
+ "D20": {
+  "title": "D20 \u00b7 Rotation and revocation",
+  "section": "37.4",
+  "caption": "Dual-key rotation with a defined failure path at every step.",
+  "height": 360
+ },
+ "D21": {
+  "title": "D21 \u00b7 Event-driven architecture",
+  "section": "29",
+  "caption": "Transactional outbox in, at-least-once out, idempotent consumers everywhere.",
+  "height": 340
+ },
+ "D22": {
+  "title": "D22 \u00b7 Provider webhook processing",
+  "section": "30",
+  "caption": "Verification stays in the engine; normalisation and audit stay with us.",
+  "height": 382
+ },
+ "D23": {
+  "title": "D23 \u00b7 Merchant webhook delivery",
+  "section": "31",
+  "caption": "Signed, retried, replayable \u2014 and visible to the merchant in their own delivery log.",
+  "height": 356
+ },
+ "D24": {
+  "title": "D24 \u00b7 Settlement matching",
+  "section": "33",
+  "caption": "Match first, cost second. An unmatched line never becomes a cost figure.",
+  "height": 360
+ },
+ "D25": {
+  "title": "D25 \u00b7 Cost intelligence",
+  "section": "34",
+  "caption": "Cost comes from settlement data, never from published rate cards.",
+  "height": 320
+ },
+ "D26": {
+  "title": "D26 \u00b7 Frontend architecture",
+  "section": "23",
+  "caption": "Three surfaces, one contract, zero secrets client-side.",
+  "height": 380
+ },
+ "D27": {
+  "title": "D27 \u00b7 API communication",
+  "section": "28",
+  "caption": "One edge, one contract, one authenticated hop into the engine.",
+  "height": 260
+ },
+ "D28": {
+  "title": "D28 \u00b7 Trust boundaries",
+  "section": "40",
+  "caption": "Three zones; every crossing is authenticated and logged.",
+  "height": 400
+ },
+ "D29": {
+  "title": "D29 \u00b7 Deployment",
+  "section": "48",
+  "caption": "Two hosts, one image per role, no orchestration framework at this size.",
+  "height": 360
+ },
+ "D30": {
+  "title": "D30 \u00b7 Observability",
+  "section": "41",
+  "caption": "One trace id from merchant request to settlement match.",
+  "height": 330
+ },
+ "D31": {
+  "title": "D31 \u00b7 Backup and recovery",
+  "section": "44",
+  "caption": "A restore nobody has run is a hope, not a control.",
+  "height": 350
+ },
+ "D32": {
+  "title": "D32 \u00b7 Production architecture",
+  "section": "52",
+  "caption": "Everything in one frame: request path, data, external systems and the secrets boundary.",
+  "height": 350
+ }
+}

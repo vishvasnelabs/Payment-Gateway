@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Rejects a direct push to main. Every change arrives through a pull request,
+# because a gate nobody can bypass is the only gate worth running.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+set -uo pipefail
+protected="refs/heads/main"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$protected" ]; then
+    if [ "$remote_sha" = "0000000000000000000000000000000000000000" ]; then
+      exit 0                     # first push of a new branch, allowed
+    fi
+    echo "push to main is blocked by .githooks/pre-push" >&2
+    echo "open a pull request instead: git push origin HEAD:refs/heads/feature/…" >&2
+    exit 1
+  fi
+done
+exit 0

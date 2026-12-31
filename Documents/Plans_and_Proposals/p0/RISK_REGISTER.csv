@@ -1,0 +1,9 @@
+id,risk,signal,owner,response,phase
+R1,No written provider permission,No written intent from either provider by W10,Sponsor,Run as advisory and reconciliation on one provider; ~30 weeks to first revenue,"P3, M3"
+R2,Legal opinion treats us as a payment aggregator,Opinion narrows the model,Compliance,Restrict to reconciliation and cost; defer merchant-facing launch,"P3, M3"
+R3,UPI connector gaps,More than three statuses unmappable in P6,Lead,Custom adapter behind engine_client; +3–4 weeks,"P6, M6"
+R4,Settlement access limited by merchant plan tier,No report sample by W14,Founder,File-first ingest with manual upload; cost marked derived until settled,"P10, M10"
+R5,Fewer than three pilot merchants,Fewer than three signed by W24,Sponsor,Two-merchant pilot with wider intervals; activate the reserve,"P12, M12"
+R6,A duplicate charge in production,Any duplicate observed in staging,Head of Engineering,"Stop, fix, post-mortem; M11 reopens. No exception to this rule","P11, M11"
+R7,Single frontend engineer on P8,P8 slips past W22,Head of Engineering,"Second engineer for two weeks, or extend P8 by one week — decided by M2","P8, M8"
+R8,Engine bring-up is not reproducible on a clean machine,Fresh checkout fails to reach a healthy engine,DevOps,P4 automation is the fix; until then a pinned seed and cache-reset script is carried as a prerequisite,"P1, P4"

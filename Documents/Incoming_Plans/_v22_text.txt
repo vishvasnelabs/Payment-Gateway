@@ -1,0 +1,1909 @@
+
+
+=== PAGE 1 ===
+NELABS
+Payments Platform
+Orchestration, reconciliation and payment intelligence
+INDIA-FIRST PAYMENT PLATFORM
+Implementation Plan v2.0
+Version 2.2 · supersedes v2.1 (structure unchanged)
+Rebuilt after inspecting both repositories: thirteen phases, 114 tasks, eight decisions, and a timeline with three scenarios instead of one number.
+PREPARED FOR
+PREPARED BY
+Nelabs — Board and Leadership
+Ahmedabad, India
+Nelabs — Payments Platform Team
+Product & Engineering
+Ahmedabad, India
+PLAN REFERENCE
+NLBS/PAY/ORCH-IMP-PLAN-02  ·  supersedes v1.0
+Confidential  |  Prepared by Nelabs  |  December 2026
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 1 of 29
+
+
+=== PAGE 2 ===
+PA RT  A
+Executive Summary
+What v2.0 changes, what it commits to, and what needs your signature.
+13
+phases, each with a gate
+114
+engineering tasks
+40 wks
+expected elapsed
+8
+decisions to approve
+0
+duplicate charges allowed
+v1.0 was a good client document with a weak engineering spine. It began at "Discovery & Foundation", which merged product definition with technical
+discovery, and it asserted repository facts without showing the audit behind them. v2.0 separates those two phases, adds a two-week repository assessment
+with evidence, fixes the integration architecture, and replaces the single 39-week number with three scenarios and a separate track for approvals we do not
+control.
+The product, unchanged
+A merchant-side payment platform for Indian businesses: one API and one dashboard across providers, UPI handled honestly, and cost and settlement
+intelligence derived from the merchant's own data. It never holds, pools or settles funds. It routes only to providers that have given written permission. An
+unclear payment is shown as unclear and verified before anything else happens.
+The architecture, decided
+Three options were scored on nine criteria. Option B — hybrid wins: Hyperswitch runs unmodified as the payment engine (332 connectors, 38 crates, Apache
+2.0, actively maintained); our platform owns merchant identity, permissions, decisions, UPI operations, reconciliation, cost and every screen. UPI Gateway is
+not deployed — four of its behaviours are re-implemented because they are right, and its single-tenant Laravel application and unofficial Paytm verifier are
+rejected.
+The timeline, honestly
+Scenario
+Weeks
+Assumption
+Optimistic
+34
+Connectors behave, permission written by W8, no staffing change
+Expected
+40
+One connector needs light extension; permission by W12; merchants by W26
+Conservative
+50
+Custom UPI adapter, one engineer lost for a month, extended pilot
+Provider permission (4–8 weeks), the legal opinion (6–10 weeks) and production credentials (2–4 weeks) start in week one, so they overlap the build rather than
+extend it — unless they fail, in which case a priced fallback applies.
+What needs your signature
+Eight decisions, listed in Part E. The three that change the shape of the company: build on Hyperswitch rather than beside it (D1), do not deploy UPI Gateway
+(D2), and run the pilot in our cloud with encrypted credentials rather than merchant-side (D3). Each carries a rejected alternative and a reopening condition.
+RECOMMENDED FIRST MILESTONE
+M1, end of week three. Not a working payment — a defensible answer to "what are we building on": six-verdict capability matrix, the chosen integration option,
+and the gap list costed in weeks. If that milestone is wrong, every week after it is spent on the wrong foundation.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 2 of 29
+
+
+=== PAGE 3 ===
+PA RT  B
+What Changed From v1.0
+Ten corrections, each traceable to a defect in the previous document.
+v1.0 weakness
+v2.0 correction
+No separate Phase 0
+P0 is initiation only — charter, scope, exclusions, governance. No technical work is permitted before it closes.
+Phase 1 assessment incomplete
+P1 is a two-week audit producing eight artefacts, each with the observation behind it.
+Hyperswitch integration thin
+P6 adds contract testing, status mapping, connector validation, credential lifecycle and a rehearsed upgrade
+procedure.
+UPI Gateway integration thin
+P7 separates what is ported (four behaviours), what is rebuilt (scheduler, UTR queue) and what is rejected (the
+scraper, QR issuance).
+No integration architecture
+Three options scored on nine criteria; service boundaries, ID mapping and ownership fixed in ADR-001 to ADR-
+003.
+No service contracts or data ownership
+Typed contracts, identifier strategy (ADR-008), database boundaries, credential ownership and failure recovery
+documented.
+Security and operations light
+mTLS service identity (ADR-007), credential rotation, tenancy enforcement, tracing, backup/DR and incident
+management as designed artifacts.
+Timeline asserted
+Optimistic, expected and conservative scenarios, with external approval waits separated from engineering.
+No ADRs
+Eight decisions with rejected alternatives and reopening conditions.
+Tasks at stage level
+114 tasks with ID, module, priority, dependencies, role, effort, output and acceptance criterion.
+What v1.0 got right, and was kept
+The payment lifecycle with an explicit unknown state; idempotency at the API edge; duplicate-payment drills; the permission register; mock-provider testing
+before real providers; reconciliation and cost attribution from settlement data; the merchant / customer / admin separation; milestone gates; and the pilot
+discipline of baseline-first, measure-second. None of that changed — it was simply given an engineering spine.
+Conflicts resolved, not hidden
+Conflict
+Resolution
+v1.0 merged discovery with repository assessment
+Separated into P0 and P1; the merge is named as a defect
+39 weeks asserted as a plan
+Recomputed from phase durations: 34 / 40 / 50
+Earlier plans made routing the product
+Routing retained but gated; reconciliation is a first-class phase (P10)
+Merchant-side deployment called a differentiator
+Deferred to post-pilot with a reopening condition (ADR-003)
+UPI Gateway called a foundation in one plan
+Reversed with reasons in ADR-002 and the assessment
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 3 of 29
+
+
+=== PAGE 4 ===
+PA RT  C
+Architecture
+Three deployable parts, one direction of travel, one owner per fact.
+Components
+Component
+Owns
+May never
+Platform API + workers
+Merchant identity, permissions, decisions, settlements, cost, audit, UPI operations
+Hold funds, initiate payouts, call a provider to
+create a payment
+Hyperswitch (unmodified, pinned)
+Payment and refund lifecycle, connector calls, provider webhook verification
+Know about our permission model
+Providers
+Processing and settlement to the merchant
+Be called by a browser or a merchant client
+Frontends
+Merchant console, checkout, internal admin
+Hold an engine or provider credential
+Ownership of every fact
+Concern
+Owner
+Failure if ambiguous
+Payment lifecycle
+Engine
+Two sources of truth drift; status becomes a guess
+Public payment id
+Platform
+Merchants depend on a vendor we may replace
+Merchant identity
+Platform
+The engine's tenant model becomes our product model
+Provider credentials
+Platform
+Secrets duplicated in two systems
+Permission to route
+Platform
+A policy becomes a hope
+Provider webhooks
+Engine
+Signature verification duplicated and divergent
+Merchant webhooks
+Platform
+Delivery semantics become the engine's problem
+Settlement and cost
+Platform
+Financial truth depends on a processor's report format
+Audit
+Platform
+Compliance evidence scattered
+One payment, end to end
+merchant → POST /v1/payments (idempotency key)
+        → permission check (fail-closed) → eligibility → routing decision (recorded)
+        → engine → provider → customer pays (UPI intent / QR)
+        → provider webhook → engine verifies → platform dedupes, maps, applies
+        → merchant webhook (signed, retried, replayable)
+        → settlement file → matched line → fee + tax attributed → cost view
+If no confirmation arrives within the threshold, the payment becomes pending verification and is checked on a widening schedule. No retry is issued while the
+outcome is unknown, and no screen ever calls it a failure.
+Identifiers
+Identifier
+Authority
+Visibility
+pay_…
+Platform
+Every API, screen and webhook
+Engine payment id
+Engine
+Internal only; stored, never exposed
+Provider reference / RRN / UTR
+Provider or bank
+Displayed as evidence, never used as a key
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 4 of 29
+
+
+=== PAGE 5 ===
+PA RT  C
+Credential Architecture
+New in v2.2 — resolves how provider credentials live across two systems without duplication or silent coupling.
+The problem v2.1 left open
+v2.1 said the platform owns provider credentials, that Hyperswitch runs unmodified, and that credentials are provisioned into the engine. Read together those
+statements sound contradictory. They are not, but the mechanism was never written down. This section writes it down and names the alternative if the engine
+cannot support it.
+Where credentials actually live
+Artifact
+Stored in
+Form
+Provider API key / secret
+Platform vault (KMS-backed)
+Envelope-encrypted: AES-256-GCM per record, data key per merchant, KEK in KMS
+Engine connector copy
+Engine database, column
+connector_account_details
+Field-level encrypted by the engine's own key manager
+( Encryptable<Secret<Value>>  with #[encrypt] )
+Engine master key
+Engine config [key_manager]
+master_enc_key
+32-byte secret, supplied at boot from our secrets manager, never in a repository
+Engine request signing keys
+Engine config [jwekey]
+RSA key pairs for JWS/JWE between engine services
+Webhook signing secrets
+Platform vault
+Versioned secret, dual-accept during rotation
+How the engine receives credentials
+VERIFIED: the engine stores connector credentials in merchant_connector_account.connector_account_details , a field it encrypts itself. There is no
+documented mechanism for injecting credentials per request, so the credential must exist in the engine's database for a payment to be processed. That is a
+copy, not a shared store — and the plan must say so.
+Provisioning path: platform encrypts and stores the authoritative copy → provisioning service calls POST /accounts/{merchant_id}/connectors  (or PUT
+…/connectors/{merchant_connector_id}  for rotation) over mTLS with a scoped service token → engine encrypts and stores its copy → the platform records
+engine_connector_account_id  and a credential version.
+Is duplication necessary?
+Yes, in Mode A, and the reason is structural rather than laziness: the engine is the component that calls the provider, and it does so with credentials from its
+own store. Options considered:
+Option
+Duplication
+Feasibility
+A. Platform vault authoritative, engine
+holds an encrypted copy
+Two ciphertexts, one logical
+secret
+Recommended. Supported by the engine's connector API; the copy is write-only from our side
+B. Engine authoritative, platform holds no
+copy
+None
+Feasible, but the platform could not rotate, audit or display credential state, and would depend
+on engine APIs for merchant support
+C. Dynamic injection per request
+None
+Not supported in the inspected build — no such mechanism was found. Would require
+patching the engine, contradicting ADR-006
+D. Merchant-side agent holds credentials
+None in our cloud
+Mode B, deferred by ADR-003
+Rotation, revocation and failure
+Operation
+Sequence
+Rotate
+Store new version as pending → push to engine via PUT  → verify with a zero-value authorisation check or /connectors/verify  →
+mark active, keep previous valid for one settlement cycle → revoke previous
+Revoke
+Disable provider account in platform (selection stops immediately) → delete engine connector account → audit
+Provisioning fails
+Account stays pending; no routing is enabled; alert to operations; retry is idempotent
+Rotation fails mid-flight
+Previous version remains active; engine copy is untouched until the new one verifies; the failed attempt is recorded with the error class
+Engine copy drifts from platform
+Nightly reconciliation compares credential version hashes; a mismatch blocks new payments for that provider and opens an incident
+Isolation, audit and front-end exposure
+Each merchant has its own connector account in the engine; a merchant cannot reach another's credentials by construction.
+Decryption happens only inside the call that needs the secret. Plaintext is never returned by an API, never logged, never rendered.
+Every provisioning, rotation and revocation writes an audit row with actor, provider, version and outcome — including machine actors, identified by service
+claim.
+The browser never receives a credential, not even masked: the dashboard shows a fingerprint (last four characters of a hash) and a version number.
+LIMITATION, STATED PLAINLY
+The engine's stored copy is encrypted by the engine's key manager, which we do not control at the field level. Our guarantee is that plaintext never leaves the process
+boundary, and that every write is audited — not that we can decrypt the engine's copy. If that is unacceptable for a merchant, Mode B (ADR-003) is the answer, not a
+patch to the engine.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 5 of 29
+
+
+=== PAGE 6 ===
+Event Ownership and State Rules
+New in v2.2 — the authoritative system for every event, and the transitions each system may initiate.
+A · Payment event ownership
+Event
+Source
+Authoritative
+Platform action
+Duplicate handling
+Payment creation
+Platform
+Platform
+Write pay_… , idempotency record, call engine
+Same key + hash → return original
+Processing
+Engine
+Engine
+Map to PROCESSING, emit to merchant
+Dedupe by event id
+Success
+Provider → engine
+Engine
+Apply once, emit payment.succeeded
+Event id; state guard
+Failure
+Provider → engine
+Engine
+Apply once, emit payment.failed
+Event id; no overwrite of a success
+Timeout (no event)
+Platform scheduler
+Platform (derived)
+Set PENDING_VERIFICATION, schedule checks
+Single open task per payment
+Late success
+Engine
+Engine
+Move to SUCCEEDED, emit
+payment.corrected , open incident
+Rejected if already SUCCEEDED
+Duplicate provider
+webhook
+Provider
+Engine
+No-op after dedupe
+Event id + payload hash
+Out-of-order webhook
+Provider
+Engine
+Apply only if state_version  is newer
+Stale events recorded, not applied
+Reversal
+Provider → engine
+Engine
+SUCCEEDED → REVERSED, notify merchant
+Event id; terminal-state rule
+Refund initiation
+Platform
+Platform
+Create refund id, call engine, cap at captured
+amount
+Idempotency key per refund
+Refund success / failure
+Engine
+Engine
+Apply, emit refund.succeeded  / .failed
+Event id
+Refund unknown
+Platform
+Platform (derived)
+PENDING_VERIFICATION on refund, verify before
+retry
+One open verification task
+B · State transition rules
+Rule
+Detail
+Allowed
+CREATED → REQUIRES_ACTION → PROCESSING → SUCCEEDED | FAILED; PROCESSING →
+PENDING_VERIFICATION; PENDING_VERIFICATION → SUCCEEDED | FAILED; SUCCEEDED → REVERSED
+Prohibited
+Any exit from SUCCEEDED except REVERSED; FAILED → SUCCEEDED without an engine-confirmed late event;
+CANCELLED → anything
+Who may initiate
+Engine: processing, success, failure, reversal. Platform: creation, pending verification, cancellation before
+authorisation. Merchant: nothing directly — actions are requests the platform validates
+Late events
+Accepted only if they carry a newer state_version  from the engine; applied with a correction event and an
+incident record
+Conflicting events
+Two terminal events in the same version window: platform keeps the engine's last state, flags the payment, and
+opens an investigation with both payloads stored
+Unknown resolution
+Resolved only by provider confirmation (webhook or status read). UTR, screenshot or customer statement never
+resolves it
+Audit evidence
+Every applied transition stores event id, source, payload hash, before/after state and the actor; retained 24
+months
+C · Event contract
+Both directions use one envelope. Field names are fixed for v1; the payload inside may evolve under payload_version .
+Field
+Type
+Purpose
+event_id
+ULID
+Unique per emission; the dedupe key
+payment_id
+pay_…
+Our public identifier
+engine_payment_id
+string
+Internal correlation only
+provider_reference
+string, nullable
+RRN/UTR where the provider supplies it
+event_type
+enum
+created, processing, succeeded, failed, corrected, reversed, refund.*
+occurred_at  / received_at
+ISO-8601 UTC
+Source time and our receipt time, kept separately
+source
+engine | platform
+Who emitted it
+dedupe_key
+string
+event id at source, stable across retries
+correlation_id
+trace id
+Links API call, engine call, webhook, settlement line
+payload_version
+semver
+Consumer compatibility
+verification_status
+verified | unverified
+Signature and source-IP result, recorded before application
+Delivery: at-least-once, ordered per payment only. Retries: exponential with jitter, 8 attempts, then dead-letter. Replay: any event can be replayed from the
+console; replay is idempotent by dedupe_key .
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 6 of 29
+
+
+=== PAGE 7 ===
+Payment Sequences
+New in v2.2 — six scenarios showing who does what, where state is persisted, and where the truth is decided.
+1 · Normal successful UPI payment
+Merchant → Platform: POST /v1/payments  (Idempotency-Key)
+Platform → DB: insert pay_…, hash, status CREATED
+Platform → Permission: active? → Eligibility → Decision (recorded) → DB
+Platform → Engine: POST /payments (mTLS, service token)
+Engine → DB: attempt PROCESSING
+Engine → Provider: create order / intent
+Provider → Customer: UPI app handoff or QR
+Customer → Provider: approves in bank app
+Provider → Engine: signed webhook (paid)
+Engine → DB: SUCCEEDED (authoritative)
+Engine → Platform: payment.succeeded (event id)
+Platform → DB: apply once, audit, state_version
+Platform → Merchant: payment.succeeded (signed webhook)
+Later: settlement file → matched → fee/tax attributed
+2 · Payment timeout with unknown outcome
+Platform → Engine → Provider: payment created
+… no webhook within 15 s …
+Platform scheduler: set PENDING_VERIFICATION (not FAILED), open task
+Customer: sees "we are checking — do not pay again"
+Platform → Engine: GET /payments/{id} at 15 s, 1 m, 5 m, 30 m, 2 h, 24 h
+Engine → Provider: status read (no new authorisation)
+  ├ confirmed success → SUCCEEDED, notify merchant
+  ├ confirmed failure → FAILED, retry allowed with same key
+  └ still unknown at cap → operator task, merchant told plainly
+3 · Duplicate payment request
+Merchant → Platform: POST /v1/payments (same key, same body)
+Platform → DB: lookup key → hash matches
+Platform → Merchant: 200 with the original pay_… (no engine call)
+Same key, different body:
+Platform → Merchant: 409 conflict, nothing created, conflict logged
+4 · Provider permission revoked
+Compliance → Platform: revoke permission (evidence retained)
+Platform → DB: provider_permission revoked_at, audit row
+Next payment:
+Platform → Eligibility: permission inactive → excluded (reason recorded)
+Platform → Decision: next eligible provider, or 422 "no eligible provider"
+In-flight payments: unaffected, completed normally
+Engine: never contacted for the revoked provider
+5 · Customer does not return from the UPI app
+Customer: approves in bank app, closes it, never returns to checkout
+Checkout: return URL never fires; page shows waiting state
+Provider → Engine: webhook arrives anyway (the payment happened)
+Engine → Platform: event → SUCCEEDED
+Platform → Merchant: webhook; dashboard updates
+If no webhook: scheduler verifies at 15 s / 1 m / 5 m …
+Customer reopening the page: session token single-use → shows resolved state, never a second payment
+6 · Refund with an ambiguous provider response
+Merchant → Platform: POST /v1/refunds (Idempotency-Key)
+Platform → DB: refund REQUESTED, cap check against captured amount
+Platform → Engine: POST /refunds
+Engine → Provider: refund request
+Provider → Engine: timeout / 5xx (ambiguous)
+Engine → Platform: no definitive state
+Platform → DB: refund PENDING_VERIFICATION, task opened
+Platform → Merchant: refund pending — explicitly not failed
+Verification loop reads provider state; on success → refund.succeeded
+On confirmed failure → refund.failed, retry allowed with the same key
+LEGEND
+Solid arrows are verified API paths ( /v1/payments , /v1/refunds , engine /payments , /refunds ). "Status read" is the engine's read path, used for verification
+only. No diagram relies on an endpoint that was not found in the repositories.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 7 of 29
+
+
+=== PAGE 8 ===
+PA RT  D
+Roadmap
+Thirteen phases, each ending in a gate that must be evidenced before the next begins.
+#
+Phase
+Delivers
+Weeks
+Gate
+0
+Initiation
+Charter, scope, exclusions, success measures, governance
+W01
+M0
+1
+Repository assessment
+Six-verdict matrix with evidence; integration option chosen
+W02–W03
+M1
+2
+Requirements & architecture
+Requirements, lifecycle, API, ownership, threat model
+W03–W06
+M2
+3
+Compliance & permission
+Legal opinion, written permission, enforceable scopes
+W01–W09
+M3
+4
+Infrastructure
+Environments, CI gates, secrets, service identity, restore
+W06–W08
+M4
+5
+Core platform
+Identity, tenancy, payment API, idempotency, mock provider
+W08–W12
+M5
+6
+Engine integration
+Real provider, permission gate, routing, decision ledger
+W12–W16
+M6
+7
+UPI capabilities
+Intent, QR, pending verification, UTR, error taxonomy
+W16–W19
+M7
+8
+Merchant & customer
+Eleven screens, checkout with seven states
+W19–W23
+M8
+9
+Internal admin
+Permissions, health, replay, exceptions, audit, support
+W22–W24
+M9
+10
+Reconciliation & cost
+Settlement ingest, matching, attribution, value statement
+W24–W27
+M10
+11
+Testing & security
+200-scenario drill, pen test, load, restore
+W28–W30
+M11
+12
+Pilot & launch
+Baseline, measurement, production, gradual onboarding
+W31–W40
+M12
+Critical path
+P0 → P1 → P2 → P4 → P5 → P6 → P7 → P8 → P10 → P11 → P12
+                                   (P9 overlaps P8/P10)
+                      P3 approvals, parallel from W01
+Slack exists only on P3, which is calendar-bound rather than effort-bound, and on P9, which runs alongside the reconciliation build.
+Gates
+Gate
+Passes when
+Approved by
+M0
+Charter and exclusions signed; T0 fixed
+Sponsor
+M1
+Six-verdict matrix and integration option signed
+Head of Engineering
+M2
+Contracts, lifecycle and ownership frozen
+Head of Engineering
+M3
+Written permission and legal opinion, or selected fallback
+Compliance
+M4
+Clean machine to running stack; pipeline gates proven
+Head of Engineering
+M5
+Mock lifecycle proven, duplicates and unknown states included
+Head of Engineering
+M6
+Real payment and refund; unpermitted provider blocked
+Head of Engineering
+M7
+UPI pending resolves or escalates; UTR cannot fake success
+Product
+M8
+Merchant self-service; export equals screen
+Product
+M9
+Operations without database access; no impersonation
+Compliance
+M10
+Reconciliation at threshold; cost within tolerance
+Sponsor + Finance
+M11
+Zero duplicates; no open criticals; restore proven
+Sponsor + Compliance
+M12
+Three merchants live for thirty days; handover complete
+Sponsor
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 8 of 29
+
+
+=== PAGE 9 ===
+PHASE 0  Project Initiation and Product Definition
+1 week · W01 · M0 — charter and exclusions signed
+Objective
+Agree what the product is, who it serves, what it will never do and who decides — before any technical work. Two expensive mistakes are affordable only here:
+an unwritten scope and an unowned decision.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Founder (accountable) · Head of Engineering (responsible) · Compliance (consulted).
+1 week · W01
+Watch out for these in this phase:
+Scope reopens at week 10. Exclusions signed; a change is Class 1 with an approver
+Sponsor unavailable, phase stalls. Two sessions booked in advance with a named deputy
+What This Phase Produces
+Charter · scope and exclusions · business requirements · stakeholder matrix · initial risk register · governance · high-level roadmap.
+Stage 0.1 — Agree the scope
+3 tasks · 2 working days
+Capability inventory workshop. Unfiltered list, recorded verbatim
+Classify v1 / pilot / post / never. Every row has a class and a reason
+Write exclusions. Payouts, IMPS/NEFT, custody, vault, partial refunds named
+Stage 0.2 — Fix success and decision rights
+2 tasks · 1 working day
+Define success measures. Three measures with thresholds and dates
+Decision rights and escalation. Matrix naming who decides scope, schedule, launch
+Stage 0.3 — Charter and sign-off
+3 tasks · 2 working days
+Charter draft and review. Comments closed; three approvers signed
+Initial risk register. Eight risks with owner, signal, mitigation
+Sign-off, fix T0. Signed charter with date
+Sign-off Checks for This Phase
+Every capability classified; exclusions signed; each measure has a number and a date; every risk has an owner and a signal; charter signed by sponsor,
+engineering and compliance.
+MILESTONE | EXIT GATE
+M0 — charter signed by all three approvers. No engineering work, including environment setup, begins before it.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 9 of 29
+
+
+=== PAGE 10 ===
+PHASE 1  Repository Assessment and Technical Discovery
+2 weeks · W02–W03 · M1 — six-verdict matrix and integration option signed
+Objective
+Establish the technical truth about both foundations and about our own code before a single requirement is fixed. Separate what the repositories do from what
+their documentation claims, and record the observation behind every verdict.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Head of Engineering (accountable) · one backend engineer (responsible) · founder
+(informed).
+2 weeks · W02–W03
+Watch out for these in this phase:
+Assessment drifts into prototyping. Time-boxed to ten working days; deeper work becomes a P6/P7 task
+A convenient feature proves unusable. The matrix forces the verdict before requirements are written
+Two stacks tempt a merge. Options are scored; merge rejected on staffing and tenancy grounds
+What This Phase Produces
+Hyperswitch assessment · UPI Gateway assessment · our platform assessment · feature reusability matrix · integration feasibility report · technical gap analysis
+· repository risk register · recommended integration architecture.
+Stage 1.1 — Establish the facts
+3 tasks · 2.5 working days
+Record versions, licences, cadence. Tag, commit, licence, last-commit table
+Map crates and API surface. Component map: what each crate does for us
+Connector inventory + depth sample. 332 confirmed; three connectors assessed for UPI
+Stage 1.2 — Run both systems
+2 tasks · 2 working days
+Boot engine, capture startup gates. Config gate and cache behaviour reproducible
+Boot UPI Gateway, run one flow. Order created and verified; behaviour recorded
+Stage 1.3 — Tenancy and data
+1 task · 0.5 working days
+Schema and tenancy inspection. Table counts; tenancy columns present or absent
+Stage 1.4 — Decide the architecture
+3 tasks · 4 working days
+Six-verdict capability matrix. Every capability has verdict, evidence, phase
+Integration option comparison. A/B/C scored on nine criteria; one recommended
+Gap list and effort shape. Gaps mapped to phases with week estimates
+Sign-off Checks for This Phase
+Every matrix row has a verdict, an evidence line and a phase; no capability is marked reusable without an observation; the unofficial verifier is explicitly rejected
+with reasoning; the chosen option names its rejected alternatives.
+MILESTONE | EXIT GATE
+M1 — technical authority signs the matrix, the gap list and the chosen architecture. P2 may start only afterwards.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 10 of 29
+
+
+=== PAGE 11 ===
+PHASE 2  Product Requirements and System Architecture
+3 weeks · W03–W06 · M2 — contracts, lifecycle and architecture frozen
+Objective
+Convert assessed capability into precise requirements and a fixed contract: state machine, API surface, data ownership, event vocabulary, service boundaries
+and security model. The last phase in which a change costs hours rather than weeks.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Head of Engineering (accountable) · backend and frontend engineers (responsible) ·
+compliance (consulted on data rules).
+3 weeks · W03–W06
+Watch out for these in this phase:
+Requirements assume permission we may not get. Every routing requirement carries a single-provider fallback clause
+Contract churn after coding begins. Frozen at P2 close; later changes are Class 1 with an ADR
+Spec drifts from implementation. Contract tests generated from the spec in P5
+What This Phase Produces
+PRD · SRS · system architecture document · API specification · data model and diagrams · lifecycle specification · ADRs · technical design documents.
+Stage 2.1 — Requirements
+2 tasks · 4 working days
+Functional requirements. FRs with ID, priority, acceptance test
+Non-functional requirements. Numeric latency, availability, RTO/RPO, residency
+Stage 2.2 — Lifecycle and contract
+3 tasks · 7 working days
+Lifecycle and state machine. Seven statuses; illegal transitions defined
+OpenAPI specification. Spec lints; all v1 endpoints and errors
+Event vocabulary. Names, payloads, ordering, retry semantics
+Stage 2.3 — Ownership, diagrams, security
+3 tasks · 5 working days
+Data ownership and tenancy. Entity→owner table; one tenancy rule
+ER and sequence diagrams. Diagrams match the entity table
+Threat model and service auth. Threats, mitigations, residual risks
+Stage 2.4 — Freeze
+1 task · 1 working day
+Contract review and freeze. Signed v1.0 contracts; change log opened
+Sign-off Checks for This Phase
+Every requirement has an ID, a priority and an acceptance test; no undefined transition exists; the spec lints and covers every v1 endpoint; every entity names
+its owner; every cross-service call names its authentication method.
+MILESTONE | EXIT GATE
+M2 — technical authority approves the frozen contracts. Infrastructure work (P4) may begin; product code may not.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 11 of 29
+
+
+=== PAGE 12 ===
+PHASE 3  Legal, Compliance and Provider Feasibility
+8 weeks, parallel · W01–W09 · M3 — written position or scoped fallback
+Objective
+Establish in writing whether the model may operate and whether providers permit it. This is the one phase that can change the product's shape, and the only
+honest way to learn that is early.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Founder (accountable, providers) · Head of Compliance (accountable, regulatory) ·
+counsel (responsible, opinion) · Head of Engineering (consulted).
+8 weeks, parallel · W01–W09
+Watch out for these in this phase:
+Provider refuses orchestration entirely. Fallback to merchant-chosen provider; product remains viable
+Legal opinion classifies us as a PA. Restrict to advisory and reconciliation; defer merchant-facing launch
+Approvals arrive after engineering is ready. Build proceeds; only routing and launch are blocked
+Verbal "yes" on a call. Only written evidence recorded; calls are summarised and sent back for confirmation
+What This Phase Produces
+Regulatory assessment · provider capability and permission matrix · legal review and open questions · compliance risk register · production approval gates ·
+fallback definition.
+Stage 3.1 — The legal position
+2 tasks · 2 working days
+Issue legal brief. Counsel accepts scope with a delivery date
+Fee and tax treatment. Written position on what may be called a fee
+Stage 3.2 — Provider permission
+3 tasks · 3 working days
+Provider permission requests. Two written requests with fund-flow annex
+Response register. Every response and silence dated
+Permission scope model. Scope per provider and method the gate can check
+Stage 3.3 — Production path
+1 task · 1 working day
+Production approval path. Steps, owners and documents per provider
+Stage 3.4 — Fallback and evidence
+2 tasks · 1.5 working days
+Fallback models. Single-provider and advisory variants with weeks
+Evidence pack template. Registry can emit a reviewer-acceptable pack
+Sign-off Checks for This Phase
+Each provider has a written position or a dated non-response; each permission is a scope the code checks; the fallback has a timeline; no routing requirement
+depends on an assumption.
+MILESTONE | EXIT GATE
+M3 — compliance signs the matrix and the chosen fallback trigger. No provider may be enabled without an active permission record and an evidence reference.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 12 of 29
+
+
+=== PAGE 13 ===
+PHASE 4  Development Environment and Infrastructure
+2 weeks · W06–W08 · M4 — clean machine to running stack; gates enforced
+Objective
+Make the environment boring: reproducible stacks, a pipeline that catches mistakes, secrets that never touch a repository, and an engine bring-up procedure
+that does not fail on a fresh machine.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+DevOps (responsible) · Head of Engineering (accountable) · backend (consulted).
+2 weeks · W06–W08
+Watch out for these in this phase:
+Engine config gate breaks fresh environments. Automated seed plus cache invalidation, proven in CI
+Two stacks exhaust the developer machine. Resource limits, optional profiles, documented minimums
+Pipeline slow enough to be bypassed. Aggressive caching; target under ten minutes warm
+What This Phase Produces
+Environment architecture · docker and setup documentation · CI/CD plan · deployment plan · monitoring plan · backup and recovery plan · runbook.
+Stage 4.1 — Repositories and topology
+2 tasks · 2.5 working days
+Repositories, protection, templates. Direct pushes rejected; PR template present
+Compose topology. Two projects start independently, isolated networks
+Stage 4.2 — Engine bring-up
+1 task · 1.5 working days
+Engine bring-up automation. Fresh environment reaches healthy engine, no manual steps
+Stage 4.3 — Pipeline and gates
+2 tasks · 3 working days
+CI pipeline and gates. Six checks + fund-neutrality gate, <10 min warm
+Gate proving fixtures. Each gate demonstrably blocks a merge
+Stage 4.4 — Secrets, observability, recovery
+4 tasks · 4 working days
+Secrets and service certificates. KMS only; mTLS verified both directions
+Observability baseline. Trace id propagated; metrics and dashboard live
+Backup and restore drill. Restore verified by row count and checksum
+Runbook and second-person test. Second engineer reaches a running stack unaided
+Sign-off Checks for This Phase
+One command brings the stack up from a clean checkout; every gate has a proving fixture; no secret in any repository or image; restore verified by checksum; a
+second person completes the runbook unaided.
+MILESTONE | EXIT GATE
+M4 — technical authority runs the runbook on an untouched machine and reaches a healthy stack.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 13 of 29
+
+
+=== PAGE 14 ===
+PHASE 5  Core Platform Foundation
+4 weeks · W08–W12 · M5 — mock-provider lifecycle proven, duplicates included
+Objective
+Build the platform's own spine — identity, tenancy, payment API, state machine, idempotency, webhooks, audit — against a hostile mock provider, so our own
+defects are found by us rather than blamed on a bank.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Backend lead (accountable) · two backend engineers (responsible) · frontend (test
+console).
+4 weeks · W08–W12
+Watch out for these in this phase:
+Rebuilding what the engine already does. `engine_client` is an interface from day one; P6 swaps the implementation
+Idempotency bypassed later. Shared middleware plus a test asserting every write route uses it
+Audit edited during an incident. Database-level append-only trigger
+What This Phase Produces
+Working payment API · mock provider · state machine · idempotency · webhook pipeline · audit · suites · internal test console.
+Stage 5.1 — Config and schema
+2 tasks · 6 working days
+Config, logging, error taxonomy. Fails fast naming the key; every error coded
+Schema and tenant repositories. Query without tenant context throws; tested
+Stage 5.2 — Identity and tenancy
+1 task · 5 working days
+Auth, MFA, roles, API keys. Role matrix enforced server-side; key shown once
+Stage 5.3 — Payment core
+2 tasks · 8 working days
+Payment state machine. Illegal transitions rejected; exhaustive test
+Payment API with idempotency. Replay returns original; conflict → 409
+Stage 5.4 — Webhooks, mock, drills
+4 tasks · 12 working days
+Webhook outbox. Signed, retried, replayable; dedupe proven
+Hostile mock provider. Six scenarios reproducible on demand
+Hostile-behaviour suites. Concurrency, duplicate, unknown, ordering green
+Audit and isolation suite. Append-only proven; cross-tenant suite green
+Sign-off Checks for This Phase
+Fifty concurrent identical creates produce one payment; conflicting key returns 409; timeout yields pending verification with zero retries; duplicate webhooks
+apply once; cross-tenant suite green; audit rejects updates.
+MILESTONE | EXIT GATE
+M5 — technical authority witnesses the four hostile suites passing in staging and the contract tests matching the frozen spec.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 14 of 29
+
+
+=== PAGE 15 ===
+PHASE 6  Hyperswitch Integration
+4 weeks · W12–W16 · M6 — real payment, permission-gated, decision recorded
+Objective
+Replace the mock with the engine and the first real provider, and prove the platform survives contact with a system we do not control. This is where the product
+stops being a specification and where permission becomes a technical control.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Head of Engineering (accountable) · two backend engineers (responsible) · frontend
+(console card) · compliance (permission record).
+4 weeks · W12–W16
+Watch out for these in this phase:
+Connector lacks a needed behaviour. Record the gap; decide extend-versus-accept; no engine patch without an ADR
+Sandbox differs from production. Capture behaviour as fixtures; confirm with provider before P12
+Permission absent at gate time. Gate passes on single-provider evidence, routing recorded as untested
+What This Phase Produces
+Real payment journey · capability matrix · status map · permission gate · decision ledger · refunds · integration runbook · upgrade procedure.
+Stage 6.1 — Provision the engine
+1 task · 3 working days
+Engine and connector provisioning. Reproducible by script; credentials sealed and versioned
+Stage 6.2 — Client and contracts
+1 task · 4 working days
+Engine client and contract tests. Typed, timed out, circuit-broken; contracts green in CI
+Stage 6.3 — Mapping and permission
+2 tasks · 6 working days
+Status and error mapping. Every observed status mapped; unknowns explicit and alerted
+Permission gate. Unpermitted provider unselectable; revocation immediate
+Stage 6.4 — Routing, ledger, refunds, drills
+5 tasks · 11 working day
+Eligibility and routing v1. Deterministic; every exclusion carries a reason
+Decision ledger and replay. Any decision replayable from stored inputs
+Refunds. Full refund idempotent; status visible
+Webhook verification and dedupe. Duplicate and out-of-order handled; tamper rejected
+Failover, revocation drills, upgrade runbook. Failover only on confirmed failure; upgrade rehearsed
+Sign-off Checks for This Phase
+A sandbox payment completes and both systems agree on state; a revoked permission blocks the next payment; an unknown outcome triggers verification and
+zero retries; refund idempotency proven; engine upgrade rehearsed on staging.
+MILESTONE | EXIT GATE
+M6 — demonstrated: a payment, a refund, a revoked permission blocking traffic, and a replayed decision. No provider is enabled without an active permission
+record.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 15 of 29
+
+
+=== PAGE 16 ===
+PHASE 7  UPI Capability Integration
+3 weeks · W16–W19 · M7 — intent, QR, pending verification and UTR to spec
+Objective
+Make UPI behave properly rather than merely work: intent and QR as the provider issues them, pending states that resolve themselves, and uncertainty
+handled without guessing.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Backend lead (accountable) · backend engineer (responsible) · frontend (queue) ·
+support (copy review).
+3 weeks · W16–W19
+Watch out for these in this phase:
+Provider status API lags badly. Cap cycles, escalate to review
+Temptation to "just verify" by scraping. Rejected in ADR-002 and enforced by test
+UPI app behaviour varies. Test four apps; document fallbacks
+What This Phase Produces
+UPI journey · pending queue · scheduler · UTR workflow · error taxonomy · daily report · regression suites.
+Stage 7.1 — Capability and handoff
+2 tasks · 5 working days
+UPI capability confirmation. Per-flow capability matrix with evidence
+Intent and QR rendering. Provider-issued data only; fallback when no app
+Stage 7.2 — Scheduler and queue
+2 tasks · 6 working days
+Verification scheduler. Backoff, cap, lease; no double checks
+Pending queue and ageing. Every pending payment visible once, with age
+Stage 7.3 — UTR and errors
+2 tasks · 5 working days
+UTR submission and review. Evidence-not-proof enforced by test
+Error taxonomy and copy. Every code has customer text and operator action
+Stage 7.4 — Reporting and proofs
+2 tasks · 3 working days
+Daily unresolved report. Correct totals; delivered each morning
+Adversarial and lease tests. UTR cannot succeed; lease prevents duplication
+Sign-off Checks for This Phase
+A pending payment resolves without human action; exhaustion escalates; a UTR never produces a success; no verification creates a second authorisation; the
+queue is empty or explained each day.
+MILESTONE | EXIT GATE
+M7 — a real pending payment resolves automatically; the adversarial UTR test fails a wrong implementation; copy signed off by support.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 16 of 29
+
+
+=== PAGE 17 ===
+PHASE 8  Merchant and Customer Experience
+5 weeks · W19–W23 · M8 — merchant self-service and checkout live in staging
+Objective
+Build the two surfaces the product is judged by — the merchant's console and the customer's checkout — as separate applications with separate audiences.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Frontend lead (accountable) · frontend engineer (responsible) · backend (read APIs) ·
+product (copy).
+5 weeks · W19–W23
+Watch out for these in this phase:
+Screens built against moving APIs. Fixtures from the frozen contract; contract tests
+Analytics scope creeps in. M1–M3 only; cost views belong to P10
+Checkout copy misleads. Reviewed by a non-technical reader before sign-off
+What This Phase Produces
+Merchant dashboard · hosted checkout · design system · exports · accessibility and performance reports.
+Stage 8.1 — Design system
+1 task · 4 working days
+Design system and fixtures. Components documented; 100k-row fixture set
+Stage 8.2 — Merchant screens
+3 tasks · 16 working days
+Overview, list, detail. Every metric drills to a filtered list
+Refunds and verify action. Refund succeeds; verify rate-limited and audited
+Providers, keys, webhooks, team. Rotation and replay possible without support
+Stage 8.3 — Checkout
+2 tasks · 9 working days
+Checkout states and UPI handoff. Seven states implemented; QR and intent work
+Return guard and unknown state. Forged URL cannot fake success
+Stage 8.4 — Roles, exports, quality
+3 tasks · 6 working days
+Role matrix and exports. Viewer blocked server-side; export equals screen
+Accessibility, budget, devices. Audit clean; ≤200 KB; four devices pass
+Merchant walkthrough. Recorded session with no engineer present
+Sign-off Checks for This Phase
+Every screen has five states; numbers drill to transactions; viewer cannot mutate anything, enforced server-side; export equals the aggregate; checkout never
+shows success without server confirmation; JS budget met.
+MILESTONE | EXIT GATE
+M8 — a merchant completes a sandbox payment and reconciles it on their own dashboard, unaided, in a recorded session.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 17 of 29
+
+
+=== PAGE 18 ===
+PHASE 9  Internal Admin and Operations
+3 weeks · W22–W24 (overlaps P8/P10) · M9 — operations without database access
+Objective
+Give the internal team the controls to run the product: onboarding, permissions, health, investigation, support actions and audit — with no impersonation and
+no SQL.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Backend lead (accountable) · backend engineer (responsible) · frontend (screens) ·
+compliance (access review).
+3 weeks · W22–W24 (overlaps P8/P10)
+Watch out for these in this phase:
+Admin becomes a bypass for business rules. No write path the merchant API cannot also take
+Support actions cause duplicates. Idempotency keys and rate limits
+Over-broad access. Role split, reviewed quarterly
+What This Phase Produces
+Admin console · permission management · health · replay · exception queue · support actions · audit search · access review.
+Stage 9.1 — Merchant administration
+1 task · 3 working days
+Merchant administration. Create/suspend/reinstate with reason and audit
+Stage 9.2 — Permissions and health
+2 tasks · 5 working days
+Permission management. Evidence required; expiry countdown; revoke immediate
+Connector health. Success rate, latency, error mix, last failure
+Stage 9.3 — Replay and exceptions
+2 tasks · 4 working days
+Decision replay and export. Replay reproduces outcome; pack exportable
+Exception queue. Assignment, notes, ageing buckets
+Stage 9.4 — Support, audit, access
+3 tasks · 5 working days
+Support actions. Resend/re-verify/refresh, idempotent, audited
+Audit search. Filter by actor, action, target, date; export
+Access policy and review. MFA, short sessions, no impersonation, signed review
+Sign-off Checks for This Phase
+No internal task needs a database client; every action audited; admin sessions MFA-only and short; zero impersonation routes; support actions idempotent and
+rate-limited.
+MILESTONE | EXIT GATE
+M9 — compliance signs the access review; a support engineer resolves a stuck webhook end to end without engineering.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 18 of 29
+
+
+=== PAGE 19 ===
+PHASE 10  Reconciliation, Analytics and Intelligence
+4 weeks · W24–W27 · M10 — money truth within tolerance
+Objective
+Turn payment records into money truth: what settled, what it cost, and what does not match — without ever presenting an estimate as a fact.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Backend lead (accountable) · backend engineer (responsible) · frontend (views) ·
+finance (acceptance).
+4 weeks · W24–W27
+Watch out for these in this phase:
+Report format changes silently. Versioned parsers; mapping UI; alert on parse failure
+Fees missing from reports. Fallback to provider API; mark lines as derived
+Match threshold missed. Publish shortfall causes; human review path from day one
+What This Phase Produces
+Settlement ingest · matching engine · exception taxonomy · cost engine · settlement and cost screens · value statement · exports.
+Stage 10.1 — Collect and parse
+3 tasks · 10 working days
+Report collection. Three months per provider, stored immutably
+Versioned parsers. Golden-file tests; unknown columns flagged
+Normalisation and storage. Canonical line model; originals hashed
+Stage 10.2 — Match
+2 tasks · 9 working days
+Matching engine. Tiers in order; confidence rule enforced
+Exception taxonomy. Every exception has a reason and an action
+Stage 10.3 — Cost
+2 tasks · 6 working days
+Cost attribution. Fee, tax, net; rounding documented
+Variance and tolerance. Variance report; alert outside tolerance
+Stage 10.4 — Screens and measurement
+2 tasks · 5 working days
+Settlement and cost screens. Drill-down to line; three-part statement
+Match-rate measurement. Published rate with causes for shortfall
+Sign-off Checks for This Phase
+≥ 90 % of value matched on first pass for a real month; recomputed cost within ₹1 per batch; no rate-derived figure where settlement data exists; three
+sections never summed.
+MILESTONE | EXIT GATE
+M10 — finance accepts one month of attribution; technical authority accepts the match rate or its documented cause.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 19 of 29
+
+
+=== PAGE 20 ===
+PHASE 11  End-to-End Testing, Security and Performance
+3 weeks · W28–W30 · M11 — zero duplicates, no open criticals, restore proven
+Objective
+Prove the system is safe to put in front of real money, and that its failure modes produce neither duplicate charges nor false statements about status.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+QA/release manager (accountable) · all engineers (responsible) · external tester (pen
+test) · compliance (sign-off).
+3 weeks · W28–W30
+Watch out for these in this phase:
+Pen test findings arrive late. Booked in W28; W30 reserved for remediation
+Freeze violated for "one small thing". Change control: Class 1 only, sponsor approval
+Environment drift hides a defect. Staging mirrors production configuration
+What This Phase Produces
+Test report · defect list and fixes · residual-risk register · penetration test report · performance report · restore evidence · release sign-off.
+Stage 11.1 — Freeze and journeys
+2 tasks · 5 working days
+Freeze and baseline. Freeze notice; suite baseline recorded
+End-to-end journeys. All journeys green twice consecutively
+Stage 11.2 — Fault injection and duplicates
+2 tasks · 5 working days
+Fault injection at scale. 200 scenarios; duplicates counted and zero
+Duplicate-charge drill. Evidence pack: zero duplicates across all cases
+Stage 11.3 — Webhook chaos
+1 task · 2 working days
+Webhook chaos. Drops, duplicates, reorder, tamper handled
+Stage 11.4 — Security, load, restore, sign-off
+4 tasks · 8 working days
+Security assessment and pen test. Findings triaged; criticals closed
+Load and soak. p95 recorded; headroom demonstrated
+Restore drill. Restore verified; RTO measured
+Release sign-off. Signed release with residual risks listed
+Sign-off Checks for This Phase
+Zero duplicate charges across all scenarios; zero unknown outcomes reported as failed; no severity-1 or 2 findings open; restore inside RTO; p95 within target.
+MILESTONE | EXIT GATE
+M11 — release sign-off by Head of Engineering and Compliance. A single duplicate charge discovered at any point reopens the phase.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 20 of 29
+
+
+=== PAGE 21 ===
+PHASE 12  Pilot, Production Readiness and Launch
+9 weeks · W31–W40 · M12 — three merchants live, thirty days, all approvals on file
+Objective
+Prove the product on real merchants against a frozen baseline, then put it into production with controls that have been exercised rather than described.
+Team, Timing & What to Watch
+Who is involved
+When it happens
+Founder (accountable, commercial) · Head of Engineering (accountable, technical) ·
+all engineers · compliance (final sign-off).
+9 weeks · W31–W40
+Watch out for these in this phase:
+Merchant churns mid-pilot. Recruit a reserve in P10
+Routing yields no measurable gain. Report as a finding; the cost product still stands
+Launch pressure erodes the permission gate. The gate is technical; disabling needs a Class 1 change
+First incident damages trust. War room for 48 hours; rollback proven; comms template ready
+What This Phase Produces
+Production environment · monitoring and alerts · DR evidence · pilot dataset · pilot report · go/no-go memo · launch report · runbooks · handover pack.
+Stage 12.1 — Production readiness
+3 tasks · 8 working days
+Production provisioning. IaC only; inventory with owners
+Monitoring and alert proofs. Every alert fires and reaches on-call
+Migration and rollback rehearsal. Timed; rollback verified
+Stage 12.2 — Onboarding and baseline
+3 tasks · 24 working days
+Merchant onboarding. Three signed merchants with working integrations
+Baseline period. 28 days of data, no gaps
+Baseline freeze and signature. Signed baseline per merchant
+Stage 12.3 — Measurement
+2 tasks · 17 working days
+Routing enablement. Per-merchant switch; gate verified live
+Measurement period. 30 days captured; incidents closed or explained
+Stage 12.4 — Report, ramp, handover
+2 tasks · 9 working days
+Pilot report and go/no-go. Report accepted; decision recorded
+Gradual onboarding and handover. One merchant per week, each gated; runbooks handed over
+Sign-off Checks for This Phase
+1. Three merchants live thirty consecutive days. 2. Zero duplicate charges. 3. Zero unknown outcomes reported as failures. 4. Written permission for every live
+provider, with evidence. 5. Legal opinion matching the live model. 6. Reconciliation at threshold. 7. Cost within tolerance. 8. Monitoring, alerting and restore
+exercised in production. 9. Rollback timed. 10. Runbooks used by someone other than the author. 11. Every gate closed with a date. 12. No open severity-1 or
+2 defect.
+MILESTONE | EXIT GATE
+M12 — all twelve criteria evidenced; founder, Head of Engineering and Compliance sign the launch closed.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 21 of 29
+
+
+=== PAGE 22 ===
+PA RT  E
+Milestones at a Glance
+Thirteen gates, one per phase. Each must be met and approved before the next phase starts.
+Gate
+Passes when
+Approved by
+M0
+Charter, scope and exclusions signed; T0 fixed
+Sponsor
+M1
+Six-verdict capability matrix and integration option signed
+Head of Engineering
+M2
+Requirements, lifecycle, API and ownership frozen
+Head of Engineering
+M3
+Written provider position and legal opinion, or selected fallback
+Compliance
+M4
+Clean machine to running stack; pipeline gates proven
+Head of Engineering
+M5
+Mock-provider lifecycle proven, duplicates and unknown states included
+Head of Engineering
+M6
+Real payment and refund; unpermitted provider blocked
+Head of Engineering
+M7
+UPI pending resolves or escalates; UTR cannot fake success
+Product
+M8
+Merchant self-service; export equals screen
+Product
+M9
+Operations without database access; no impersonation
+Compliance
+M10
+Reconciliation at threshold; cost within tolerance
+Sponsor + Finance
+M11
+Zero duplicates; no open criticals; restore proven
+Sponsor + Compliance
+M12
+Three merchants live for thirty days; handover complete
+Sponsor
+What crossing each gate buys
+A gate is not an internal formality. Each one converts effort into something the business can use.
+Gate
+What it unlocks
+M0
+You know what is being built and what is refused, before more is spent.
+M1
+You know what we are building on, with the evidence, and the gap costed in weeks.
+M2
+The design is fixed, so the build is predictable and later changes are priced.
+M3
+You know whether routing is permitted, in writing — or which fallback applies.
+M4
+Any engineer can stand the system up, and the pipeline refuses unsafe code.
+M5
+The core works and cannot double-charge under stress.
+M6
+Real money moves through a real provider, with compliance enforced in code.
+M7
+Customers in the target market can pay, and uncertainty is handled honestly.
+M8
+Merchants can run themselves without calling support.
+M9
+The team can operate the product without touching a database.
+M10
+The company can prove what a payment costs and what settled.
+M11
+The system is proven under deliberate failure — the evidence a pilot needs.
+M12
+A live business with paying merchants and a team that can run it.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 22 of 29
+
+
+=== PAGE 23 ===
+PA RT  F
+Decisions, Risks and Next Steps
+What needs signature, what could go wrong, and what happens on approval.
+Decisions requiring approval
+#
+Decision
+Recommendation and why
+D1
+Engine ownership
+Hyperswitch as the engine, unmodified — it removes four to six months of connector work
+D2
+UPI Gateway role
+Patterns only — its value is four behaviours, not a second stack
+D3
+Pilot deployment
+Our cloud with encrypted credentials — Mode B adds six weeks before the first payment
+D4
+Permission gate
+Enforced in selection, fail-closed — a policy is not a control
+D5
+Fund neutrality
+Enforced by absence plus a CI gate — a flag gets flipped under pressure
+D6
+Upstream pinning
+Pinned digest with contract tests — a fork buys control and permanent merge debt
+D7
+Service authentication
+mTLS plus short-lived tokens — shared keys are unscoped and log-prone
+D8
+Identifier strategy
+Our id authoritative — otherwise the engine becomes a public API dependency
+Top risks
+#
+Risk
+Signal
+Response
+R1
+No provider written permission
+No intent by W10
+Advisory-only product; ~30 weeks to first revenue
+R2
+Legal opinion treats us as a PA
+Opinion narrows the model
+Reconciliation and cost only; defer merchant launch
+R3
+UPI connector gaps
+>3 unmapped statuses
+Custom adapter, +3–4 weeks
+R4
+Settlement access limited
+No report by W14
+File-first ingest with manual upload
+R5
+Fewer than three pilot merchants
+<3 signed by W24
+Two-merchant pilot, wider confidence intervals
+R6
+Duplicate charge in production
+Any duplicate in staging
+Stop, fix, post-mortem; gate reopens
+What we need from you
+Item
+Owner
+Needed by
+Approval of this plan and D1–D8
+Sponsor
+Before P0
+Introductions to two providers
+Sponsor
+Week 1
+Legal engagement briefed
+Sponsor + Compliance
+Week 1
+Sandbox accounts
+Sponsor
+Phase 6
+Settlement report samples
+Sponsor / merchant
+Phase 10
+Three signed pilot merchants
+Sponsor
+Phase 12
+On approval
+Phase 0 begins: charter, exclusions and success measures, with the legal brief and provider requests lodged in the same week. Phase 1 follows immediately
+and returns the first milestone at week three — the evidence on which every later decision rests.
+SCOPE OF THIS DOCUMENT
+Planning and documentation only. No repository, configuration, database or infrastructure has been modified. The complete engineering register — 37 documents, 114
+tasks, 25,600 words — sits alongside this summary.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 23 of 29
+
+
+=== PAGE 24 ===
+PA RT  G
+Technical Annexes
+New in v2.2 — evidence, mappings and checklists that support Parts C–F without changing them.
+G.1 · UPI Gateway: the four behaviours, mapped
+VERIFIED in upi-gateway  at commit 0983140  (tag latest-main , v1.1.0 RC, MIT). Four behaviours are adopted; everything else is rejected or deferred.
+Capability
+Original location
+Decision
+Our implementation
+Required tests
+Verifier contract — "not paid
+yet" is a state, not an
+exception
+app/Services/Verifiers/Verifier.php ,
+VerificationResult.php
+Adapt
+upi_ops/verification.ts
+— returns PENDING | PAID |
+FAILED
+Every verifier path returns a state;
+no throw on ambiguity; unknown
+maps to pending
+UTR as evidence, with
+attempt cap
+app/Models/Order.php  ( utr ,
+customer_utr , utr_attempts , REVIEW
+status), OrderController
+Adapt
+upi_ops/utr.ts  + admin
+review queue
+A UTR alone cannot produce
+SUCCEEDED; attempts capped;
+every decision audited
+Timestamped HMAC
+webhook signature
+app/Support/WebhookSignature.php
+(SHA-256 over timestamp.body , header
+t=…,v1=… , 300 s tolerance)
+Adapt
+webhooks_out/signature.ts
+Tampered body rejected; stale
+timestamp rejected; rotation
+accepts both secrets
+Verification lease (single
+worker per check)
+app/Services/VerificationLease.php ,
+VerificationNodeRegistry.php ,
+VerificationLeaseRecoveryAudit.php
+Adapt
+upi_ops/scheduler.ts  (lease
++ attempt cap)
+Two workers cannot check one
+payment; crashed worker's lease
+recovers
+G.1.1 · What is rejected, and what is lost
+Rejected
+Why
+What we lose by not deploying it
+Laravel application as a service
+Single-tenant schema; second runtime; duplicate
+merchant model
+A ready-made UPI operator UI (rebuilt in P7/P8) and its Blade templates
+PaytmBusinessVerifier  (scraper)
+Unofficial, unpermitted, breaks silently
+Status checks for merchants who only have a consumer Paytm Business
+account — they must use a documented API or manual UTR review
+Dynamic QR generation
+QR must be payee-PSP issued
+Nothing legitimate; we display provider-issued QR instead
+Account rotation and daily limits
+Deferred, not pilot scope
+Merchants with multiple VPAs must manage accounts per provider until
+post-launch
+Hosted checkout UI
+Ours is rebuilt for multi-tenancy
+Its branding and copy patterns (used as reference only)
+G.2 · Sandbox is not production
+Phase 6 proves a real payment through a provider's sandbox. It does not authorise live customer payments, and M6 does not imply that it does.
+Level
+Where proven
+What it proves
+Mock payment
+P5 (M5)
+Our own logic: idempotency, states, duplicates, unknown handling
+Provider sandbox
+P6 (M6)
+The integration works against a provider's test environment
+Authorised production test
+P12
+Live credentials work, with a known amount, executed under approval
+Live customer payments
+P12, after all approvals
+The product operates commercially within permission and law
+G.2.1 · Production authorisation checklist
+#
+Gate
+Evidence
+Owner
+1
+Written provider permission for the exact flows
+Signed artefact in the registry
+Founder
+2
+Legal opinion covering the live operating model
+Opinion on file, matched to
+architecture
+Compliance
+3
+Production credentials provisioned and verified
+Provisioning log, rotation
+rehearsal
+Lead
+4
+Security approval
+Pen-test closure, access review
+Compliance
+5
+Operational readiness
+Runbooks, on-call, status page
+DevOps
+6
+Rollback readiness
+Timed rollback in production
+DevOps
+7
+Explicit launch authorisation
+Signed go-live memo
+Sponsor
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 24 of 29
+
+
+=== PAGE 25 ===
+G.3 · Estimation reconciliation
+v2.1 listed stage effort that, at face value, exceeded some phase calendars. Each phase is reconciled here: person-days, people assigned, what runs in parallel,
+and the buffer.
+Phase
+Person-days
+Calendar
+People
+How it fits
+P0
+5
+1 week
+1–2
+Workshop-led; two people on day one only
+P1
+10
+2 weeks
+1–2
+Assessment is partly sequential; second engineer joins on day 4
+P2
+17
+3 weeks
+2–3
+Requirements and API in parallel; review week 3
+P3
+7 internal
+8 weeks
+0.2
+Waiting, not working — the calendar is counsel's and the providers'
+P4
+10
+2 weeks
+2
+DevOps plus one backend; CI work parallel to compose work
+P5
+31 → 31
+4 weeks (20 days)
+2
+Two engineers × 20 days = 40 capacity; 31 used, 9 buffer
+P6
+24
+4 weeks
+2 + lead
+2 × 20 = 40 capacity; provider-dependent days may block, 16 buffer
+P7
+19
+3 weeks (15 days)
+2
+2 × 15 = 30 capacity; 19 used, 11 buffer for scheduler edge cases
+P8
+35
+5 weeks (25 days)
+1 frontend + 1
+backend
+Frontend is the long pole (25 days); backend support is interleaved
+P9
+17
+3 weeks
+2
+Overlaps P8 close and P10 start; capacity exists
+P10
+30
+4 weeks (20 days)
+2
+2 × 20 = 40; parsing and matching run in parallel, 10 buffer
+P11
+20
+3 weeks (15 days)
+4
+Whole team; parallel tracks (fault, security, load)
+P12
+55
+9 weeks (45 days)
+2–3
+Calendar-bound by 28-day baseline + 30-day measurement
+CONCLUSION
+No phase is over-allocated once people and parallelism are counted, with one exception: P8's frontend load (35 days across 5 weeks with one frontend engineer) is
+tight. v2.2 flags it: either the frontend engineer is joined by a second for two weeks, or P8 extends by a week. This is recorded as an open decision, not silently
+absorbed.
+G.3.1 · Phase 12: how nine weeks fit
+Activity
+Duration
+Window
+Overlap rule
+Production provisioning
+3 days
+W31
+Runs parallel to monitoring setup
+Monitoring and DR
+proofs
+5 days
+W31–W32
+Alert simulation and restore can overlap
+Merchant onboarding
+3 days
+W31–W32
+Can start before tooling is frozen; agreements first
+28-day baseline
+4 weeks
+W32–W35
+Routing disabled; measurement starts immediately
+30-day measurement
+4.3 weeks
+W36–W40
+Starts the day after baseline freeze
+Pilot report
+4 days
+W40
+Drafted during the last week of measurement
+Gradual onboarding
+5 days
+W40+
+Continues after launch; one merchant per week
+Nine weeks is 45 working days. The sequence consumes 4 + 4.3 weeks of calendar for the two measurement windows alone, leaving two weeks for readiness
+and reporting — which is why provisioning, onboarding and monitoring must run concurrently in W31–W32. If any of the three slips, the pilot window moves,
+not the launch.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 25 of 29
+
+
+=== PAGE 26 ===
+G.4 · Phase 1 evidence register
+Every material claim in the repository assessment, with where it was observed. VERIFIED means read in the repository; anything else is labelled.
+Repo
+File / module
+Observed
+Evidence
+Implication
+Hyperswitch
+Cargo.toml , crates/
+38 crates; Rust workspace; Apache 2.0
+VERIFIED
+Adopt as
+engine;
+container-
+first
+Hyperswitch
+crates/hyperswitch_connectors/src/connectors
+332 connector modules
+VERIFIED
+Connector
+build
+avoided
+Hyperswitch
+crates/router/src/core/webhooks/source_verification.rs
+mTLS, source-IP and connector-
+signature verification paths
+VERIFIED
+Provider
+webhook
+verification
+stays in the
+engine
+Hyperswitch
+crates/hyperswitch_domain_models/src/merchant_connector_account.rs
+connector_account_details:
+Encryptable<Secret<Value>>  with
+#[encrypt]
+VERIFIED
+Engine
+stores an
+encrypted
+copy; no
+dynamic
+injection
+found
+Hyperswitch
+config/config.example.toml
+[key_manager] master_enc_key
+(32-byte), [jwekey]  key pairs
+VERIFIED
+Key
+material
+supplied by
+us at boot;
+must live in
+the secret
+manager
+Hyperswitch
+crates/router/src/routes/app.rs  (~2239–2254)
+/{merchant_id}/connectors ,
+/{merchant_id}/connectors/{id} ,
+/connectors/verify
+VERIFIED
+Provisioning
+and rotation
+are API
+operations,
+not manual
+UPI
+Gateway
+git
+commit 0983140 , tag latest-main ,
+v1.1.0 RC, MIT
+VERIFIED
+Reference
+only; no
+code
+copied
+UPI
+Gateway
+app/Services/Verifiers/
+Verifier contract + 5 implementations
+incl. PaytmBusinessVerifier
+scraper
+VERIFIED
+Port the
+contract,
+reject the
+scraper
+UPI
+Gateway
+app/Support/WebhookSignature.php
+HMAC-SHA256 over
+timestamp.body , header t=…,v1=… ,
+300 s tolerance
+VERIFIED
+Our signing
+scheme
+follows this
+shape
+UPI
+Gateway
+app/Models/Order.php
+utr , customer_utr ,
+utr_attempts , REVIEW status,
+MAX_UTR_ATTEMPTS
+VERIFIED
+UTR
+workflow
+has a real
+attempt cap
+to copy
+UPI
+Gateway
+app/Services/VerificationLease.php
+Lease-based single-worker verification
+with recovery audit
+VERIFIED
+Scheduler
+needs a
+lease, not
+just a lock
+Our
+platform
+repository root
+0 source files ( .ts/.py/.rs/.php )
+VERIFIED
+Everything
+in P5
+onward is
+greenfield
+G.5 · Security and PCI DSS responsibilities
+RECOMMENDATION, requiring qualified review: using a hosted checkout and an open-source engine reduces our card-data exposure; it does not remove
+responsibility. The following is the working division, to be confirmed by a QSA or counsel before launch.
+Area
+Our platform
+Hyperswitch
+Provider
+Card data (PAN/CVV)
+Never stored, never in scope of our code
+paths
+Not used in v1 (vault out of scope)
+Collects on its own hosted pages
+Authentication data
+Not received; 3DS handled on provider
+pages
+N/A in v1
+Handles and stores
+Credentials at rest
+Envelope-encrypted, KMS-backed, audit
+on every change
+Field-encrypted by its key manager
+Issues and can revoke
+In transit
+TLS 1.2+, mTLS internally
+TLS + mTLS supported
+TLS
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 26 of 29
+
+
+=== PAGE 27 ===
+Tenant isolation
+Enforced in the repository layer + suite
+Merchant account boundaries
+Merchant-scoped keys
+Key management
+KMS, rotation of KEK and data keys
+master_enc_key  supplied by us
+Their own
+Vulnerability mgmt
+Dependency and image scanning in CI;
+pen test at P11
+Upstream advisories; we track releases
+Their compliance attestations
+Audit integrity
+Append-only table, 24-month retention
+Its own logs
+Its own records
+Incident response
+Runbook, 24 h notification to merchants,
+regulator as advised by counsel
+Upstream disclosure path
+Provider incident comms
+Backup / DR
+RPO 15 min, RTO 1 h, rehearsed
+Its database, our backup policy
+None of ours
+Open questions for qualified review: whether an SAQ-A/A-EP attestation applies to our hosted-checkout flow; whether the engine's database falls inside our
+CDE; and what breach-notification timeline applies under DPDP. None of these is answered by using someone else's software.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 27 of 29
+
+
+=== PAGE 28 ===
+G.6 · UPI status: source of truth for every state
+Status shown
+Source of truth
+What may change it
+Awaiting customer
+Platform (derived from session)
+Provider webhook; session expiry
+Processing
+Engine
+Provider webhook or status read
+Pending verification
+Platform (derived)
+Provider confirmation only
+Succeeded
+Engine (provider evidence)
+A reversal event
+Failed
+Engine (provider evidence)
+A late-success event, flagged as correction
+UTR submitted
+Platform (a flag, not a status)
+Reviewer decision; never changes payment status by itself
+Reversed
+Engine
+Nothing further
+A customer-submitted UTR is evidence attached to a task. It cannot move a payment out of pending verification; only a provider webhook or a provider status
+read can.
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 28 of 29
+
+
+=== PAGE 29 ===
+G.7 · Reconciliation and pilot details
+Case
+Handling
+Historical reports unavailable
+Reconcile forward from the first complete cycle; mark earlier periods "not reconcilable" rather than estimating
+File formats
+CSV and XLSX in v1; parser per provider, versioned; unknown columns surfaced, never guessed
+Duplicate file
+Rejected by content hash; re-upload is a no-op with a notice
+Partial settlements
+Matched as multiple lines against one payment; residual stays open as an exception
+Reversals and refunds
+Matched to the original payment; a refund line without a refund record is an exception
+Adjustments
+Classified separately, never netted silently into fees
+Manual resolution
+Reason code + reviewer + timestamp; resolution is auditable and reversible
+Cost and tax
+Derived only from settlement lines; anything estimated is labelled derived
+G.7.1 · Pilot entry and exit
+Criterion
+Requirement
+Merchant selection
+Two or more providers already active; API-capable or willing to use hosted checkout; monthly volume sufficient for a reading;
+named technical contact
+Provider readiness
+Written permission, production credentials available, settlement report access confirmed
+Integration
+Webhook endpoint reachable; a test payment completed end to end before the baseline starts
+Baseline
+28 days, routing disabled, signed at close
+Measurement
+30 days, routing enabled, daily data completeness checked
+Exit
+Seven metrics captured daily; zero duplicates; one cost discrepancy explained; merchant confirms the dashboard
+Dropout fallback
+Two-merchant pilot with wider intervals; the reserve merchant is activated
+Rollback trigger
+Any duplicate charge, any cross-tenant exposure, or success rate below the baseline for three consecutive days
+G.8 · Revision history
+Version
+Date
+Change
+2.2
+2026-12-03
+Credential architecture resolved; event ownership, state rules and event contracts added; six payment sequences added;
+UPI Gateway four-behaviour mapping with repository locations; sandbox vs production ladder and authorisation checklist;
+estimation reconciliation and Phase 12 fit; Phase 1 evidence register; PCI DSS responsibility matrix; UPI status source-of-
+truth table; reconciliation and pilot criteria. Structure, phases and milestones unchanged.
+2.1
+2026-12-03
+Phases restructured into stages with exit-gate boxes; milestones consolidated.
+2.0
+2026-12-03
+Rebuilt after repository inspection: 13 phases, 114 tasks, 8 ADRs, three timeline scenarios.
+1.0
+2026-12-03
+First client implementation plan (9 phases, milestone gates).
+India-First Payment Platform — NELABS  |  Implementation Plan v2.2
+NELABS · Confidential · Page 29 of 29

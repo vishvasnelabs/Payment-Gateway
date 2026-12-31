@@ -1,0 +1,4 @@
+option,time_to_first_payment,connector_coverage,upi_depth,tenancy_fit,operating_burden,compliance_exposure,upgrade_path,staffing,reversibility,total,note
+A · Deploy engine and UPI Gateway,3,5,3,1,2,2,2,2,3,23,"Fastest initial boot, but two merchant models, two runtimes, and a single-tenant Laravel app that cannot host tenants."
+"B · Engine only, re-implement four behaviours",4,5,3,5,4,4,5,4,4,38,"Recommended. One engine, one product schema, four behaviours rebuilt against tests. UPI depth depends on connector choice."
+C · Build our own connectors,1,2,4,5,3,4,5,1,5,30,"Full control, four to six months before the first payment, and connector maintenance becomes our problem permanently."

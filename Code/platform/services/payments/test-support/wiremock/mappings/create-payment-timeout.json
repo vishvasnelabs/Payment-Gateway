@@ -1,0 +1,22 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/v1/payments",
+    "headers": { "Idempotency-Key": { "matches": ".+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.reference == 'WM-TIMEOUT')]" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "fixedDelayMilliseconds": 1500,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "provider_payment_id": "wm_pay_timeout_001",
+      "status": "succeeded",
+      "amount_minor": 10000,
+      "currency": "INR"
+    }
+  }
+}

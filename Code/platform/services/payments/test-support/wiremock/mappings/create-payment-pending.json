@@ -1,0 +1,21 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/v1/payments",
+    "headers": { "Idempotency-Key": { "matches": ".+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.reference == 'WM-PENDING')]" }
+    ]
+  },
+  "response": {
+    "status": 200,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": {
+      "provider_payment_id": "wm_pay_pending_001",
+      "status": "pending",
+      "amount_minor": 10000,
+      "currency": "INR"
+    }
+  }
+}

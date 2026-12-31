@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 450" width="100%" role="img" aria-label="D07 · Payment lifecycle">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B1F3A"/>
+  </marker>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/>
+  </marker>
+  <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/>
+  </marker>
+</defs>
+<rect width="1000" height="450" fill="#ffffff"/>
+<rect x="60" y="80" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="140.0" y="109.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">CREATED</text>
+<rect x="300" y="80" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="380.0" y="109.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">REQUIRES_ACTION</text>
+<rect x="540" y="80" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="620.0" y="109.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">PROCESSING</text>
+<rect x="800" y="80" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="880.0" y="109.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">SUCCEEDED</text>
+<rect x="540" y="250" width="160" height="50" rx="6" fill="#E8F2FB" stroke="#0066FF" stroke-width="1.2"/>
+<text x="620.0" y="279.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">PENDING_VERIFICATION</text>
+<rect x="800" y="250" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="880.0" y="279.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">FAILED</text>
+<rect x="300" y="250" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="380.0" y="279.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">CANCELLED</text>
+<rect x="800" y="380" width="160" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="880.0" y="409.375" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#111827">REVERSED</text>
+<line x1="220" y1="105" x2="300" y2="105" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="460" y1="105" x2="540" y2="105" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="700" y1="105" x2="800" y2="105" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="620" y1="130" x2="620" y2="250" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#arw)" stroke-dasharray="5 4"/>
+<text x="620.0" y="184.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >no event in 15 s</text>
+<line x1="700" y1="270" x2="800" y2="270" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)" stroke-dasharray="ar"/>
+<text x="750.0" y="264.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >provider confirms</text>
+<line x1="700" y1="120" x2="800" y2="240" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<text x="750.0" y="174.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >confirmed fail</text>
+<line x1="380" y1="130" x2="380" y2="250" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)" stroke-dasharray="5 4"/>
+<text x="380.0" y="184.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >customer abandons</text>
+<line x1="880" y1="130" x2="880" y2="380" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)" stroke-dasharray="ar"/>
+<text x="880.0" y="249.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >reversal</text>
+<text x="500" y="150" text-anchor="start" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="700" fill="#B45309" >no retry while unknown</text>
+</svg>

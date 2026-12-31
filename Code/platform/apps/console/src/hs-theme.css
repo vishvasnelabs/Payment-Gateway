@@ -1,0 +1,449 @@
+/* ── Hyperswitch parity layer ────────────────────────────────────────────────
+   Values here are measured from the vendored control centre, not guessed:
+   · live computed styles on :9000 (font family, 24/600/32 heading, 14/20 inputs, radius 4)
+   · apps/console-hs/config/theme.json (palette the control centre itself consumes)
+   · apps/console-hs/src/screens/Sidebar/Sidebar.res (sidebar 300px)
+   · tailwind.config.js (fontFamily "InterDisplay")
+
+   Accessibility (decision B): the design is preserved and two of their colours are
+   nudged to clear WCAG AA, each with the measured ratio beside it. Anything that met
+   AA is kept exactly as theirs.
+
+   The webfont is SIL OFL 1.1; notice and provenance in public/fonts/LICENSE-InterDisplay.txt.
+   ────────────────────────────────────────────────────────────────────────── */
+
+@font-face {
+  font-family: "InterDisplay";
+  src: url("/fonts/InterDisplay-Regular.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "InterDisplay";
+  src: url("/fonts/InterDisplay-Italic.woff2") format("woff2");
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: "InterDisplay";
+  src: url("/fonts/InterDisplay-Medium.woff2") format("woff2");
+  font-weight: 500; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "InterDisplay";
+  src: url("/fonts/InterDisplay-SemiBold.woff2") format("woff2");
+  font-weight: 600; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "InterDisplay";
+  src: url("/fonts/InterDisplay-Bold.woff2") format("woff2");
+  font-weight: 700; font-style: normal; font-display: swap;
+}
+
+/* The theme file scopes its tokens to :root[data-theme="hyperswitch"] - specificity
+   (0,2,0) - which outranks a plain :root and even html:root. Matching that selector
+   exactly, and coming later in the cascade, is what makes these values win. */
+html:root,
+:root[data-theme="hyperswitch"] {
+  /* Their stack leads with InterDisplay; Inter stays as the fallback. */
+  --font-sans: "InterDisplay", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Type scale. These variables were referenced 13 times in the console and defined
+     nowhere, so every heading silently fell back to the inherited size. */
+  --type-size-xs: 12px;
+  --type-size-sm: 13px;
+  --type-size-md: 14px;
+  --type-size-body: 16px;
+  --type-size-lg: 20px;   /* their card titles are 20/600, ours were 14 */
+  --type-size-xl: 24px;
+  --type-size-title: 28px;  /* their page/greeting heading */
+
+  /* The theme redefines these (--radius-sm was 6px), so the input corners were wrong
+     even though every rule pointing at them was correct. Their inputs are 4px. */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  --type-leading-tight: 1.25;
+  --type-leading-normal: 1.5;   /* their body: 16/24 */
+
+  /* Palette. #006DF9 on #FCFCFD measures 4.50 — exactly AA, kept as theirs.
+     #1C6DEA active nav measures 4.63 — AA, kept. */
+  --colour-primary: #006DF9;
+  --colour-primary-hover: #0860DD;
+  --colour-primary-tint: #EBF2FF;
+  --colour-primary-ink: #0053C7;        /* 6.10 on the tint; their #006DF9 was 4.10 */
+  --colour-on-primary: #FFFFFF;
+  --hs-button: #0F6BEE;                 /* 4.82 with white text; their #1272F9 was 4.37 */
+  --hs-button-hover: #0860DD;           /* their own hover colour, 5.63 */
+
+  --hs-sidebar: #FCFCFD;
+  --hs-sidebar-ink: #525866;            /* 6.95 on the sidebar */
+  --hs-sidebar-ink-active: #1C6DEA;     /* 4.63 on the sidebar */
+
+  --hs-border: #E1E4EA;
+  --hs-border-input: rgba(204, 210, 226, 0.75);
+  --hs-ink: #111827;
+  --hs-ink-muted: #525866;              /* 7.13 on white */
+  --hs-ink-subtle: #5F6B7A;             /* 5.43 on white - captions still pass AA */
+  --hs-canvas: #F7F8FA;
+  --hs-card: #FFFFFF;
+  --hs-card-pad: 20px;
+
+  /* hyperswitch.css lays the shell out from --nd-sidebar-w and pads cards and radii
+     from its own nd-* names; keep those in step rather than fighting every rule. */
+  --nd-sidebar-w: 300px;
+  --nd-card-pad: 20px;
+  --nd-radius: 12px;
+
+  /* Geometry measured from their shell. */
+  --layout-sidebar: 300px;
+  --layout-header: 64px;
+  --layout-row-height: 44px;
+  --layout-control: 40px;
+  --layout-hit-target: 44px;
+  --layout-content-max: 1280px;
+}
+
+/* ── Component parity ──────────────────────────────────────────────────────
+   These repeat a few declarations from styles.css on purpose: hyperswitch.css is
+   imported after it and re-defines the same selectors. Living at the end of the
+   cascade is the only way the measured values actually reach the screen. */
+
+body { font: 400 var(--type-size-body)/var(--type-leading-normal) var(--font-sans); }
+
+/* hyperswitch.css hard-codes the grid column, so the token never reached the layout. */
+.shell { grid-template-columns: var(--layout-sidebar) 1fr; }
+.sidebar { background: var(--hs-sidebar); border-right: 1px solid var(--hs-border); }
+
+.nav a { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--hs-sidebar-ink); }
+.nav a:hover { background: #F1F3F7; color: var(--hs-ink); }
+.nav-label { color: #8792A8; font-size: 11px; font-weight: 600; letter-spacing: .06em; padding: 16px 12px 6px; }
+
+.topbar { border-bottom: 1px solid var(--hs-border); background: var(--hs-card); }
+.topbar h1 { font-size: var(--type-size-title); font-weight: 600; letter-spacing: -.01em; }
+.content { padding: 24px; max-width: var(--layout-content-max); }
+
+.card { background: var(--hs-card); border: 1px solid var(--hs-border); border-radius: var(--radius-lg); padding: var(--hs-card-pad); }
+.card h2 { font-size: var(--type-size-md); font-weight: 600; }
+
+.kpi { border-radius: var(--radius-lg); padding: 18px 20px; }
+.kpi .value { font-size: var(--type-size-xl); font-weight: 600; letter-spacing: -.02em; }
+
+.btn { min-height: var(--layout-control); padding: 0 16px; border-radius: var(--radius-md); font-size: var(--type-size-md); font-weight: 500; }
+.btn-primary { background: var(--hs-button); color: var(--colour-on-primary); }
+.btn-primary:hover { background: var(--hs-button-hover); }
+
+.input, .select { min-height: var(--layout-control); border: 1px solid var(--hs-border-input); border-radius: var(--radius-sm); font-size: var(--type-size-md); }
+.input:focus, .select:focus { border-color: var(--colour-primary); }
+
+th, td { padding: 0 16px; height: var(--layout-row-height); font-size: var(--type-size-md); border-bottom: 1px solid var(--hs-border); }
+
+/* hyperswitch.css wins some of these on specificity (`.nav a.nav-leaf`, `tbody td`).
+   Same selectors, later in the cascade, so the measured values land. */
+.nav a.nav-leaf, .nav-group-head { min-height: 36px; padding: 0 12px; border-radius: 8px; font-size: 14px; }
+.nav-section { font-size: 11px; letter-spacing: .06em; color: #8792A8; padding: 16px 12px 6px; }
+thead th { font-size: 11px; }
+tbody td { font-size: var(--type-size-md); color: var(--hs-ink-muted); }
+.content .input, .content .select { min-height: var(--layout-control); border-radius: var(--radius-sm); font-size: var(--type-size-md); }
+.card { padding: var(--nd-card-pad); border-radius: var(--nd-radius); }
+
+/* Their inputs are 4px. A `.filters input` style was out-specifying the class rule. */
+.content input.input, .content select.select, .filters input, .filters select { border-radius: var(--radius-sm); }
+
+/* ── Measured from the supplied control-centre screenshot (Retina 2x, 1512x982) ────
+   rail 0-55px · sidebar border at 355px · content white · cards #E4E3EC · buttons #2F68E5 */
+html:root,
+:root[data-theme="hyperswitch"] {
+  --hs-canvas: #FFFFFF;
+  --hs-border: #E4E3EC;
+  --hs-panel: #F5F7FA;
+  --hs-button: #2F68E5;
+  --hs-button-hover: #2559C9;
+  --hs-card-pad: 24px;
+  --layout-rail: 55px;
+}
+
+.shell { grid-template-columns: var(--layout-rail) var(--layout-sidebar) minmax(0, 1fr); }
+.shell.is-collapsed { grid-template-columns: var(--layout-rail) minmax(0, 1fr); }
+
+.rail {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 18px 0; background: #FCFCFD; border-right: 1px solid var(--hs-border);
+  position: sticky; top: 0; height: 100vh;
+}
+.rail-mark {
+  width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--hs-button); color: #fff; font-weight: 700; font-size: 15px;
+}
+.rail-avatar {
+  width: 34px; height: 30px; border-radius: 6px; display: grid; place-items: center;
+  border: 1px solid var(--hs-border); color: var(--hs-button);
+  background: #fff; font-size: 12px; font-weight: 600;
+}
+
+/* Their nav is roomier than ours was: 48px rows at 15px, icons 20px. */
+.nav a.nav-leaf, .nav-group-head { min-height: 48px; padding: 0 14px; border-radius: 10px; font-size: 15px; gap: 12px; }
+.nav a.nav-leaf svg, .nav-group-head svg { width: 20px; height: 20px; }
+.nav { padding: 8px 14px 16px; gap: 2px; }
+.nav-section { font-size: 11px; padding: 18px 14px 6px; }
+
+.side-account .caption { font-size: 12px; }
+.account-btn { min-height: 52px; border-radius: 10px; }
+
+.topbar { padding: 0 24px; }
+.card { border-radius: 12px; padding: var(--hs-card-pad); }
+.btn { height: 40px; border-radius: 8px; }
+.btn-primary { background: var(--hs-button); }
+.btn-primary:hover { background: var(--hs-button-hover); }
+.content { padding: 28px 32px 72px; }
+
+/* Their canvas is white, not the tinted grey we were using. */
+body { background: var(--hs-canvas); }
+.main { background: var(--hs-canvas); }
+.content { background: var(--hs-canvas); }
+
+/* Card headings and the page title were noticeably smaller than theirs. */
+.card h2 { font-size: var(--type-size-lg); font-weight: 600; letter-spacing: -.01em; margin: 0 0 16px; }
+.content h1 { font-size: var(--type-size-title); font-weight: 600; letter-spacing: -.02em; }
+.kpi .label { font-size: 13px; font-weight: 500; color: var(--hs-ink-muted); }
+.kpi .value { font-size: 26px; }
+.thead th, thead th { font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #7C8698; }
+
+/* Footer was cramped: the two lines sat on one another and clipped at the bottom. */
+.side-user {
+  margin: 8px 12px 12px; padding: 10px 12px; border-top: 1px solid var(--hs-border);
+  gap: 10px; border-radius: 10px; min-height: 56px; align-items: center;
+}
+.side-user .avatar { width: 30px; height: 30px; font-size: 11px; }
+.side-user .id { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.side-user .id .a, .side-user .id .b {
+  display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35;
+}
+.side-user .id .a { font-size: 13px; }
+.side-user .id .b { font-size: 11.5px; color: var(--hs-ink-muted); }
+
+/* Submenu rows were much tighter than the top-level ones. */
+.nav-items { padding: 2px 0 6px; }
+.nav a.nav-item { min-height: 40px; padding: 0 14px 0 44px; font-size: 14px; border-radius: 8px; }
+
+/* ── Phone and tablet ──────────────────────────────────────────────────────
+   Desktop is the primary surface (the shell is a 3-column grid). Below 1024px the
+   sidebar becomes an overlay drawer, and below 640px the content stacks. Tables keep
+   their columns and scroll inside their card: restacking a payment row into cards
+   would lose the column meaning that makes the numbers readable. */
+
+.nav-toggle {
+  display: none; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 8px; border: 1px solid var(--hs-border);
+  background: #fff; color: var(--hs-ink); font-size: 17px; line-height: 1; cursor: pointer;
+  flex: none;
+}
+.nav-scrim { display: none; }
+
+@media (max-width: 1024px) {
+  .shell, .shell.is-collapsed { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .nav-toggle { display: inline-flex; }
+
+  .sidebar {
+    position: fixed; inset: 0 auto 0 0; width: min(86vw, 320px); z-index: 40;
+    transform: translateX(-100%); transition: transform .18s ease;
+    box-shadow: 0 12px 40px rgba(16, 24, 40, .18);
+  }
+  .shell.nav-open .sidebar { transform: translateX(0); }
+  .nav-scrim {
+    display: block; position: fixed; inset: 0; z-index: 39;
+    background: rgba(16, 24, 40, .35); opacity: 0; pointer-events: none;
+    transition: opacity .18s ease; border: 0; padding: 0;
+  }
+  .shell.nav-open .nav-scrim { opacity: 1; pointer-events: auto; }
+
+  .content { padding: 20px 20px 56px; }
+  .topbar { padding: 0 16px; gap: 10px; }
+  .top-search { display: none; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .grid-2, .grid-1-1 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .content { padding: 16px 14px 48px; }
+  .kpis { grid-template-columns: minmax(0, 1fr) !important; }
+  .content h1 { font-size: 22px; }
+  .card { padding: 16px; border-radius: 10px; }
+  .kpi .value { font-size: 22px; }
+  .topbar { min-height: 56px; }
+
+  /* A 44px hit target is the minimum that stays usable with a thumb. */
+  .btn { min-height: 44px; }
+  .input, .select { min-height: 44px; }
+
+  /* Tables scroll inside their card rather than pushing the page sideways. */
+  .table-wrap { -webkit-overflow-scrolling: touch; }
+  .table { min-width: 560px; }
+
+  .row { flex-wrap: wrap; }
+  .filters { flex-wrap: wrap; gap: 8px; }
+  .filters .field, .filters .input, .filters .select { min-width: 0; width: 100%; }
+
+  /* Forms go full width; a 40% column on a phone is unusable. */
+  .card form { max-width: none !important; }
+  form .row { flex-direction: column; align-items: stretch; }
+}
+
+/* ── Page head, matching the reference's content-first heading ──────────────
+   Their heading sits inside the content column, not in a title bar, and section
+   headings between card groups are far larger than the 14px we were using. */
+.page-head { margin: 2px 0 20px; }
+.page-head h1 { font-size: 30px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 0; }
+.page-head .sub { color: var(--hs-ink-muted); font-size: 16px; margin-top: 6px; }
+.section-title { font-size: 18px; font-weight: 600; letter-spacing: -.01em; margin: 26px 0 12px; }
+.section-note { font-size: 13px; margin: -6px 0 12px; }
+
+/* ── Home dashboard, matched to the reference ───────────────────────────────
+   Their home sets a 32px heading with 18px subcopy, 32px card padding and a
+   ~56px gap between blocks. Ours used 14px section labels and 11.5px KPI text,
+   which read as a dense admin table rather than a dashboard. */
+.page-head h1 { font-size: 32px; }
+.page-head .sub { font-size: 18px; margin-top: 10px; }
+.home .section-title { font-size: 32px; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; margin: 56px 0 6px; }
+.home .section-sub { font-size: 18px; line-height: 1.45; color: var(--hs-ink-muted); margin: 0 0 24px; }
+.home .grid-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.home .kpi { padding: 32px; border-radius: 12px; }
+.home .kpi .label { font-size: 15px; font-weight: 500; color: var(--hs-ink-muted); letter-spacing: 0; }
+.home .kpi .value { font-size: 40px; font-weight: 600; letter-spacing: -.02em; line-height: 1.1; margin-top: 10px; }
+.home .kpi .meta { font-size: 13px; line-height: 1.45; margin-top: 8px; color: var(--hs-ink-subtle); }
+.home .kpi .spark { right: 24px; bottom: 24px; }
+.home .grid-2 { gap: 24px; }
+.home .card { padding: 32px; }
+.home h2 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; }
+.home .filters { margin-bottom: 8px; }
+@media (max-width: 1180px) { .home .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .home .grid-kpi { grid-template-columns: 1fr; } .page-head h1, .home .section-title { font-size: 26px; } }
+
+/* A warning nobody can read is not a warning. */
+.topbar .testmode { font-size: 13px; min-height: 34px; padding: 0 14px; gap: 8px; border-width: 1px; }
+.topbar .testmode strong { font-weight: 600; }
+
+/* Uneven card bottoms read as a layout bug even when every card is correct. */
+.home .kpi { min-height: 176px; }
+.home .kpi .marker { opacity: .9; }
+
+/* Sidebar chevrons were small enough to look like dust. */
+.nav-group .caret, .nav-group svg.chevron { opacity: .75; width: 12px; height: 12px; }
+
+/* ── Sidebar scroll containment ─────────────────────────────────────────────
+   .nav had overflow-y:auto but no flex sizing, so it grew to content height
+   inside a 100vh column: the last groups spilled out and the workspace card
+   painted over them, swallowing clicks on Analytics/Developers/Team/Settings. */
+.sidebar { overflow: hidden; }
+.sidebar .nav { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.sidebar .side-user { flex: 0 0 auto; }
+/* A scrolling region must not trap the keyboard: give it a visible focus ring. */
+.sidebar .nav:focus-visible { outline: 2px solid var(--hs-blue-500, #0F6BEE); outline-offset: -2px; }
+
+/* ── Collapsed navigation ───────────────────────────────────────────────────
+   .shell.is-collapsed set the sidebar column to 0px, but a grid item refuses to shrink
+   below its content, so a 300px sidebar kept painting over the page and its links
+   landed at x=767. Collapsing has to remove it from the flow, not squeeze it. */
+/* Collapse is animated by moving the drawer, not by squeezing a grid track: a 0px
+   track is re-opened by the item's automatic minimum, and animating track sizes fights
+   the content. The sidebar is fixed, and the content's offset animates instead. */
+.shell { grid-template-columns: var(--layout-rail) minmax(0, 1fr); }
+.sidebar {
+  position: fixed; left: var(--layout-rail); top: 0; width: var(--layout-sidebar);
+  height: 100vh; z-index: 20; min-width: 0;
+  transition: transform .26s cubic-bezier(.4, 0, .2, 1), opacity .18s ease, visibility 0s linear 0s;
+}
+.main {
+  grid-column: 2; margin-left: var(--layout-sidebar);
+  transition: margin-left .26s cubic-bezier(.4, 0, .2, 1);
+}
+.shell.is-collapsed .sidebar {
+  transform: translateX(calc(-1 * var(--layout-sidebar)));
+  opacity: 0; pointer-events: none; visibility: hidden;
+  transition: transform .26s cubic-bezier(.4, 0, .2, 1), opacity .16s ease, visibility 0s linear .26s;
+}
+.shell.is-collapsed .main { margin-left: 0; }
+.shell.is-collapsed .nav-toggle { display: inline-flex; }
+
+@media (max-width: 980px) {
+  /* The drawer owns the sidebar at this width, whatever the collapse flag says. */
+  .shell.is-collapsed .sidebar { display: flex; visibility: visible; opacity: 1; transform: translateX(-100%); }
+  .shell.is-collapsed .nav-toggle { display: inline-flex; }
+}
+
+/* The rail mark is clickable, so it must look and behave like a control. */
+.rail-mark {
+  border: 0; padding: 0; cursor: pointer; font: inherit;
+  width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--hs-button); color: #fff; font-weight: 700; font-size: 15px;
+  transition: background .15s ease, transform .15s ease;
+}
+.rail-mark:hover { background: var(--hs-button-hover); }
+.rail-mark:active { transform: scale(.96); }
+.rail-mark:focus-visible { outline: 2px solid var(--hs-button); outline-offset: 2px; }
+.shell.is-collapsed .rail-mark { box-shadow: 0 0 0 3px rgba(47, 104, 229, .16); }
+
+/* Keep the drawer's contents at full width while the column narrows, so labels slide out
+   instead of reflowing character by character. */
+.sidebar > * { min-width: 300px; }
+@media (max-width: 1024px) { .sidebar > * { min-width: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell, .sidebar { transition: none !important; }
+}
+
+/* A 0px track is not honoured while the item inside keeps a 300px automatic minimum:
+   the track simply grows back. Let the sidebar itself shrink to nothing and clip. */
+
+
+/* Below 1024px the sidebar is an overlay drawer: the content must start at the edge,
+   otherwise the 300px offset leaves a permanent gutter with no sidebar in it. */
+@media (max-width: 1024px) {
+  /* One column: the rail is hidden and the sidebar is an overlay. */
+  .shell, .shell.is-collapsed { grid-template-columns: minmax(0, 1fr) !important; }
+  .main { margin-left: 0 !important; grid-column: auto !important; }
+  .shell.is-collapsed .main { margin-left: 0 !important; }
+  /* No icon rail down here, so the drawer starts at the viewport edge. */
+  /* Must beat the base rule added for the desktop drawer (z-index 20), or the scrim sits
+     on top of the open drawer and swallows every tap. */
+  .sidebar { left: 0; z-index: 40; transition: transform .26s cubic-bezier(.4, 0, .2, 1), opacity .18s ease; }
+  .shell.is-collapsed .sidebar { transform: translateX(-100%); opacity: 1; visibility: visible; }
+}
+
+/* The drawer is a vertical list. Below 1024px a leftover base rule switched the nav to a
+   wrapping row, which laid the items out sideways and pushed them outside the drawer. */
+@media (max-width: 1024px) {
+  .sidebar .nav { flex-direction: column; flex-wrap: nowrap; overflow-x: hidden; }
+  .nav-label, .nav-section { width: auto; }
+}
+
+/* ── Payments closed ────────────────────────────────────────────────────────
+   The single fact that matters on this screen, so it sits above the greeting
+   rather than as a chip in the header. Amber is the warning colour already in
+   use; white on #7A4A00 measures 6.97 and the body text 6.97 on #FFF6E5. */
+.closed-strip {
+  display: flex; align-items: center; gap: 16px;
+  padding: 16px 20px; margin: 0 0 20px;
+  background: #FFF6E5; border: 1px solid #F3D9A4; border-left: 3px solid #C98A00;
+  border-radius: 12px;
+}
+.closed-strip .badge {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; background: #C98A00; color: #fff;
+  font-weight: 700; font-size: 15px;
+}
+.closed-strip .body { min-width: 0; }
+.closed-strip strong { display: block; font-size: 15px; font-weight: 600; color: #7A4A00; }
+.closed-strip p { margin: 3px 0 0; font-size: 14px; line-height: 1.4; color: #7A4A00; }
+.closed-strip .action {
+  margin-left: auto; flex: none; display: inline-flex; align-items: center;
+  height: 36px; padding: 0 14px; border-radius: 8px;
+  background: #7A4A00; color: #fff; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.closed-strip .action:hover { background: #613B00; }
+@media (max-width: 760px) {
+  .closed-strip { flex-wrap: wrap; }
+  .closed-strip .action { margin-left: 44px; }
+}

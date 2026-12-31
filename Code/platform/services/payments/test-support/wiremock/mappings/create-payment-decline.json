@@ -1,0 +1,16 @@
+{
+  "priority": 1,
+  "request": {
+    "method": "POST",
+    "url": "/v1/payments",
+    "headers": { "Idempotency-Key": { "matches": ".+" } },
+    "bodyPatterns": [
+      { "matchesJsonPath": "$[?(@.reference == 'WM-DECLINE')]" }
+    ]
+  },
+  "response": {
+    "status": 422,
+    "headers": { "Content-Type": "application/json" },
+    "jsonBody": { "error": "payment_declined", "message": "Simulated provider decline" }
+  }
+}

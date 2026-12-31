@@ -1,0 +1,25 @@
+capability,verdict,evidence,phase
+Payment create / read / refund API,Reuse as-is,"Routes confirmed at /payments, /payments/{id}, /refunds; 68 + 20 handlers",P6
+Payment lifecycle state machine,Reuse as-is,Engine owns authoritative state; statuses mapped in plan §C,P6
+Provider webhook verification,Reuse as-is,"source_verification.rs: mTLS, source IP, connector signature",P6
+Connector credential storage,Reuse as-is,connector_account_details is Encryptable<Secret<Value>> with #[encrypt],P6
+Connector breadth,Reuse as-is,332 modules; 6 support UPI collect,P6
+Merchant account model,Reuse with configuration,One engine merchant account per tenant; created by API,P6
+Routing engine (euclid),Reuse with configuration,"26 files in euclid; strategy families present, not tuned for our scoring",P6
+Retries and idempotency inside a payment,Reuse with configuration,Engine-internal; behaviour must be configured and observed,P6
+Refund execution,Reuse with configuration,POST /refunds exists; status read path needs confirmation,P6
+UPI collect,Reuse with configuration,6 connectors; Razorpay uses /v1/payments/create/upi,P7
+UPI intent,Extend,5 connectors implement UpiIntent; Razorpay does not,P7
+UPI QR,Extend,Only adyen and klarna implement UpiQr,P7
+Cashfree connectivity,Not present,No cashfree module in 332 connectors; enum has no variant,P6 — decision
+Settlement reports,Rebuild,No settlement ingestion in the engine; file/API per provider,P10
+Reconciliation and matching,Rebuild,Not an engine concern; ours by design,P10
+Cost attribution,Rebuild,Not in the engine; derived from settlement lines,P10
+Merchant console and checkout,Rebuild,Engine has a control center; ours is multi-tenant product surface,P8
+Pending verification scheduler,Rebuild (pattern),"UPI Gateway lease pattern is the reference; code is Laravel, not ported",P7
+UTR evidence workflow,Rebuild (pattern),"utr, customer_utr, utr_attempts, MAX_UTR_ATTEMPTS in Order model",P7
+Timestamped HMAC signing,Reuse pattern,"WebhookSignature.php: SHA-256 over timestamp.body, 300 s tolerance",P6
+UPI Gateway application as a service,Reject,"Single-tenant schema, second runtime, duplicate merchant model",—
+Paytm consumer-app scraper,Reject,"Unofficial, unpermitted, breaks silently",—
+Independent QR issuance,Reject,Only the payee PSP may issue a UPI QR,—
+Account rotation and pooling,Reject,Excluded by the operating model,—

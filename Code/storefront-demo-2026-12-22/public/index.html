@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalaa &amp; Co. — Handcrafted homeware</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="demo-ribbon"><span>DEMO STOREFRONT</span> Connected to the Nelabs demo environment · simulated UPI payment · no real money moves</div>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="Kalaa and Co. home">
+      <span class="brand-mark">K</span>
+      <span class="brand-name">Kalaa <em>&amp;</em> Co.</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <a class="active" href="#">Shop</a>
+      <a href="#">Collections</a>
+      <a href="#">Our studio</a>
+      <a href="#">Journal</a>
+    </nav>
+    <div class="header-tools">
+      <button class="icon-btn" aria-label="Search" type="button">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6.2"/><path d="m16 16 4 4"/></svg>
+      </button>
+      <button class="bag-btn" type="button" aria-label="Bag">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
+        <span class="bag-count" id="bagCount">1</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="product-view" id="productView">
+      <div class="product-gallery">
+        <div class="gallery-main">
+          <span class="gallery-tag">Handcrafted in Jaipur</span>
+          <img src="/assets/oja-lamp.svg" alt="Oja ceramic table lamp with a warm amber shade on a stone plinth" />
+        </div>
+        <div class="gallery-strip">
+          <div class="gallery-thumb is-selected"><img src="/assets/oja-lamp.svg" alt="Oja lamp front view" /></div>
+          <div class="gallery-thumb detail"><img src="/assets/oja-lamp.svg" alt="Oja lamp detail" /></div>
+          <div class="gallery-thumb amber"><img src="/assets/oja-lamp.svg" alt="Oja lamp lit" /></div>
+        </div>
+      </div>
+
+      <div class="product-info">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#">Shop</a><span>/</span><a href="#">Lighting</a><span>/</span><span>Oja</span></nav>
+        <p class="eyebrow">Small-batch ceramics · 2026 edition</p>
+        <h1>Oja Ceramic<br />Table Lamp</h1>
+        <div class="rating-row"><span class="stars">★★★★★</span><span>4.9 · 128 studio notes</span></div>
+        <p class="price">₹2,499 <span class="price-note">incl. GST</span></p>
+        <p class="lede">A hand-thrown stoneware base finished in toasted ivory, topped with a pleated linen shade that casts a soft, amber glow. Each piece is glazed and signed in our Jaipur studio.</p>
+
+        <div class="option-row">
+          <span class="option-label">Glaze</span>
+          <div class="swatches" role="radiogroup" aria-label="Glaze">
+            <button class="swatch is-selected" type="button" aria-label="Ivory" style="--sw:#E8DFCF"></button>
+            <button class="swatch" type="button" aria-label="Clay" style="--sw:#BC7D5F"></button>
+            <button class="swatch" type="button" aria-label="Moss" style="--sw:#5E725F"></button>
+            <span class="swatch-name">Ivory</span>
+          </div>
+        </div>
+
+        <div class="buy-row">
+          <div class="qty" aria-label="Quantity">
+            <button type="button" data-qty="-1" aria-label="Decrease quantity">−</button>
+            <span id="qtyValue">1</span>
+            <button type="button" data-qty="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button class="btn btn-dark" id="buyNow" type="button">Buy now <span>→</span></button>
+        </div>
+        <button class="btn btn-ghost" id="addToBag" type="button">Add to bag</button>
+
+        <ul class="assurances">
+          <li><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.7"/><circle cx="17.5" cy="18" r="1.7"/></svg> Free delivery in 3–5 days</li>
+          <li><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3 5 6v5c0 4.2 2.8 7.6 7 9.2 4.2-1.6 7-5 7-9.2V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg> Secure UPI checkout via Nelabs</li>
+          <li><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v5h5"/></svg> 7-day studio returns</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="story-strip">
+      <div><span class="story-num">01</span><h3>Thrown by hand</h3><p>Each base is shaped on the wheel, dried slowly and fired twice for a durable stoneware finish.</p></div>
+      <div><span class="story-num">02</span><h3>Natural linen shade</h3><p>Pleated, hand-stitched and lined to diffuse light into a warm, even glow.</p></div>
+      <div><span class="story-num">03</span><h3>Made to be kept</h3><p>Small imperfections in the glaze are part of the piece — no two lamps are quite alike.</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Kalaa &amp; Co. · Demo storefront</span>
+    <span>Payments orchestrated by <strong>Nelabs</strong> · demo environment</span>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

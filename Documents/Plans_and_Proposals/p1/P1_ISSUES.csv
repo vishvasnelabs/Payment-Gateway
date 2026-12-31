@@ -1,0 +1,6 @@
+id,symptom,diagnosis,resolution,verification
+I1,Docker daemon not running,Cannot connect to unix:///…/docker.sock,"Started Docker Desktop; daemon up in 10 s, 14 containers resumed",docker info → ServerVersion 29.9.3; /health 200
+I2,Config query failed,"column ""value"" does not exist","Column is config, not value — query corrected","select config from configs → {""mode"":""legacy""}"
+I3,UPI Gateway container up but no listener,curl :8100 → 000; container command is sleep infinity,Started php artisan serve inside the container,"root 200, /docs 200, /dashboard 302"
+I4,API returned route not found,POST /api/orders → 404,Routes are prefixed /api/v1 in routes/api.php,route:list shows api/v1/orders
+I5,API returned 401 with a valid-looking key,Invalid API key or secret,"Sandbox is selected by key prefix test_key_, not by header",POST /api/v1/orders → 201

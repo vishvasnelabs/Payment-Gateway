@@ -1,0 +1,13 @@
+gate,criterion,plan_source,evidence,verdict,what_closes_it
+M0,Every capability classified,P0 sign-off checks · p9,"77 capabilities, four classes, a reason on every row — Phase 0 pack §4",Met,—
+M0,Exclusions written,Stage 0.1 · p9,"13 exclusions with reason, enforcement and reopening condition — §3",Met (unsigned),Signature on the charter adopts §3
+M0,Each success measure has a number and a date,Stage 0.2 · p9,"S1, S2, S3 with thresholds, dates, evidence source and owner — §5",Met,—
+M0,Every risk has an owner and a signal,Stage 0.3 · p9,"8 risks, each with an observable signal, owner, priced response — §7",Met,—
+M0,T0 fixed,Part E · p22,"T0 proposed at Monday 7 December 2026, W40 ends 10 September 2027 — §8","Proposed, not ratified",Signature ratifies the date
+M0,"Charter signed by sponsor, engineering and compliance",M0 exit gate · p9,Charter complete and issued; three signature lines blank — §10,Not met,Three dated signatures
+M1,"Every matrix row has a verdict, an evidence line and a phase",P1 sign-off checks · p10,"24 rows, each with verdict, observation and phase — P1 pack §3",Met,—
+M1,No capability marked reusable without an observation,P1 sign-off checks · p10,"Every reuse verdict cites a route, a file, a column or a count from the tree",Met,—
+M1,The unofficial verifier is explicitly rejected with reasoning,P1 sign-off checks · p10,"Paytm consumer-app scraper rejected: unofficial, unpermitted, breaks silently — §3",Met,—
+M1,The chosen option names its rejected alternatives,P1 sign-off checks · p10,Option B recommended; A and C scored on nine criteria with reasons — §4,Met,—
+M1,Gap list with weeks,Stage 1.4 · p10,"5 gaps, 11–15 weeks, one requiring a sponsor decision — §5",Met (unsigned),Signature adopts the list
+M1,Six-verdict matrix and integration option signed,M1 exit gate · p10,Both complete; no signature,Not met,Head of Engineering signature

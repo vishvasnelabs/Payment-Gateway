@@ -1,0 +1,78 @@
+area,capability,class,reason
+Payments,One API to create a payment across providers,v1,The product's core promise; P5 builds it against a mock first
+Payments,"Idempotent create, replay of the original response",v1,Duplicate prevention is the reason a merchant switches to us
+Payments,Read payment status and history,v1,Every screen and every integration needs it
+Payments,Customer-initiated verification (rate-limited),v1,The honest answer to an unclear payment
+Payments,Cancel before authorisation,v1,Allowed transition; after authorisation it becomes a refund
+Payments,Payment links and invoices,post,"Needs pricing, tax and a document template decision"
+Payments,Partial capture,post,Provider-dependent and outside the v1 state machine
+Payments,Subscriptions and e-mandates,post,"A separate lifecycle (mandate registration, debit scheduling)"
+Payments,"Split payments, marketplace settlement",never,Would make us a payment aggregator holding funds
+Payments,Payouts to third parties,never,Fund custody; excluded in the charter and enforced by a CI gate
+Payments,Wallet or stored balance,never,Custody by another name
+Payments,IMPS / NEFT / RTGS initiated by us,never,Direct bank connectivity; outside the operating model
+Payments,Direct NPCI or bank connectivity,never,We reach UPI only through an approved provider
+Payments,Issue our own UPI QR,never,Only the payee PSP may issue a UPI QR
+Payments,Account rotation or VPA pooling,never,Explicitly excluded; rejected in ADR-002
+Routing & permission,"Merchant routing rules: order, allow, deny",v1,Deterministic and explainable before intelligent routing
+Routing & permission,"Permission registry with evidence, scope and expiry",v1,Turns a policy into a control the code checks
+Routing & permission,Fail-closed gating before capability checks,v1,A provider without written permission is not a candidate
+Routing & permission,Decision ledger with replay from stored inputs,v1,Answers 'why this provider' without reconstruction
+Routing & permission,"Intelligent routing (success, latency, cost)",pilot,Needs real volume before it can beat a fixed order
+Routing & permission,Per-method weighting UI,post,Only useful once intelligent routing has evidence
+Routing & permission,Cost-optimised routing on verified fees,post,"Blocked until cost is verified, not estimated"
+Routing & permission,Failover on provider-confirmed failure only,v1,Failover on an unknown outcome risks a second charge
+Providers & credentials,"Two providers at launch: Razorpay, Cashfree",v1,Named in the plan; a third is added by runbook
+Providers & credentials,Connector capability matrix per provider,v1,A connector existing is not evidence a flow works
+Providers & credentials,Credential vault with rotation and revocation,v1,Platform holds the version of record; engine holds a copy
+Providers & credentials,Provider onboarding runbook,v1,"Onboarding is commercial, permission is written, credentials are issued"
+Providers & credentials,Third provider integration,pilot,After the first two prove the abstraction
+Providers & credentials,Merchant-custody credentials (Mode B),post,Deferred by ADR-003; adds six weeks before the first payment
+UPI,UPI intent handoff to the customer's app,v1,Primary conversion path in the target market
+UPI,Provider-issued QR display,v1,Fallback where intent fails
+UPI,Pending verification with scheduler and lease,v1,The one behaviour that decides whether the product is trusted
+UPI,UTR as evidence with an attempt cap,v1,"Evidence, never proof; enforced by an adversarial test"
+UPI,Manual review queue for unresolved cases,v1,Exhaustion must land somewhere with a name
+UPI,Daily unresolved report,v1,A queue that is empty or explained every morning
+UPI,UPI AutoPay / recurring mandates,post,Separate mandate lifecycle; not pilot scope
+UPI,Status by scraping a consumer app,never,Unpermitted and breaks silently; rejected in ADR-002
+Refunds,Full refund with idempotency and cap check,v1,Partial refunds are out of scope in v1
+Refunds,Refund status and ambiguous-response handling,v1,Verify before retry; never a second refund
+Refunds,Partial refunds,post,State machine and provider mapping do not support it yet
+Refunds,Refund to an alternate instrument,never,The provider decides the instrument; we do not hold funds
+Reconciliation & cost,"Settlement file ingest (CSV, XLSX) with immutable originals",v1,Money truth starts with the provider's own file
+Reconciliation & cost,Versioned parsers with an exception queue,v1,Unknown columns block the batch rather than being guessed
+Reconciliation & cost,"Tiered matching: reference, amount+date, operator",v1,"Confidence, and a named reason for every unmatched line"
+Reconciliation & cost,"Cost attribution: fee, tax, net as separate claims",v1,Three numbers a merchant can reconcile themselves
+Reconciliation & cost,Variance report with tolerance,v1,₹1 per batch; anything outside is blocked for a human
+Reconciliation & cost,Settlement ingestion by provider API,post,Provider-dependent; file-first is the honest v1
+Reconciliation & cost,Historical backfill,post,Reconcile forward; earlier periods marked not reconcilable
+Reconciliation & cost,GST invoicing / e-invoice,post,"A compliance product of its own, not a payments feature"
+Reconciliation & cost,Revenue recognition and accounting export,post,Needs finance sign-off on the ledger model
+Merchant experience,"Dashboard: overview, payments, refunds, detail timeline",v1,Every metric drills to a filtered list
+Merchant experience,"Provider connection, credentials, rotation",v1,Self-service is the difference between a tool and a service
+Merchant experience,"API keys, team roles, key rotation",v1,"Roles enforced server-side, keys shown once"
+Merchant experience,"Webhook endpoints, delivery log, replay",v1,"Replay is a first-class action, audited"
+Merchant experience,CSV export equal to the screen,v1,"If export and screen disagree, the screen is lying"
+Merchant experience,"Analytics beyond overview, list, detail",post,Scope creep flagged in P8; cost views belong to P10
+Merchant experience,White-label and custom domain,post,Branding decisions and TLS automation
+Merchant experience,Mobile SDK,post,No demand evidence yet
+Checkout,Hosted checkout with seven states,v1,Success only after server confirmation
+Checkout,Return guard: a forged URL cannot fake success,v1,Single-use session token; server state is truth
+Checkout,Saved cards or instruments,post,Vault is out of scope in v1
+Checkout,"Multi-language copy (Gujarati, Hindi, English)",pilot,Copy reviewed by a non-technical reader before sign-off
+Admin & operations,"Permission grant, revoke and evidence console",v1,"Compliance needs a dated record, not a document"
+Admin & operations,Decision replay and evidence-pack export,v1,Audit and dispute support
+Admin & operations,Exception queue with assignment and ageing,v1,Unresolved money must have an owner
+Admin & operations,"Support actions: resend, re-verify, refresh",v1,Idempotent and audited; no SQL
+Admin & operations,"Audit search by actor, action, target, date",v1,Twenty-four month retention
+Admin & operations,Impersonation of a merchant,never,No audit-safe version of this exists for us
+Admin & operations,Direct database access for support,never,A fix that is not a service is a missing service
+Platform,"Merchant identity, tenancy, MFA, API keys",v1,Tenant from token; a query without context throws
+Platform,Append-only audit,v1,Updates and deletes rejected at the database level
+Platform,"Merchant webhooks with retry, dead letter, replay",v1,"At-least-once, stated plainly"
+Platform,Email notifications to merchants,v1,Never on the payment path
+Platform,WhatsApp notifications,post,Template approval and 24-hour window add a second product
+Platform,Status page and SLA reporting,pilot,Needed before asking a merchant to depend on us
+Platform,Fraud scoring,post,Data-dependent; a provider feature before it is ours
+Platform,Chargeback automation,post,Disputes arrive after volume; manual until then

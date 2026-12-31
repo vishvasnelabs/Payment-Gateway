@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Integration demo complete — Nelabs</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #172A25; color: #F8F4EB; overflow: hidden;
+    background-image: radial-gradient(circle at 15% 10%, rgba(230,181,101,.15), transparent 36%), radial-gradient(circle at 87% 84%, rgba(58,112,95,.33), transparent 42%);
+  }
+  .slide { height: 100vh; padding: 68px 78px 52px; display: flex; flex-direction: column; justify-content: center; }
+  .kicker { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #E6B565; margin-bottom: 22px; }
+  .check { width: 27px; height: 27px; border-radius: 50%; background: #E6B565; color: #172A25; display: grid; place-items: center; font-size: 15px; font-weight: 800; letter-spacing: 0; }
+  h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 64px; line-height: 1.04; letter-spacing: -.035em; margin: 0 0 16px; }
+  h1 span { color: #E6B565; font-style: italic; }
+  .sub { font-size: 16px; line-height: 1.65; color: rgba(248,244,235,.7); max-width: 65ch; margin: 0 0 34px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; max-width: 1120px; margin-bottom: 28px; }
+  .card { border: 1px solid rgba(248,244,235,.14); border-radius: 14px; padding: 17px 17px 18px; background: rgba(248,244,235,.045); }
+  .num { font-size: 10px; font-weight: 750; color: #E6B565; letter-spacing: .1em; margin-bottom: 17px; }
+  .card h3 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; margin: 0 0 7px; letter-spacing: -.01em; }
+  .card p { font-size: 12px; line-height: 1.55; color: rgba(248,244,235,.62); margin: 0; }
+  .note { border: 1px solid rgba(230,181,101,.32); background: rgba(230,181,101,.09); border-radius: 13px; padding: 14px 17px; max-width: 980px; font-size: 12.5px; line-height: 1.6; color: #F3D9AA; }
+  .note strong { color: #FBE4BA; }
+  .footer-line { position: absolute; left: 78px; right: 78px; bottom: 27px; display: flex; justify-content: space-between; font-size: 10.5px; color: rgba(248,244,235,.4); }
+</style>
+</head>
+<body>
+  <div class="slide">
+    <div class="kicker"><span class="check">✓</span> Integration walkthrough complete</div>
+    <h1>Connected, checked out,<br /><span>paid via UPI.</span></h1>
+    <p class="sub">The demo storefront created a UPI payment request through the Nelabs demo console, displayed the QR and UPI ID at checkout, and recorded a simulated payment in the demo environment.</p>
+    <div class="flow">
+      <div class="card"><div class="num">01 · CONNECT</div><h3>Nelabs setup</h3><p>E-commerce setup activated with UPI enabled in Checkout Studio.</p></div>
+      <div class="card"><div class="num">02 · INTEGRATE</div><h3>Storefront API</h3><p>External store uses the Nelabs payment API and keeps the API key server-side.</p></div>
+      <div class="card"><div class="num">03 · CHECKOUT</div><h3>UPI option</h3><p>Customer selects UPI, sees the merchant's UPI ID and payment request.</p></div>
+      <div class="card"><div class="num">04 · SIMULATE</div><h3>Demo confirmation</h3><p>Payment marked paid via the labelled demo manual-confirmation path.</p></div>
+    </div>
+    <div class="note"><strong>Important:</strong> This walkthrough uses a demo environment and a simulated UPI payment. No real money moved. In live use, Nelabs confirms a UPI payment only with verified bank-statement or provider evidence; a QR scan, customer UTR claim or manual “mark paid” is not treated as verified success.</div>
+  </div>
+  <div class="footer-line"><span>Kalaa &amp; Co. demo storefront × Nelabs Payment Orchestration</span><span>Demo environment · December 2026</span></div>
+</body>
+</html>

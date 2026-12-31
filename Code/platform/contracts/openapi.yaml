@@ -1,0 +1,623 @@
+openapi: 3.0.3
+info:
+  title: Nelabs Payments Platform API
+  version: 1.0.0
+  description: Frozen at M2. Platform-defined surface only; engine routes are internal and are not part of this contract.
+  license:
+    name: Proprietary — internal use only
+    url: https://nelabs.example/terms
+servers:
+  - url: https://api.nelabs.example
+    description: production
+  - url: https://sandbox-api.nelabs.example
+    description: sandbox
+security:
+  - apiKey: []
+tags:
+  - name: payments
+    description: Create, read and verify payments
+  - name: refunds
+    description: Full refunds and their status
+  - name: providers
+    description: Connect and inspect payment providers
+  - name: webhooks
+    description: Merchant endpoints, deliveries and replay
+  - name: money
+    description: Settlements and cost attribution
+  - name: notifications
+    description: Merchant notification preferences
+  - name: session
+    description: Human sign-in for the merchant console
+components:
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+  schemas:
+    Error:
+      type: object
+      required:
+        - type
+        - code
+        - message
+        - retriable
+        - request_id
+      properties:
+        type:
+          type: string
+        code:
+          type: string
+        message:
+          type: string
+        retriable:
+          type: boolean
+        request_id:
+          type: string
+    Payment:
+      type: object
+      required:
+        - id
+        - status
+        - amount
+        - currency
+        - created_at
+      properties:
+        id:
+          type: string
+          example: pay_01HX
+        status:
+          type: string
+          enum:
+            - CREATED
+            - REQUIRES_ACTION
+            - PROCESSING
+            - PENDING_VERIFICATION
+            - SUCCEEDED
+            - FAILED
+            - REVERSED
+        amount:
+          type: integer
+          minimum: 1
+        currency:
+          type: string
+          enum:
+            - INR
+        method:
+          type: string
+          enum:
+            - upi_intent
+            - upi_qr
+            - upi_collect
+            - card
+        reference:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    PaymentCreate:
+      type: object
+      required:
+        - amount
+        - currency
+        - method
+      properties:
+        amount:
+          type: integer
+          minimum: 1
+          maximum: 10000000
+        currency:
+          type: string
+          enum:
+            - INR
+        method:
+          type: string
+          enum:
+            - upi_intent
+            - upi_qr
+            - upi_collect
+            - card
+        reference:
+          type: string
+          maxLength: 64
+        return_url:
+          type: string
+          format: uri
+paths:
+  /v1/session:
+    post:
+      tags: [session]
+      summary: Verify a console user and return their identity
+      description: |
+        Machine callers authenticate with X-Api-Key. A human signing in to the
+        merchant console authenticates here instead, with a one-time code.
+        No token is issued: the console's backend creates and holds the session,
+        so nothing long-lived ever reaches a browser.
+      operationId: POST_v1_session
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [tenantId, email, code]
+              properties:
+                tenantId:
+                  type: string
+                  description: Merchant the user belongs to
+                email:
+                  type: string
+                  format: email
+                code:
+                  type: string
+                  pattern: "^[0-9]{6}$"
+                  description: Six-digit one-time code from the authenticator
+      responses:
+        "200":
+          description: identity verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tenantId, userId, email, roles]
+                properties:
+                  tenantId:
+                    type: string
+                  userId:
+                    type: string
+                  email:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      type: string
+                      enum: [admin, operator, viewer]
+        "401":
+          description: unknown user, wrong code, or a code already used
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "400":
+          description: malformed request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /v1/payments:
+    post:
+      summary: Create a payment
+      operationId: POST_v1_payments
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: semantically invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: engine unavailable
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      tags:
+        - payments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentCreate"
+  /v1/payments/{id}:
+    get:
+      summary: Read a payment
+      operationId: GET_v1_payments_id
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      tags:
+        - payments
+  /v1/payments/{id}/verify:
+    post:
+      summary: Ask the engine for status
+      operationId: POST_v1_payments_id_verify
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "429":
+          description: rate limited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - payments
+  /v1/payments/{id}/utr:
+    post:
+      summary: Attach UTR evidence
+      operationId: POST_v1_payments_id_utr
+      responses:
+        "202":
+          description: accepted
+        "422":
+          description: semantically invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - payments
+  /v1/refunds:
+    get:
+      summary: List the tenant's refunds, newest paging first
+      operationId: GET_v1_refunds
+      responses:
+        "200":
+          description: a page of refunds plus the tenant's total
+        "403":
+          description: the key may not read payments
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            maximum: 100
+            default: 50
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      tags:
+        - refunds
+    post:
+      summary: Create a full refund
+      operationId: POST_v1_refunds
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "422":
+          description: semantically invalid
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+      tags:
+        - refunds
+  /v1/refunds/{id}:
+    get:
+      summary: Read a refund
+      operationId: GET_v1_refunds_id
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      tags:
+        - refunds
+  /v1/settlements:
+    get:
+      summary: List settlement batches
+      operationId: GET_v1_settlements
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - money
+  /v1/costs:
+    get:
+      summary: Cost attribution by period
+      operationId: GET_v1_costs
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - money
+  /v1/providers:
+    post:
+      summary: Connect a provider
+      operationId: POST_v1_providers
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - providers
+    get:
+      summary: List providers and capabilities
+      operationId: GET_v1_providers
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - providers
+  /v1/providers/{id}:
+    delete:
+      summary: Disconnect a provider
+      operationId: DELETE_v1_providers_id
+      responses:
+        "204":
+          description: no content
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - providers
+  /v1/webhooks/endpoints:
+    post:
+      summary: Register an endpoint
+      operationId: POST_v1_webhooks_endpoints
+      responses:
+        "201":
+          description: created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - webhooks
+  /v1/webhooks/deliveries:
+    get:
+      summary: Delivery attempts
+      operationId: GET_v1_webhooks_deliveries
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - webhooks
+  /v1/webhooks/deliveries/{id}/replay:
+    post:
+      summary: Replay one delivery
+      operationId: POST_v1_webhooks_deliveries_id_replay
+      responses:
+        "202":
+          description: accepted
+        "409":
+          description: conflict
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - webhooks
+  /v1/notifications:
+    get:
+      summary: Merchant notifications
+      operationId: GET_v1_notifications
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      tags:
+        - notifications
+  /v1/notifications/preferences:
+    patch:
+      summary: Update preferences
+      operationId: PATCH_v1_notifications_preferences
+      responses:
+        "200":
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+        "404":
+          description: absent, or another tenant's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          schema:
+            type: string
+      tags:
+        - notifications

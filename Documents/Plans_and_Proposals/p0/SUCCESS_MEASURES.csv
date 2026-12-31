@@ -1,0 +1,4 @@
+id,measure,threshold,by,evidence,owner
+S1,"Pilot merchants transacting 30 consecutive days, no duplicate charge","3 merchants, 30 days, 0 duplicates",W40 10 Sep 2027,Pilot report + audit query,Sponsor
+S2,Settlement value matched first pass; recomputed cost within tolerance,≥90% value; ₹1 per batch,W27 11 Jun 2027,Reconciliation run + cost report,Finance + HoE
+S3,Merchants self-serve; fast time to first payment,≥80% resolved without engineering; median ≤1 day,W40 10 Sep 2027,Support log + onboarding timestamps,Product

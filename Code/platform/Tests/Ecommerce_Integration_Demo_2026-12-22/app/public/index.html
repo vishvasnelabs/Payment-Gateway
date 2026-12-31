@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kapi &amp; Co. — Small-batch coffee</title>
+  <meta name="description" content="Kapi & Co. storefront — small-batch coffee, integrated with Nelabs Checkout Studio.">
+  <link rel="icon" href="/assets/logo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="announcement">Small-batch coffee · Roasted in Coorg · Free shipping across India</div>
+
+  <header class="site-header">
+    <a class="brand" href="/" data-link>
+      <img src="/assets/logo-mark.svg" alt="" width="40" height="40">
+      <span class="brand-text"><strong>Kapi &amp; Co.</strong><small>Small-batch coffee</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#shop" data-scroll="shop">Shop</a>
+      <a href="/#story" data-scroll="story">Our story</a>
+    </nav>
+    <div class="header-actions">
+      <button class="cart-button" type="button" data-testid="cart-button" aria-label="Open bag">
+        <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1.2 12H4.8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
+        <span>Bag</span>
+        <span class="cart-count" data-testid="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="homeView" class="view" data-testid="home-view">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Coorg, India · Est. 2024</p>
+          <h1>Small-batch coffee, roasted with care.</h1>
+          <p class="hero-lede">Single-origin beans from the hills of Coorg, roasted in tiny batches and shipped within 48 hours. For slow mornings and long conversations.</p>
+          <div class="hero-actions">
+            <button class="btn btn-dark" type="button" data-scroll="shop">Shop the roast</button>
+            <button class="btn btn-ghost" type="button" data-open-integration>How this store is connected</button>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>48 hr</dt><dd>Roast to dispatch</dd></div>
+            <div><dt>3</dt><dd>Single-origin lots</dd></div>
+            <div><dt>100%</dt><dd>Compostable packaging</dd></div>
+          </dl>
+        </div>
+        <div class="hero-art">
+          <img src="/assets/hero.svg" alt="A cup of coffee with steam and coffee beans" width="620" height="620">
+          <div class="hero-note"><span class="dot"></span>Roasted this week</div>
+        </div>
+      </section>
+
+      <section class="product-section" id="shop">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Fresh this week</p>
+            <h2>This week&rsquo;s small batch</h2>
+          </div>
+          <p class="section-note">Every bag is dated, weighed and packed by hand in our Coorg studio.</p>
+        </div>
+        <div class="product-grid" id="productGrid" aria-live="polite"></div>
+      </section>
+
+      <section class="story-band" id="story">
+        <div class="story-art" aria-hidden="true">
+          <span class="ring"></span>
+          <span class="ring ring-2"></span>
+          <span class="bean"></span>
+        </div>
+        <div class="story-copy">
+          <p class="eyebrow light">Our story</p>
+          <h2>From the hills of Coorg, to your morning cup.</h2>
+          <p>We work directly with three family estates in Karnataka, paying above market for shade-grown Arabica. Small batches mean we roast to order, never to a warehouse shelf.</p>
+          <div class="story-points">
+            <div><strong>Direct trade</strong><span>Long-term relationships with three family estates.</span></div>
+            <div><strong>Roasted to order</strong><span>Small 12 kg batches, dated on every bag.</span></div>
+            <div><strong>Plastic-free</strong><span>Compostable bags and recycled shipping cartons.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="integration-strip">
+        <div>
+          <p class="eyebrow">Payments</p>
+          <h3>Checkout powered by Nelabs</h3>
+          <p>Secure UPI checkout powered by Nelabs Checkout Studio. You will pay on our hosted page with the original UPI QR.</p>
+        </div>
+        <button class="btn btn-light" type="button" data-open-integration data-testid="integration-button">View integration status</button>
+      </section>
+    </section>
+
+    <!-- CHECKOUT -->
+    <section id="checkoutView" class="view" data-testid="checkout-view" hidden>
+      <div class="checkout-top">
+        <button class="back-link" type="button" data-testid="back-to-shop">&larr; Back to shop</button>
+        <span class="demo-pill">Live checkout · Nelabs Checkout Studio</span>
+      </div>
+      <div class="checkout-heading">
+        <p class="eyebrow">Secure checkout</p>
+        <h1>Almost there.</h1>
+        <p>Enter your details and choose how you want to pay. Payment is completed securely on Nelabs Checkout Studio.</p>
+      </div>
+
+      <div class="checkout-grid">
+        <form class="checkout-form card" id="checkoutForm" novalidate data-testid="checkout-form">
+          <section class="form-section">
+            <h2>Contact</h2>
+            <label class="field">
+              <span>Email address</span>
+              <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+            </label>
+          </section>
+
+          <section class="form-section">
+            <h2>Delivery details</h2>
+            <div class="field-grid two">
+              <label class="field">
+                <span>Full name</span>
+                <input name="name" type="text" autocomplete="name" placeholder="Your name" required>
+              </label>
+              <label class="field">
+                <span>Phone</span>
+                <input name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel" placeholder="10-digit mobile" required>
+              </label>
+            </div>
+            <label class="field">
+              <span>Address</span>
+              <input name="address" type="text" autocomplete="street-address" placeholder="House no., street, area" required>
+            </label>
+            <div class="field-grid two">
+              <label class="field">
+                <span>City</span>
+                <input name="city" type="text" autocomplete="address-level2" placeholder="City" required>
+              </label>
+              <label class="field">
+                <span>PIN code</span>
+                <input name="pin" type="text" inputmode="numeric" maxlength="6" autocomplete="postal-code" placeholder="6-digit PIN" required>
+              </label>
+            </div>
+          </section>
+
+          <section class="form-section">
+            <h2>Payment method</h2>
+            <div class="payment-options" id="paymentOptions" role="radiogroup" aria-label="Payment method" data-testid="payment-options">
+              <p class="form-note">Loading payment options from Nelabs Checkout Studio…</p>
+            </div>
+            <p class="form-note" id="paymentOptionNote">Secure UPI checkout powered by Nelabs Checkout Studio. You will pay on our hosted page with the original UPI QR.</p>
+            <p class="inline-error" id="checkoutError" role="alert" hidden></p>
+          </section>
+
+          <button class="pay-button" id="payButton" type="submit" data-testid="pay-button">
+            <span class="pay-button-label" id="payButtonLabel">Pay ₹2.00</span>
+            <span class="pay-button-arrow" aria-hidden="true">&rarr;</span>
+          </button>
+          <p class="form-note center" id="payDemoNote">You will continue to <strong>Nelabs Checkout</strong> — the original UPI QR is shown on our hosted Checkout Studio page.</p>
+        </form>
+
+        <aside class="order-summary card" aria-label="Order summary">
+          <h2>Order summary</h2>
+          <div class="summary-items" id="summaryItems"></div>
+          <div class="summary-totals">
+            <div><span>Subtotal</span><span id="summarySubtotal">₹0.00</span></div>
+            <div><span>Shipping</span><span>Free</span></div>
+            <div><span>Tax</span><span>Included</span></div>
+            <div class="summary-total"><span>Total</span><span id="summaryTotal">₹0.00</span></div>
+          </div>
+          <div class="nelabs-box">
+            <div class="nelabs-box-head">
+              <span class="nelabs-mark">N</span>
+              <div><strong>Payments by Nelabs</strong><small>Checkout Studio · hosted checkout</small></div>
+              <span class="status-dot" id="nelabsStatusDot" aria-hidden="true"></span>
+            </div>
+            <p id="nelabsStatusText">Checking Nelabs connection…</p>
+            <button type="button" class="text-link" data-open-integration>View integration details</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SUCCESS -->
+    <section id="successView" class="view" data-testid="success-view" hidden>
+      <div class="success-card" id="successCard">
+        <div class="success-check" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.5"/></svg>
+        </div>
+        <p class="eyebrow" id="successEyebrow">Demo order confirmed</p>
+        <h1>Payment successful</h1>
+        <p class="success-lede">Thank you, <span id="successName">friend</span>. Your coffee is being packed by hand in Coorg.</p>
+        <div class="demo-banner" role="note">
+          <strong>DEMO payment.</strong> This payment approval was simulated in the Nelabs demo checkout. No real money moved and no payment app, bank, card network or provider was contacted.
+        </div>
+        <dl class="success-details">
+          <div><dt>Order</dt><dd id="successOrder">KC-1042</dd></div>
+          <div><dt>Payment ID</dt><dd class="mono" id="successPaymentId">—</dd></div>
+          <div><dt>Method</dt><dd id="successMethod">UPI</dd></div>
+          <div><dt>Amount</dt><dd id="successAmount">₹2.00</dd></div>
+          <div><dt>Status</dt><dd><span class="status-pill" id="successStatus">Succeeded (DEMO)</span></dd></div>
+        </dl>
+        <div class="success-note" id="successNote"></div>
+        <div class="success-actions">
+          <button class="btn btn-dark" type="button" data-testid="continue-shopping">Continue shopping</button>
+          <button class="btn btn-ghost" type="button" data-open-integration>Integration details</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <img src="/assets/logo-mark.svg" alt="" width="34" height="34">
+      <div><strong>Kapi &amp; Co.</strong><p>Small-batch coffee from Coorg. Checkout powered by Nelabs Checkout Studio.</p></div>
+    </div>
+    <div class="footer-meta">
+      <span class="footer-badge"><span class="dot"></span>Live storefront · Nelabs Checkout</span>
+      <button type="button" class="text-link light" data-open-integration>Integration status</button>
+    </div>
+  </footer>
+
+  <!-- CART DRAWER -->
+  <div class="drawer-overlay" id="cartOverlay" hidden data-testid="cart-overlay"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Your bag" data-testid="cart-drawer" hidden>
+    <div class="drawer-head">
+      <div><p class="eyebrow">Your bag</p><h2 id="cartTitle">Your bag</h2></div>
+      <button class="icon-button" type="button" id="cartClose" aria-label="Close bag">&times;</button>
+    </div>
+    <div class="drawer-body" id="cartItems"></div>
+    <div class="drawer-foot">
+      <div class="drawer-total"><span>Subtotal</span><strong id="cartSubtotal">₹0.00</strong></div>
+      <p class="form-note">Shipping is free across India. Taxes included.</p>
+      <button class="btn btn-dark full" type="button" id="checkoutButton" data-testid="checkout-button">Proceed to checkout</button>
+      <div class="drawer-secure"><span class="lock" aria-hidden="true">&#128274;</span> Secure checkout powered by <strong>Nelabs</strong></div>
+    </div>
+  </aside>
+
+  <!-- UPI DEMO MODAL -->
+  <div class="modal-backdrop" id="upiModal" hidden data-testid="upi-modal" role="dialog" aria-modal="true" aria-labelledby="upiModalTitle">
+    <div class="modal-card upi-card">
+      <button class="icon-button modal-close" type="button" id="upiCancelX" aria-label="Cancel payment">&times;</button>
+        <p class="eyebrow" id="paymentModalEyebrow">Nelabs · DEMO checkout</p>
+        <h2 id="upiModalTitle">Approve demo payment</h2>
+        <p class="modal-lede" id="paymentModalLede">A simulated payment request is ready for <strong>Kapi &amp; Co.</strong></p>
+        <div class="upi-amount" id="upiModalAmount">₹2.00</div>
+        <div class="upi-qr-wrap" id="upiQrWrap">
+          <div class="upi-qr-svg" id="upiQrSvg" data-testid="upi-qr"><span class="qr-loading">Generating demo UPI QR…</span></div>
+          <span class="qr-caption" id="upiQrCaption">From Nelabs demo UPI collections</span>
+          <span class="upi-vpa" id="upiQrVpa"></span>
+          <a class="qr-link" id="upiQrLink" href="#" target="_blank" rel="noopener noreferrer" hidden>Open Nelabs demo UPI page</a>
+        </div>
+        <div class="alt-method-visual" id="altMethodVisual" hidden>
+          <span class="alt-method-mark" id="altMethodMark">UPI</span>
+          <span class="qr-caption" id="altMethodCaption">Simulated method approval</span>
+        </div>
+        <div class="upi-facts">
+          <div><span>Pay to</span><strong>Kapi &amp; Co.</strong></div>
+          <div><span>Order</span><strong>KC-1042</strong></div>
+          <div><span>Method</span><strong id="paymentModalMethod">UPI (simulated)</strong></div>
+        </div>
+        <p class="modal-note" id="paymentModalNote">This is a DEMO flow. No payment app, bank, card network or provider is contacted and no real money moves.</p>
+        <p class="inline-error" id="upiError" role="alert" hidden></p>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" id="upiCancel">Cancel</button>
+          <button class="btn btn-dark" type="button" id="approveUpi" data-testid="approve-upi">Approve demo payment</button>
+        </div>
+    </div>
+  </div>
+
+  <!-- INTEGRATION MODAL -->
+  <div class="modal-backdrop" id="integrationModal" hidden data-testid="integration-modal" role="dialog" aria-modal="true" aria-labelledby="integrationTitle">
+    <div class="modal-card integration-card">
+      <button class="icon-button modal-close" type="button" id="integrationClose" aria-label="Close integration details">&times;</button>
+      <p class="eyebrow">Developer integration</p>
+      <h2 id="integrationTitle">Connected to Nelabs</h2>
+      <p class="modal-lede">This storefront is connected to the Nelabs <strong>live</strong> checkout account. The browser never holds a credential.</p>
+      <div class="integration-status" id="integrationStatus">
+        <div class="integration-row"><span>Connection</span><strong id="intConnection">Checking…</strong></div>
+        <div class="integration-row"><span>Environment</span><strong id="intEnvironment">LIVE · real UPI checkout</strong></div>
+        <div class="integration-row"><span>Checkout setup</span><strong id="intSetup">—</strong></div>
+        <div class="integration-row"><span>Payment options</span><strong id="intOption">—</strong></div>
+        <div class="integration-row"><span>Execution</span><strong id="intExecution">—</strong></div>
+      </div>
+      <div class="integration-code">
+        <div class="code-head"><span>Production integration shape</span><span>server-side</span></div>
+<pre>POST /v1/payments
+X-Api-Key: nlbs_live_••••••••
+Idempotency-Key: &lt;uuid&gt;
+
+{
+  "amount": 200,
+  "currency": "INR",
+  "method": "upi_collect",
+  "reference": "KC-1042"
+}</pre>
+      </div>
+      <p class="modal-note">In production, your ecommerce backend calls the Nelabs platform with a secret API key and server-side validation. This demo uses the Nelabs sandbox checkout simulator so the whole flow can be recorded without real money or credentials.</p>
+      <div class="modal-actions">
+        <button class="btn btn-dark" type="button" id="integrationDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" role="img" aria-label="Monsoon Malabar coffee bag">
+  <ellipse cx="160" cy="278" rx="90" ry="16" fill="#C9B39A" opacity=".45"/>
+  <path d="M92 58h136l18 196c2 18-10 28-28 28h-116c-18 0-30-10-28-28Z" fill="#3F2C22"/>
+  <path d="M92 58h136l3 34H89Z" fill="#2C1E17"/>
+  <rect x="108" y="116" width="104" height="104" rx="8" fill="#E9DCC9"/>
+  <path d="M134 142c25-18 58-9 64 19 5 24-13 43-36 45-18 1-32-8-38-22 13 7 28 6 39-2-10 1-20-3-25-11 9 3 19 2 28-4-11 0-21-4-26-12 7 1 15 0 22-4-12-1-21-5-28-9Z" fill="#B4552D"/>
+  <text x="160" y="200" text-anchor="middle" font-family="Georgia, serif" font-size="11" letter-spacing="2" fill="#4C3A2E">KAPI &amp; CO.</text>
+  <text x="160" y="86" text-anchor="middle" font-family="Georgia, serif" font-size="13" letter-spacing="2.4" fill="#E9DCC9">MONSOON</text>
+  <rect x="112" y="230" width="96" height="1" fill="#7E6451"/>
+  <text x="160" y="248" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" letter-spacing="1.6" fill="#D9C9B8">WHOLE BEAN · 250 G</text>
+</svg>

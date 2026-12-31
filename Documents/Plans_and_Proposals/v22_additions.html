@@ -1,0 +1,352 @@
+<!-- ===================== v2.2 ADDITIONS TO PART C ===================== -->
+<section class="page">
+  <div class="part-label">Part C · continued</div>
+  <h1 class="part">Credential Architecture</h1>
+  <div class="rule"></div>
+  <p class="part-sub">New in v2.2 — resolves how provider credentials live across two systems without duplication or silent coupling.</p>
+
+  <h2 class="sec">The problem v2.1 left open</h2>
+  <p>v2.1 said the platform owns provider credentials, that Hyperswitch runs unmodified, and that credentials are provisioned into the engine. Read together those statements sound contradictory. They are not, but the mechanism was never written down. This section writes it down and names the alternative if the engine cannot support it.</p>
+
+  <h2 class="sec">Where credentials actually live</h2>
+  <table>
+    <tr><th style="width:22%">Artifact</th><th style="width:26%">Stored in</th><th>Form</th></tr>
+    <tr><td>Provider API key / secret</td><td>Platform vault (KMS-backed)</td><td>Envelope-encrypted: AES-256-GCM per record, data key per merchant, KEK in KMS</td></tr>
+    <tr><td>Engine connector copy</td><td>Engine database, column <code>connector_account_details</code></td><td>Field-level encrypted by the engine's own key manager (<code>Encryptable&lt;Secret&lt;Value&gt;&gt;</code> with <code>#[encrypt]</code>)</td></tr>
+    <tr><td>Engine master key</td><td>Engine config <code>[key_manager] master_enc_key</code></td><td>32-byte secret, supplied at boot from our secrets manager, never in a repository</td></tr>
+    <tr><td>Engine request signing keys</td><td>Engine config <code>[jwekey]</code></td><td>RSA key pairs for JWS/JWE between engine services</td></tr>
+    <tr><td>Webhook signing secrets</td><td>Platform vault</td><td>Versioned secret, dual-accept during rotation</td></tr>
+  </table>
+
+  <h2 class="sec">How the engine receives credentials</h2>
+  <p><strong>VERIFIED:</strong> the engine stores connector credentials in <code>merchant_connector_account.connector_account_details</code>, a field it encrypts itself. There is no documented mechanism for injecting credentials per request, so the credential must exist in the engine's database for a payment to be processed. That is a copy, not a shared store — and the plan must say so.</p>
+  <p>Provisioning path: platform encrypts and stores the authoritative copy → provisioning service calls <code>POST /accounts/{merchant_id}/connectors</code> (or <code>PUT …/connectors/{merchant_connector_id}</code> for rotation) over mTLS with a scoped service token → engine encrypts and stores its copy → the platform records <code>engine_connector_account_id</code> and a credential version.</p>
+
+  <h2 class="sec">Is duplication necessary?</h2>
+  <p>Yes, in Mode A, and the reason is structural rather than laziness: the engine is the component that calls the provider, and it does so with credentials from its own store. Options considered:</p>
+  <table>
+    <tr><th style="width:26%">Option</th><th style="width:18%">Duplication</th><th>Feasibility</th></tr>
+    <tr><td><strong>A. Platform vault authoritative, engine holds an encrypted copy</strong></td><td>Two ciphertexts, one logical secret</td><td><strong>Recommended.</strong> Supported by the engine's connector API; the copy is write-only from our side</td></tr>
+    <tr><td>B. Engine authoritative, platform holds no copy</td><td>None</td><td>Feasible, but the platform could not rotate, audit or display credential state, and would depend on engine APIs for merchant support</td></tr>
+    <tr><td>C. Dynamic injection per request</td><td>None</td><td><strong>Not supported</strong> in the inspected build — no such mechanism was found. Would require patching the engine, contradicting ADR-006</td></tr>
+    <tr><td>D. Merchant-side agent holds credentials</td><td>None in our cloud</td><td>Mode B, deferred by ADR-003</td></tr>
+  </table>
+
+  <h2 class="sec">Rotation, revocation and failure</h2>
+  <table>
+    <tr><th style="width:20%">Operation</th><th>Sequence</th></tr>
+    <tr><td>Rotate</td><td>Store new version as <em>pending</em> → push to engine via <code>PUT</code> → verify with a zero-value authorisation check or <code>/connectors/verify</code> → mark active, keep previous valid for one settlement cycle → revoke previous</td></tr>
+    <tr><td>Revoke</td><td>Disable provider account in platform (selection stops immediately) → delete engine connector account → audit</td></tr>
+    <tr><td>Provisioning fails</td><td>Account stays <em>pending</em>; no routing is enabled; alert to operations; retry is idempotent</td></tr>
+    <tr><td>Rotation fails mid-flight</td><td>Previous version remains active; engine copy is untouched until the new one verifies; the failed attempt is recorded with the error class</td></tr>
+    <tr><td>Engine copy drifts from platform</td><td>Nightly reconciliation compares credential version hashes; a mismatch blocks new payments for that provider and opens an incident</td></tr>
+  </table>
+
+  <h2 class="sec">Isolation, audit and front-end exposure</h2>
+  <ul>
+    <li>Each merchant has its own connector account in the engine; a merchant cannot reach another's credentials by construction.</li>
+    <li>Decryption happens only inside the call that needs the secret. Plaintext is never returned by an API, never logged, never rendered.</li>
+    <li>Every provisioning, rotation and revocation writes an audit row with actor, provider, version and outcome — including machine actors, identified by service claim.</li>
+    <li>The browser never receives a credential, not even masked: the dashboard shows a fingerprint (last four characters of a hash) and a version number.</li>
+  </ul>
+
+  <div class="note"><b>Limitation, stated plainly</b><br>The engine's stored copy is encrypted by the engine's key manager, which we do not control at the field level. Our guarantee is that plaintext never leaves the process boundary, and that every write is audited — not that we can decrypt the engine's copy. If that is unacceptable for a merchant, Mode B (ADR-003) is the answer, not a patch to the engine.</div>
+</section>
+
+<section class="page">
+  <h1 class="part">Event Ownership and State Rules</h1>
+  <div class="rule"></div>
+  <p class="part-sub">New in v2.2 — the authoritative system for every event, and the transitions each system may initiate.</p>
+
+  <h2 class="sec">A · Payment event ownership</h2>
+  <table>
+    <tr><th style="width:16%">Event</th><th style="width:14%">Source</th><th style="width:14%">Authoritative</th><th style="width:30%">Platform action</th><th>Duplicate handling</th></tr>
+    <tr><td>Payment creation</td><td>Platform</td><td>Platform</td><td>Write <code>pay_…</code>, idempotency record, call engine</td><td>Same key + hash → return original</td></tr>
+    <tr><td>Processing</td><td>Engine</td><td>Engine</td><td>Map to PROCESSING, emit to merchant</td><td>Dedupe by event id</td></tr>
+    <tr><td>Success</td><td>Provider → engine</td><td>Engine</td><td>Apply once, emit <code>payment.succeeded</code></td><td>Event id; state guard</td></tr>
+    <tr><td>Failure</td><td>Provider → engine</td><td>Engine</td><td>Apply once, emit <code>payment.failed</code></td><td>Event id; no overwrite of a success</td></tr>
+    <tr><td>Timeout (no event)</td><td>Platform scheduler</td><td>Platform (derived)</td><td>Set PENDING_VERIFICATION, schedule checks</td><td>Single open task per payment</td></tr>
+    <tr><td>Late success</td><td>Engine</td><td>Engine</td><td>Move to SUCCEEDED, emit <code>payment.corrected</code>, open incident</td><td>Rejected if already SUCCEEDED</td></tr>
+    <tr><td>Duplicate provider webhook</td><td>Provider</td><td>Engine</td><td>No-op after dedupe</td><td>Event id + payload hash</td></tr>
+    <tr><td>Out-of-order webhook</td><td>Provider</td><td>Engine</td><td>Apply only if <code>state_version</code> is newer</td><td>Stale events recorded, not applied</td></tr>
+    <tr><td>Reversal</td><td>Provider → engine</td><td>Engine</td><td>SUCCEEDED → REVERSED, notify merchant</td><td>Event id; terminal-state rule</td></tr>
+    <tr><td>Refund initiation</td><td>Platform</td><td>Platform</td><td>Create refund id, call engine, cap at captured amount</td><td>Idempotency key per refund</td></tr>
+    <tr><td>Refund success / failure</td><td>Engine</td><td>Engine</td><td>Apply, emit <code>refund.succeeded</code> / <code>.failed</code></td><td>Event id</td></tr>
+    <tr><td>Refund unknown</td><td>Platform</td><td>Platform (derived)</td><td>PENDING_VERIFICATION on refund, verify before retry</td><td>One open verification task</td></tr>
+  </table>
+
+  <h2 class="sec">B · State transition rules</h2>
+  <table>
+    <tr><th style="width:34%">Rule</th><th>Detail</th></tr>
+    <tr><td>Allowed</td><td>CREATED → REQUIRES_ACTION → PROCESSING → SUCCEEDED | FAILED; PROCESSING → PENDING_VERIFICATION; PENDING_VERIFICATION → SUCCEEDED | FAILED; SUCCEEDED → REVERSED</td></tr>
+    <tr><td>Prohibited</td><td>Any exit from SUCCEEDED except REVERSED; FAILED → SUCCEEDED without an engine-confirmed late event; CANCELLED → anything</td></tr>
+    <tr><td>Who may initiate</td><td>Engine: processing, success, failure, reversal. Platform: creation, pending verification, cancellation before authorisation. Merchant: nothing directly — actions are requests the platform validates</td></tr>
+    <tr><td>Late events</td><td>Accepted only if they carry a newer <code>state_version</code> from the engine; applied with a correction event and an incident record</td></tr>
+    <tr><td>Conflicting events</td><td>Two terminal events in the same version window: platform keeps the engine's last state, flags the payment, and opens an investigation with both payloads stored</td></tr>
+    <tr><td>Unknown resolution</td><td>Resolved only by provider confirmation (webhook or status read). UTR, screenshot or customer statement never resolves it</td></tr>
+    <tr><td>Audit evidence</td><td>Every applied transition stores event id, source, payload hash, before/after state and the actor; retained 24 months</td></tr>
+  </table>
+
+  <h2 class="sec">C · Event contract</h2>
+  <p>Both directions use one envelope. Field names are fixed for v1; the payload inside may evolve under <code>payload_version</code>.</p>
+  <table>
+    <tr><th style="width:24%">Field</th><th style="width:24%">Type</th><th>Purpose</th></tr>
+    <tr><td><code>event_id</code></td><td>ULID</td><td>Unique per emission; the dedupe key</td></tr>
+    <tr><td><code>payment_id</code></td><td><code>pay_…</code></td><td>Our public identifier</td></tr>
+    <tr><td><code>engine_payment_id</code></td><td>string</td><td>Internal correlation only</td></tr>
+    <tr><td><code>provider_reference</code></td><td>string, nullable</td><td>RRN/UTR where the provider supplies it</td></tr>
+    <tr><td><code>event_type</code></td><td>enum</td><td>created, processing, succeeded, failed, corrected, reversed, refund.*</td></tr>
+    <tr><td><code>occurred_at</code> / <code>received_at</code></td><td>ISO-8601 UTC</td><td>Source time and our receipt time, kept separately</td></tr>
+    <tr><td><code>source</code></td><td>engine | platform</td><td>Who emitted it</td></tr>
+    <tr><td><code>dedupe_key</code></td><td>string</td><td>event id at source, stable across retries</td></tr>
+    <tr><td><code>correlation_id</code></td><td>trace id</td><td>Links API call, engine call, webhook, settlement line</td></tr>
+    <tr><td><code>payload_version</code></td><td>semver</td><td>Consumer compatibility</td></tr>
+    <tr><td><code>verification_status</code></td><td>verified | unverified</td><td>Signature and source-IP result, recorded before application</td></tr>
+  </table>
+  <p><strong>Delivery:</strong> at-least-once, ordered per payment only. <strong>Retries:</strong> exponential with jitter, 8 attempts, then dead-letter. <strong>Replay:</strong> any event can be replayed from the console; replay is idempotent by <code>dedupe_key</code>.</p>
+</section>
+
+<section class="page">
+  <h1 class="part">Payment Sequences</h1>
+  <div class="rule"></div>
+  <p class="part-sub">New in v2.2 — six scenarios showing who does what, where state is persisted, and where the truth is decided.</p>
+
+  <h3 class="sub">1 · Normal successful UPI payment</h3>
+  <pre>Merchant → Platform: POST /v1/payments  (Idempotency-Key)
+Platform → DB: insert pay_…, hash, status CREATED
+Platform → Permission: active? → Eligibility → Decision (recorded) → DB
+Platform → Engine: POST /payments (mTLS, service token)
+Engine → DB: attempt PROCESSING
+Engine → Provider: create order / intent
+Provider → Customer: UPI app handoff or QR
+Customer → Provider: approves in bank app
+Provider → Engine: signed webhook (paid)
+Engine → DB: SUCCEEDED (authoritative)
+Engine → Platform: payment.succeeded (event id)
+Platform → DB: apply once, audit, state_version
+Platform → Merchant: payment.succeeded (signed webhook)
+Later: settlement file → matched → fee/tax attributed</pre>
+
+  <h3 class="sub">2 · Payment timeout with unknown outcome</h3>
+  <pre>Platform → Engine → Provider: payment created
+… no webhook within 15 s …
+Platform scheduler: set PENDING_VERIFICATION (not FAILED), open task
+Customer: sees "we are checking — do not pay again"
+Platform → Engine: GET /payments/{id} at 15 s, 1 m, 5 m, 30 m, 2 h, 24 h
+Engine → Provider: status read (no new authorisation)
+  ├ confirmed success → SUCCEEDED, notify merchant
+  ├ confirmed failure → FAILED, retry allowed with same key
+  └ still unknown at cap → operator task, merchant told plainly</pre>
+
+  <h3 class="sub">3 · Duplicate payment request</h3>
+  <pre>Merchant → Platform: POST /v1/payments (same key, same body)
+Platform → DB: lookup key → hash matches
+Platform → Merchant: 200 with the original pay_… (no engine call)
+
+Same key, different body:
+Platform → Merchant: 409 conflict, nothing created, conflict logged</pre>
+
+  <h3 class="sub">4 · Provider permission revoked</h3>
+  <pre>Compliance → Platform: revoke permission (evidence retained)
+Platform → DB: provider_permission revoked_at, audit row
+Next payment:
+Platform → Eligibility: permission inactive → excluded (reason recorded)
+Platform → Decision: next eligible provider, or 422 "no eligible provider"
+In-flight payments: unaffected, completed normally
+Engine: never contacted for the revoked provider</pre>
+
+  <h3 class="sub">5 · Customer does not return from the UPI app</h3>
+  <pre>Customer: approves in bank app, closes it, never returns to checkout
+Checkout: return URL never fires; page shows waiting state
+Provider → Engine: webhook arrives anyway (the payment happened)
+Engine → Platform: event → SUCCEEDED
+Platform → Merchant: webhook; dashboard updates
+If no webhook: scheduler verifies at 15 s / 1 m / 5 m …
+Customer reopening the page: session token single-use → shows resolved state, never a second payment</pre>
+
+  <h3 class="sub">6 · Refund with an ambiguous provider response</h3>
+  <pre>Merchant → Platform: POST /v1/refunds (Idempotency-Key)
+Platform → DB: refund REQUESTED, cap check against captured amount
+Platform → Engine: POST /refunds
+Engine → Provider: refund request
+Provider → Engine: timeout / 5xx (ambiguous)
+Engine → Platform: no definitive state
+Platform → DB: refund PENDING_VERIFICATION, task opened
+Platform → Merchant: refund pending — explicitly not failed
+Verification loop reads provider state; on success → refund.succeeded
+On confirmed failure → refund.failed, retry allowed with the same key</pre>
+
+  <div class="note"><b>Legend</b><br>Solid arrows are verified API paths (<code>/v1/payments</code>, <code>/v1/refunds</code>, engine <code>/payments</code>, <code>/refunds</code>). "Status read" is the engine's read path, used for verification only. No diagram relies on an endpoint that was not found in the repositories.</div>
+</section>
+
+<!-- ===================== PART G ===================== -->
+<section class="page">
+  <div class="part-label">Part G</div>
+  <h1 class="part">Technical Annexes</h1>
+  <div class="rule"></div>
+  <p class="part-sub">New in v2.2 — evidence, mappings and checklists that support Parts C–F without changing them.</p>
+
+  <h2 class="sec">G.1 · UPI Gateway: the four behaviours, mapped</h2>
+  <p><strong>VERIFIED</strong> in <code>upi-gateway</code> at commit <code>0983140</code> (tag <code>latest-main</code>, v1.1.0 RC, MIT). Four behaviours are adopted; everything else is rejected or deferred.</p>
+  <table>
+    <tr><th style="width:19%">Capability</th><th style="width:22%">Original location</th><th style="width:11%">Decision</th><th style="width:20%">Our implementation</th><th>Required tests</th></tr>
+    <tr><td>Verifier contract — "not paid yet" is a state, not an exception</td><td><code>app/Services/Verifiers/Verifier.php</code>, <code>VerificationResult.php</code></td><td>Adapt</td><td><code>upi_ops/verification.ts</code> — returns PENDING | PAID | FAILED</td><td>Every verifier path returns a state; no throw on ambiguity; unknown maps to pending</td></tr>
+    <tr><td>UTR as evidence, with attempt cap</td><td><code>app/Models/Order.php</code> (<code>utr</code>, <code>customer_utr</code>, <code>utr_attempts</code>, REVIEW status), <code>OrderController</code></td><td>Adapt</td><td><code>upi_ops/utr.ts</code> + admin review queue</td><td>A UTR alone cannot produce SUCCEEDED; attempts capped; every decision audited</td></tr>
+    <tr><td>Timestamped HMAC webhook signature</td><td><code>app/Support/WebhookSignature.php</code> (SHA-256 over <code>timestamp.body</code>, header <code>t=…,v1=…</code>, 300 s tolerance)</td><td>Adapt</td><td><code>webhooks_out/signature.ts</code></td><td>Tampered body rejected; stale timestamp rejected; rotation accepts both secrets</td></tr>
+    <tr><td>Verification lease (single worker per check)</td><td><code>app/Services/VerificationLease.php</code>, <code>VerificationNodeRegistry.php</code>, <code>VerificationLeaseRecoveryAudit.php</code></td><td>Adapt</td><td><code>upi_ops/scheduler.ts</code> (lease + attempt cap)</td><td>Two workers cannot check one payment; crashed worker's lease recovers</td></tr>
+  </table>
+
+  <h2 class="sec">G.1.1 · What is rejected, and what is lost</h2>
+  <table>
+    <tr><th style="width:26%">Rejected</th><th style="width:30%">Why</th><th>What we lose by not deploying it</th></tr>
+    <tr><td>Laravel application as a service</td><td>Single-tenant schema; second runtime; duplicate merchant model</td><td>A ready-made UPI operator UI (rebuilt in P7/P8) and its Blade templates</td></tr>
+    <tr><td><code>PaytmBusinessVerifier</code> (scraper)</td><td>Unofficial, unpermitted, breaks silently</td><td>Status checks for merchants who only have a consumer Paytm Business account — they must use a documented API or manual UTR review</td></tr>
+    <tr><td>Dynamic QR generation</td><td>QR must be payee-PSP issued</td><td>Nothing legitimate; we display provider-issued QR instead</td></tr>
+    <tr><td>Account rotation and daily limits</td><td>Deferred, not pilot scope</td><td>Merchants with multiple VPAs must manage accounts per provider until post-launch</td></tr>
+    <tr><td>Hosted checkout UI</td><td>Ours is rebuilt for multi-tenancy</td><td>Its branding and copy patterns (used as reference only)</td></tr>
+  </table>
+
+  <h2 class="sec">G.2 · Sandbox is not production</h2>
+  <p>Phase 6 proves a real payment through a provider's sandbox. It does <strong>not</strong> authorise live customer payments, and M6 does not imply that it does.</p>
+  <table>
+    <tr><th style="width:22%">Level</th><th style="width:18%">Where proven</th><th>What it proves</th></tr>
+    <tr><td>Mock payment</td><td>P5 (M5)</td><td>Our own logic: idempotency, states, duplicates, unknown handling</td></tr>
+    <tr><td>Provider sandbox</td><td>P6 (M6)</td><td>The integration works against a provider's test environment</td></tr>
+    <tr><td>Authorised production test</td><td>P12</td><td>Live credentials work, with a known amount, executed under approval</td></tr>
+    <tr><td>Live customer payments</td><td>P12, after all approvals</td><td>The product operates commercially within permission and law</td></tr>
+  </table>
+
+  <h2 class="sec">G.2.1 · Production authorisation checklist</h2>
+  <table>
+    <tr><th style="width:6%">#</th><th style="width:44%">Gate</th><th style="width:20%">Evidence</th><th>Owner</th></tr>
+    <tr><td>1</td><td>Written provider permission for the exact flows</td><td>Signed artefact in the registry</td><td>Founder</td></tr>
+    <tr><td>2</td><td>Legal opinion covering the live operating model</td><td>Opinion on file, matched to architecture</td><td>Compliance</td></tr>
+    <tr><td>3</td><td>Production credentials provisioned and verified</td><td>Provisioning log, rotation rehearsal</td><td>Lead</td></tr>
+    <tr><td>4</td><td>Security approval</td><td>Pen-test closure, access review</td><td>Compliance</td></tr>
+    <tr><td>5</td><td>Operational readiness</td><td>Runbooks, on-call, status page</td><td>DevOps</td></tr>
+    <tr><td>6</td><td>Rollback readiness</td><td>Timed rollback in production</td><td>DevOps</td></tr>
+    <tr><td>7</td><td>Explicit launch authorisation</td><td>Signed go-live memo</td><td>Sponsor</td></tr>
+  </table>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">G.3 · Estimation reconciliation</h2>
+  <p>v2.1 listed stage effort that, at face value, exceeded some phase calendars. Each phase is reconciled here: person-days, people assigned, what runs in parallel, and the buffer.</p>
+  <table>
+    <tr><th style="width:8%">Phase</th><th style="width:12%">Person-days</th><th style="width:13%">Calendar</th><th style="width:10%">People</th><th>How it fits</th></tr>
+    <tr><td>P0</td><td>5</td><td>1 week</td><td>1–2</td><td>Workshop-led; two people on day one only</td></tr>
+    <tr><td>P1</td><td>10</td><td>2 weeks</td><td>1–2</td><td>Assessment is partly sequential; second engineer joins on day 4</td></tr>
+    <tr><td>P2</td><td>17</td><td>3 weeks</td><td>2–3</td><td>Requirements and API in parallel; review week 3</td></tr>
+    <tr><td>P3</td><td>7 internal</td><td>8 weeks</td><td>0.2</td><td>Waiting, not working — the calendar is counsel's and the providers'</td></tr>
+    <tr><td>P4</td><td>10</td><td>2 weeks</td><td>2</td><td>DevOps plus one backend; CI work parallel to compose work</td></tr>
+    <tr><td>P5</td><td>31 → <strong>31</strong></td><td>4 weeks (20 days)</td><td>2</td><td>Two engineers × 20 days = 40 capacity; 31 used, 9 buffer</td></tr>
+    <tr><td>P6</td><td>24</td><td>4 weeks</td><td>2 + lead</td><td>2 × 20 = 40 capacity; provider-dependent days may block, 16 buffer</td></tr>
+    <tr><td>P7</td><td>19</td><td>3 weeks (15 days)</td><td>2</td><td>2 × 15 = 30 capacity; 19 used, 11 buffer for scheduler edge cases</td></tr>
+    <tr><td>P8</td><td>35</td><td>5 weeks (25 days)</td><td>1 frontend + 1 backend</td><td>Frontend is the long pole (25 days); backend support is interleaved</td></tr>
+    <tr><td>P9</td><td>17</td><td>3 weeks</td><td>2</td><td>Overlaps P8 close and P10 start; capacity exists</td></tr>
+    <tr><td>P10</td><td>30</td><td>4 weeks (20 days)</td><td>2</td><td>2 × 20 = 40; parsing and matching run in parallel, 10 buffer</td></tr>
+    <tr><td>P11</td><td>20</td><td>3 weeks (15 days)</td><td>4</td><td>Whole team; parallel tracks (fault, security, load)</td></tr>
+    <tr><td>P12</td><td>55</td><td>9 weeks (45 days)</td><td>2–3</td><td>Calendar-bound by 28-day baseline + 30-day measurement</td></tr>
+  </table>
+  <div class="note"><b>Conclusion</b><br>No phase is over-allocated once people and parallelism are counted, with one exception: P8's frontend load (35 days across 5 weeks with one frontend engineer) is tight. v2.2 flags it: either the frontend engineer is joined by a second for two weeks, or P8 extends by a week. This is recorded as an open decision, not silently absorbed.</div>
+
+  <h2 class="sec">G.3.1 · Phase 12: how nine weeks fit</h2>
+  <table>
+    <tr><th style="width:16%">Activity</th><th style="width:14%">Duration</th><th style="width:14%">Window</th><th>Overlap rule</th></tr>
+    <tr><td>Production provisioning</td><td>3 days</td><td>W31</td><td>Runs parallel to monitoring setup</td></tr>
+    <tr><td>Monitoring and DR proofs</td><td>5 days</td><td>W31–W32</td><td>Alert simulation and restore can overlap</td></tr>
+    <tr><td>Merchant onboarding</td><td>3 days</td><td>W31–W32</td><td>Can start before tooling is frozen; agreements first</td></tr>
+    <tr><td>28-day baseline</td><td>4 weeks</td><td>W32–W35</td><td>Routing disabled; measurement starts immediately</td></tr>
+    <tr><td>30-day measurement</td><td>4.3 weeks</td><td>W36–W40</td><td>Starts the day after baseline freeze</td></tr>
+    <tr><td>Pilot report</td><td>4 days</td><td>W40</td><td>Drafted during the last week of measurement</td></tr>
+    <tr><td>Gradual onboarding</td><td>5 days</td><td>W40+</td><td>Continues after launch; one merchant per week</td></tr>
+  </table>
+  <p>Nine weeks is 45 working days. The sequence consumes 4 + 4.3 weeks of calendar for the two measurement windows alone, leaving two weeks for readiness and reporting — which is why provisioning, onboarding and monitoring must run concurrently in W31–W32. If any of the three slips, the pilot window moves, not the launch.</p>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">G.4 · Phase 1 evidence register</h2>
+  <p>Every material claim in the repository assessment, with where it was observed. <strong>VERIFIED</strong> means read in the repository; anything else is labelled.</p>
+  <table>
+    <tr><th style="width:13%">Repo</th><th style="width:22%">File / module</th><th style="width:26%">Observed</th><th style="width:13%">Evidence</th><th>Implication</th></tr>
+    <tr><td>Hyperswitch</td><td><code>Cargo.toml</code>, <code>crates/</code></td><td>38 crates; Rust workspace; Apache 2.0</td><td>VERIFIED</td><td>Adopt as engine; container-first</td></tr>
+    <tr><td>Hyperswitch</td><td><code>crates/hyperswitch_connectors/src/connectors</code></td><td>332 connector modules</td><td>VERIFIED</td><td>Connector build avoided</td></tr>
+    <tr><td>Hyperswitch</td><td><code>crates/router/src/core/webhooks/source_verification.rs</code></td><td>mTLS, source-IP and connector-signature verification paths</td><td>VERIFIED</td><td>Provider webhook verification stays in the engine</td></tr>
+    <tr><td>Hyperswitch</td><td><code>crates/hyperswitch_domain_models/src/merchant_connector_account.rs</code></td><td><code>connector_account_details: Encryptable&lt;Secret&lt;Value&gt;&gt;</code> with <code>#[encrypt]</code></td><td>VERIFIED</td><td>Engine stores an encrypted copy; no dynamic injection found</td></tr>
+    <tr><td>Hyperswitch</td><td><code>config/config.example.toml</code></td><td><code>[key_manager] master_enc_key</code> (32-byte), <code>[jwekey]</code> key pairs</td><td>VERIFIED</td><td>Key material supplied by us at boot; must live in the secret manager</td></tr>
+    <tr><td>Hyperswitch</td><td><code>crates/router/src/routes/app.rs</code> (~2239–2254)</td><td><code>/{merchant_id}/connectors</code>, <code>/{merchant_id}/connectors/{id}</code>, <code>/connectors/verify</code></td><td>VERIFIED</td><td>Provisioning and rotation are API operations, not manual</td></tr>
+    <tr><td>UPI Gateway</td><td>git</td><td>commit <code>0983140</code>, tag <code>latest-main</code>, v1.1.0 RC, MIT</td><td>VERIFIED</td><td>Reference only; no code copied</td></tr>
+    <tr><td>UPI Gateway</td><td><code>app/Services/Verifiers/</code></td><td>Verifier contract + 5 implementations incl. <code>PaytmBusinessVerifier</code> scraper</td><td>VERIFIED</td><td>Port the contract, reject the scraper</td></tr>
+    <tr><td>UPI Gateway</td><td><code>app/Support/WebhookSignature.php</code></td><td>HMAC-SHA256 over <code>timestamp.body</code>, header <code>t=…,v1=…</code>, 300 s tolerance</td><td>VERIFIED</td><td>Our signing scheme follows this shape</td></tr>
+    <tr><td>UPI Gateway</td><td><code>app/Models/Order.php</code></td><td><code>utr</code>, <code>customer_utr</code>, <code>utr_attempts</code>, REVIEW status, MAX_UTR_ATTEMPTS</td><td>VERIFIED</td><td>UTR workflow has a real attempt cap to copy</td></tr>
+    <tr><td>UPI Gateway</td><td><code>app/Services/VerificationLease.php</code></td><td>Lease-based single-worker verification with recovery audit</td><td>VERIFIED</td><td>Scheduler needs a lease, not just a lock</td></tr>
+    <tr><td>Our platform</td><td>repository root</td><td>0 source files (<code>.ts/.py/.rs/.php</code>)</td><td>VERIFIED</td><td>Everything in P5 onward is greenfield</td></tr>
+  </table>
+
+  <h2 class="sec">G.5 · Security and PCI DSS responsibilities</h2>
+  <p><strong>RECOMMENDATION, requiring qualified review:</strong> using a hosted checkout and an open-source engine reduces our card-data exposure; it does not remove responsibility. The following is the working division, to be confirmed by a QSA or counsel before launch.</p>
+  <table>
+    <tr><th style="width:24%">Area</th><th style="width:26%">Our platform</th><th style="width:25%">Hyperswitch</th><th>Provider</th></tr>
+    <tr><td>Card data (PAN/CVV)</td><td>Never stored, never in scope of our code paths</td><td>Not used in v1 (vault out of scope)</td><td>Collects on its own hosted pages</td></tr>
+    <tr><td>Authentication data</td><td>Not received; 3DS handled on provider pages</td><td>N/A in v1</td><td>Handles and stores</td></tr>
+    <tr><td>Credentials at rest</td><td>Envelope-encrypted, KMS-backed, audit on every change</td><td>Field-encrypted by its key manager</td><td>Issues and can revoke</td></tr>
+    <tr><td>In transit</td><td>TLS 1.2+, mTLS internally</td><td>TLS + mTLS supported</td><td>TLS</td></tr>
+    <tr><td>Tenant isolation</td><td>Enforced in the repository layer + suite</td><td>Merchant account boundaries</td><td>Merchant-scoped keys</td></tr>
+    <tr><td>Key management</td><td>KMS, rotation of KEK and data keys</td><td><code>master_enc_key</code> supplied by us</td><td>Their own</td></tr>
+    <tr><td>Vulnerability mgmt</td><td>Dependency and image scanning in CI; pen test at P11</td><td>Upstream advisories; we track releases</td><td>Their compliance attestations</td></tr>
+    <tr><td>Audit integrity</td><td>Append-only table, 24-month retention</td><td>Its own logs</td><td>Its own records</td></tr>
+    <tr><td>Incident response</td><td>Runbook, 24 h notification to merchants, regulator as advised by counsel</td><td>Upstream disclosure path</td><td>Provider incident comms</td></tr>
+    <tr><td>Backup / DR</td><td>RPO 15 min, RTO 1 h, rehearsed</td><td>Its database, our backup policy</td><td>None of ours</td></tr>
+  </table>
+  <p>Open questions for qualified review: whether an SAQ-A/A-EP attestation applies to our hosted-checkout flow; whether the engine's database falls inside our CDE; and what breach-notification timeline applies under DPDP. None of these is answered by using someone else's software.</p>
+</section>
+
+<section class="page">
+  <h2 class="sec" style="margin-top:0">G.6 · UPI status: source of truth for every state</h2>
+  <table>
+    <tr><th style="width:24%">Status shown</th><th style="width:26%">Source of truth</th><th>What may change it</th></tr>
+    <tr><td>Awaiting customer</td><td>Platform (derived from session)</td><td>Provider webhook; session expiry</td></tr>
+    <tr><td>Processing</td><td>Engine</td><td>Provider webhook or status read</td></tr>
+    <tr><td>Pending verification</td><td>Platform (derived)</td><td>Provider confirmation only</td></tr>
+    <tr><td>Succeeded</td><td>Engine (provider evidence)</td><td>A reversal event</td></tr>
+    <tr><td>Failed</td><td>Engine (provider evidence)</td><td>A late-success event, flagged as correction</td></tr>
+    <tr><td>UTR submitted</td><td>Platform (a flag, not a status)</td><td>Reviewer decision; never changes payment status by itself</td></tr>
+    <tr><td>Reversed</td><td>Engine</td><td>Nothing further</td></tr>
+  </table>
+  <p>A customer-submitted UTR is evidence attached to a task. It cannot move a payment out of pending verification; only a provider webhook or a provider status read can.</p>
+
+  <h2 class="sec">G.7 · Reconciliation and pilot details</h2>
+  <table>
+    <tr><th style="width:26%">Case</th><th>Handling</th></tr>
+    <tr><td>Historical reports unavailable</td><td>Reconcile forward from the first complete cycle; mark earlier periods "not reconcilable" rather than estimating</td></tr>
+    <tr><td>File formats</td><td>CSV and XLSX in v1; parser per provider, versioned; unknown columns surfaced, never guessed</td></tr>
+    <tr><td>Duplicate file</td><td>Rejected by content hash; re-upload is a no-op with a notice</td></tr>
+    <tr><td>Partial settlements</td><td>Matched as multiple lines against one payment; residual stays open as an exception</td></tr>
+    <tr><td>Reversals and refunds</td><td>Matched to the original payment; a refund line without a refund record is an exception</td></tr>
+    <tr><td>Adjustments</td><td>Classified separately, never netted silently into fees</td></tr>
+    <tr><td>Manual resolution</td><td>Reason code + reviewer + timestamp; resolution is auditable and reversible</td></tr>
+    <tr><td>Cost and tax</td><td>Derived only from settlement lines; anything estimated is labelled derived</td></tr>
+  </table>
+
+  <h2 class="sec">G.7.1 · Pilot entry and exit</h2>
+  <table>
+    <tr><th style="width:24%">Criterion</th><th>Requirement</th></tr>
+    <tr><td>Merchant selection</td><td>Two or more providers already active; API-capable or willing to use hosted checkout; monthly volume sufficient for a reading; named technical contact</td></tr>
+    <tr><td>Provider readiness</td><td>Written permission, production credentials available, settlement report access confirmed</td></tr>
+    <tr><td>Integration</td><td>Webhook endpoint reachable; a test payment completed end to end before the baseline starts</td></tr>
+    <tr><td>Baseline</td><td>28 days, routing disabled, signed at close</td></tr>
+    <tr><td>Measurement</td><td>30 days, routing enabled, daily data completeness checked</td></tr>
+    <tr><td>Exit</td><td>Seven metrics captured daily; zero duplicates; one cost discrepancy explained; merchant confirms the dashboard</td></tr>
+    <tr><td>Dropout fallback</td><td>Two-merchant pilot with wider intervals; the reserve merchant is activated</td></tr>
+    <tr><td>Rollback trigger</td><td>Any duplicate charge, any cross-tenant exposure, or success rate below the baseline for three consecutive days</td></tr>
+  </table>
+
+  <h2 class="sec">G.8 · Revision history</h2>
+  <table>
+    <tr><th style="width:12%">Version</th><th style="width:16%">Date</th><th>Change</th></tr>
+    <tr><td>2.2</td><td>2026-12-03</td><td>Credential architecture resolved; event ownership, state rules and event contracts added; six payment sequences added; UPI Gateway four-behaviour mapping with repository locations; sandbox vs production ladder and authorisation checklist; estimation reconciliation and Phase 12 fit; Phase 1 evidence register; PCI DSS responsibility matrix; UPI status source-of-truth table; reconciliation and pilot criteria. Structure, phases and milestones unchanged.</td></tr>
+    <tr><td>2.1</td><td>2026-12-03</td><td>Phases restructured into stages with exit-gate boxes; milestones consolidated.</td></tr>
+    <tr><td>2.0</td><td>2026-12-03</td><td>Rebuilt after repository inspection: 13 phases, 114 tasks, 8 ADRs, three timeline scenarios.</td></tr>
+    <tr><td>1.0</td><td>2026-12-03</td><td>First client implementation plan (9 phases, milestone gates).</td></tr>
+  </table>
+</section>

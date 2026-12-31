@@ -1,0 +1,41 @@
+name: gates
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Compose config resolves
+        run: docker compose -f infra/docker-compose.yml --env-file .env.ci config -q
+
+      - name: Gates
+        run: bash infra/ci/run_all.sh
+
+      - name: Gate proving fixtures
+        run: bash infra/ci/prove_gates.sh
+
+      - name: Engine bring-up is scripted, not manual
+        run: test -x infra/engine/up.sh && grep -q "payment_callback" infra/engine/up.sh
+
+      - name: No certificate material in the tree
+        run: test -z "$(git ls-files | grep -E '\.(key|pem|crt|p12)$')"
+
+      # tests and fund-neutrality report BLOCKED until P5. This job stays red if
+      # a gate FAILS; blocked is reported, not hidden.
+      - name: Summarise
+        if: always()
+        run: bash infra/ci/run_all.sh || true

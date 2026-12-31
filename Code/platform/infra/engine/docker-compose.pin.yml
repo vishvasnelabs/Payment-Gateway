@@ -1,0 +1,14 @@
+# Platform-owned pin for the router image used against this database schema.
+#
+# The engine checkout is pinned at 2026.11.11.1-hotfix12, whose migrations end at
+# 20261116000000. The floating `:standalone` tag moved to a newer build that
+# expects columns absent from that schema (`merchant_account.google_pay_decryption_config`),
+# breaking /routing, /payment-links, /subscriptions and /disputes.
+#
+# hotfix12 itself has no published registry tag; hotfix10-standalone is the closest
+# published build from the same release line and has been verified against this schema:
+# health 200 and all engine-backed API routes respond 200 with no database errors.
+services:
+  hyperswitch-server:
+    image: docker.juspay.io/juspaydotin/hyperswitch-router:2026.11.11.1-hotfix10-standalone
+    pull_policy: never

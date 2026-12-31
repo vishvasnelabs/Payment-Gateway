@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 340" width="100%" role="img" aria-label="D21 · Event-driven architecture">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#0B1F3A"/>
+  </marker>
+  <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#B45309"/>
+  </marker>
+  <marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="#047857"/>
+  </marker>
+</defs>
+<rect width="1000" height="340" fill="#ffffff"/>
+<rect x="40" y="60" width="170" height="60" rx="6" fill="#E8F2FB" stroke="#0066FF" stroke-width="1.2"/>
+<text x="125.0" y="94.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Platform API</text>
+<rect x="280" y="60" width="170" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="365.0" y="85.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Outbox table</text>
+<text x="365.0" y="103.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">transactional</text>
+<rect x="520" y="60" width="170" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="605.0" y="85.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Dispatcher</text>
+<text x="605.0" y="103.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">at-least-once</text>
+<rect x="760" y="40" width="200" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="860.0" y="69.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Merchant endpoints</text>
+<rect x="760" y="110" width="200" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="860.0" y="139.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Retry + DLQ</text>
+<rect x="280" y="180" width="170" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="365.0" y="205.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Engine events</text>
+<text x="365.0" y="223.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">inbound</text>
+<rect x="520" y="180" width="170" height="60" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="605.0" y="205.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Normaliser</text>
+<text x="605.0" y="223.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.4" font-weight="400" fill="#6B7280">dedupe + map</text>
+<rect x="760" y="180" width="200" height="50" rx="6" fill="#FFFFFF" stroke="#9AA7BA" stroke-width="1.2"/>
+<text x="860.0" y="209.9" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="700" fill="#111827">Payment state</text>
+<line x1="210" y1="90" x2="280" y2="90" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="450" y1="90" x2="520" y2="90" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="690" y1="80" x2="760" y2="65" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<line x1="690" y1="100" x2="760" y2="130" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="725.0" y="109.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >on failure</text>
+<line x1="365" y1="240" x2="520" y2="210" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="442.5" y="219.0" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#4B5563" >verify + apply once</text>
+<line x1="690" y1="210" x2="760" y2="205" stroke="#0B1F3A" stroke-width="1.3" marker-end="url(#ar)"/>
+<text x="500" y="300" text-anchor="middle" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="9.5" font-weight="400" fill="#6B7280" >One outbox per destination, one dedupe key per event, one retry policy. No publisher writes to a consumer&#x27;s table.</text>
+</svg>

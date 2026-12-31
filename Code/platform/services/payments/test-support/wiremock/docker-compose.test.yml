@@ -1,0 +1,10 @@
+services:
+  wiremock:
+    image: wiremock/wiremock:3.9.1
+    container_name: nelabs-wiremock-provider
+    command: ["--verbose", "--global-response-templating"]
+    ports:
+      - "127.0.0.1:8099:8080"
+    volumes:
+      - ./mappings:/home/wiremock/mappings:ro
+    restart: "no"
